@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-title-ar="خدمتك — منصة صيانة منزلية | محمد رفعت" data-title-en="Khedmatek — home services platform | Mohamed Refaat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خدمتك — منصة صيانة منزلية | محمد رفعت</title>
+<meta name="description" content="كيف اتبنت خدمتك: منصة صيانة منزلية بثلاثة أدوار، دورة طلب بسبع حالات، صلاحيات متحققة على السيرفر في 39 دالة، ودفع إلكتروني.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230e5a45'/%3E%3Cpath d='M14 34V14h5l10 12V14h5v20h-5L19 22v12z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">تخطّي للمحتوى</a>
+
+<header class="site-head">
+  <div class="wrap site-head__in">
+    <a class="brand" href="../../">
+      <span class="brand__name" data-en="Mohamed Refaat">محمد رفعت</span>
+      <span class="brand__role" data-en="Web development">تطوير ويب</span>
+    </a>
+    <nav class="nav" aria-label="أقسام الصفحة">
+      <a href="#samples" data-en="Samples">النماذج</a>
+      <a href="#under" data-en="Under the hood">تحت الكابوت</a>
+      <a href="../../#contact" data-en="Contact">تواصل</a>
+    </nav>
+    <button class="lang" id="lang" type="button" aria-label="English">EN</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="wrap case-head">
+    <a class="back" href="../../"><span class="arrow" aria-hidden="true">←</span> <span data-en="Back to the portfolio">رجوع للبورتفوليو</span></a>
+  </div>
+
+  <section class="wrap case-hero">
+    <span class="kicker" data-en="Project case">حالة مشروع</span>
+    <h1 data-en="Khedmatek — a home services platform with three roles">خدمتك — منصة صيانة منزلية بثلاثة أدوار</h1>
+    <p class="case-hero__lead" data-en="The customer requests a repair, the technician takes the job and prices it, the admin routes the work and confirms the money. Three separate panels, one order lifecycle, and permissions that are checked on the server.">العميل بيطلب صيانة، الفني بيستلم الشغل ويسعّره، والإدارة بتوزّع الطلبات وتأكد الفلوس. تلات لوحات منفصلة، دورة طلب واحدة، وصلاحيات بتتحقق على السيرفر.</p>
+    <div class="case-chips">
+      <span class="chip" data-en="3 roles">3 أدوار</span>
+      <span class="chip" data-en="7 order states">7 حالات للطلب</span>
+      <span class="chip" data-en="39 protected functions">39 دالة محمية</span>
+      <span class="chip" data-en="Online payments">دفع إلكتروني</span>
+      <span class="chip">JavaScript · Supabase</span>
+    </div>
+    <div class="proj__actions">
+      <a class="btn btn--primary btn--sm ext" href="https://mrefaat837.github.io/work1/" target="_blank" rel="noopener" data-en="Open the demo">افتح الديمو</a>
+      <a class="link" href="../../#try" data-en="Ask for a live walkthrough">اطلب جولة لايف</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="case-block">
+      <h2 data-en="The problem">المشكلة</h2>
+      <p data-en="A home repair marketplace has three kinds of people in it, and each one needs to see something different. The customer needs to know where their order is and what it will cost. The technician needs the job, the address and the fee. The admin needs to know which order is stuck and who has paid.">منصة صيانة منزلية فيها تلات أنواع من الناس، وكل واحد محتاج يشوف حاجة مختلفة. العميل عايز يعرف طلبه وصل لفين وهيكلفه كام، والفني عايز الشغل والعنوان والأجر، والإدارة عايزة تعرف أنهي طلب واقف ومين دفع.</p>
+      <p data-en="The part that decides whether this works is the money and the permissions. The customer pays an inspection fee first, the technician inspects and prices the repair, and the customer approves that price before any work starts. If a role can read or write something it should not, the whole model falls apart.">اللي بيحدد إذا كانت المنصة دي بتشتغل ولا لأ هو الفلوس والصلاحيات. العميل بيدفع رسوم الكشف الأول، والفني بيعاين ويسعّر الإصلاح، والعميل بيوافق على السعر قبل ما أي شغل يبدأ. ولو أي دور يقدر يقرأ أو يكتب حاجة مش بتاعته، الموديل كله بيقع.</p>
+
+      <h3 data-en="What I built">اللي اتبنى</h3>
+      <ul class="proj__list">
+        <li data-en="Three separate panels: customer, technician, admin, each with its own navigation and data.">تلات لوحات منفصلة: عميل، فني، إدارة، كل واحدة ليها تنقّلها وبياناتها.</li>
+        <li data-en="Server-side authorization across 39 database functions, so the client never decides who can do what.">صلاحيات متحققة على السيرفر في 39 دالة قاعدة بيانات، فالواجهة مش اللي بتقرر مين يعمل إيه.</li>
+        <li data-en="A seven-state order lifecycle, with a timestamped log of every step.">دورة طلب بسبع حالات، مع سجل موقّت لكل خطوة.</li>
+        <li data-en="Inspection fee, then technician pricing, then customer approval or rejection.">رسوم كشف، بعدها تسعير الفني، بعدها موافقة العميل أو رفضه.</li>
+        <li data-en="Online payments with an admin confirmation step for each one.">دفع إلكتروني، وتأكيد من الإدارة لكل عملية.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap sect" id="samples">
+    <div class="sect__head">
+      <p class="sect__label" data-en="Samples">النماذج</p>
+      <h2 data-en="Three samples from one project">تلات نماذج من نفس المشروع</h2>
+      <p class="sect__sub" data-en="Each sample is one role, on its own, with the screens and the problem it solves. They are sections of the same platform, not three different builds.">كل نموذج هو دور واحد لوحده، بشاشاته والمشكلة اللي بيحلها. التلاتة أجزاء من نفس المنصة، مش تلات مشاريع مختلفة.</p>
+    </div>
+
+    <div class="case-block">
+
+      <div class="sample" id="customer">
+        <span class="sample__tag" data-en="Sample 1 of 3">نموذج 1 من 3</span>
+        <h2 data-en="Customer account: from request to tracking">حساب العميل: من الطلب لمتابعة الإصلاح</h2>
+        <div class="sample__grid">
+          <div>
+            <p data-en="The customer signs in with a phone number, orders a repair in five steps, pays the inspection fee, and follows the order through every state.">العميل بيدخل برقم الموبايل، بيطلب صيانة في خمس خطوات، بيدفع رسوم الكشف، وبيتابع الطلب في كل حالة من حالاته.</p>
+            <ul class="proj__list">
+              <li data-en="A five-step request: appliance type, description, date, address.">طلب في خمس خطوات: نوع الجهاز، الوصف، الميعاد، العنوان.</li>
+              <li data-en="The inspection fee is shown before the request is sent, and differs by appliance.">رسوم الكشف ظاهرة قبل إرسال الطلب، وبتختلف حسب الجهاز.</li>
+              <li data-en="A timeline for each order, with every change logged.">خط زمني لكل طلب، وكل تغيير متسجل فيه.</li>
+              <li data-en="The customer approves or rejects the repair cost before work starts.">العميل بيوافق على تكلفة الإصلاح أو يرفضها قبل بدء الشغل.</li>
+            </ul>
+          </div>
+          <div class="sample__media">
+            <a class="shot" href="../../assets/img/kx-customer.webp" target="_blank" rel="noopener">
+              <img src="../../assets/img/kx-customer.webp" width="1400" height="1183" alt="شاشة العميل في خدمتك: الطلبات الجارية والسابقة" data-en-alt="Khedmatek customer home: current and past orders">
+            </a>
+            <a class="shot" href="../../assets/img/kx-tracking.webp" target="_blank" rel="noopener">
+              <img src="../../assets/img/kx-tracking.webp" width="1400" height="1245" alt="تتبع الطلب: سبع حالات وسجل لكل خطوة" data-en-alt="Order tracking: seven states and a log of every step">
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sample" id="technician">
+        <span class="sample__tag" data-en="Sample 2 of 3">نموذج 2 من 3</span>
+        <h2 data-en="Technician account: take the job, price the repair">حساب الفني: استلام الشغل وتسعير الإصلاح</h2>
+        <div class="sample__grid">
+          <div>
+            <p data-en="The technician only sees the orders assigned to them. They accept or reject the job, price the repair after the inspection, and mark each step as it happens.">الفني بيشوف الطلبات اللي اتسندت له بس. بيقبل الطلب أو يرفضه، بيسعّر الإصلاح بعد المعاينة، وبيعلّم على كل خطوة وهو بينفذها.</p>
+            <ul class="proj__list">
+              <li data-en="Accept or reject; a rejected job goes back to the admin.">قبول أو رفض، والطلب المرفوض بيرجع للإدارة.</li>
+              <li data-en="Prices the repair after the visit, and the customer approves it.">بيسعّر الإصلاح بعد الزيارة، والعميل هو اللي بيوافق.</li>
+              <li data-en="Status changes: on the way, repairing, repaired.">تغيير الحالة: في الطريق، جاري الإصلاح، تم الإصلاح.</li>
+              <li data-en="A daily summary of jobs and collected fees.">ملخص يومي للشغل والمبالغ المحصّلة.</li>
+            </ul>
+          </div>
+          <div class="sample__media">
+            <a class="shot" href="../../assets/img/kx-technician.webp" target="_blank" rel="noopener">
+              <img src="../../assets/img/kx-technician.webp" width="1400" height="703" alt="شاشة الفني في خدمتك: الطلبات المسندة له وأزرار القبول والرفض" data-en-alt="Khedmatek technician screen: assigned jobs with accept and reject">
+            </a>
+            <a class="shot" href="../../assets/img/kx-login.webp" target="_blank" rel="noopener">
+              <img src="../../assets/img/kx-login.webp" width="1400" height="793" alt="شاشة الدخول: رقم الموبايل وكلمة المرور" data-en-alt="Sign-in screen: phone number and password">
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sample" id="admin">
+        <span class="sample__tag" data-en="Sample 3 of 3">نموذج 3 من 3</span>
+        <h2 data-en="Admin panel: routing, technicians and money">لوحة الإدارة: توزيع الطلبات والمدفوعات</h2>
+        <div class="sample__grid">
+          <div>
+            <p data-en="The admin sees everything at once: the numbers, the orders that are stuck, the technicians, and the payments waiting to be confirmed.">الإدارة بتشوف كل حاجة مرة واحدة: الأرقام، والطلبات الواقفة، والفنيين، والمدفوعات اللي مستنية تأكيد.</p>
+            <ul class="proj__list">
+              <li data-en="A counter strip: active, completed, cancelled, overdue, and total collected.">شريط أرقام: شغالة، مكتملة، ملغية، متأخرة، وإجمالي التحصيل.</li>
+              <li data-en="Assigns each order to a technician, and sees how the work is distributed.">بتسند كل طلب لفني، وبتشوف توزيع الشغل على الفنيين.</li>
+              <li data-en="Confirms payments: inspection, repair, refund.">بتأكد المدفوعات: كشف، إصلاح، استرداد.</li>
+              <li data-en="Adds services and technicians from the same panel.">بتضيف الخدمات والفنيين من نفس اللوحة.</li>
+            </ul>
+          </div>
+          <div class="sample__media">
+            <a class="shot" href="../../assets/img/kx-admin.webp" target="_blank" rel="noopener">
+              <img src="../../assets/img/kx-admin.webp" width="1400" height="1335" alt="لوحة إدارة خدمتك: الأرقام وتوزيع الطلبات والمدفوعات" data-en-alt="Khedmatek admin panel: counters, order routing and payments">
+            </a>
+            <a class="shot" href="../../assets/img/kx-new-request.webp" target="_blank" rel="noopener">
+              <img src="../../assets/img/kx-new-request.webp" width="1400" height="509" alt="خطوة اختيار الجهاز في طلب الصيانة" data-en-alt="The appliance step of a repair request">
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="wrap sect" id="under">
+    <div class="sect__head">
+      <p class="sect__label" data-en="Under the hood">تحت الكابوت</p>
+      <h2 data-en="How it is put together">إزاي اتبنى</h2>
+    </div>
+    <div class="case-block">
+      <div class="kv">
+        <div class="kv__row">
+          <div class="kv__k" data-en="Permissions">الصلاحيات</div>
+          <div class="kv__v" data-en="39 database functions, each checking the caller's role on the server before it reads or writes anything.">39 دالة قاعدة بيانات، كل واحدة بتتحقق من دور اللي بينادي على السيرفر قبل ما تقرأ أو تكتب أي حاجة.</div>
+        </div>
+        <div class="kv__row">
+          <div class="kv__k" data-en="Order lifecycle">دورة الطلب</div>
+          <div class="kv__v" data-en="Seven states from request to close, with cancellation, and a timestamped log on every order.">سبع حالات من الطلب للإغلاق، بالإضافة للإلغاء، وسجل موقّت على كل طلب.</div>
+        </div>
+        <div class="kv__row">
+          <div class="kv__k" data-en="Money">الفلوس</div>
+          <div class="kv__v" data-en="Inspection fee, then the technician's price, then the customer's approval, then collection and admin confirmation. Payments run in test mode in the published demo.">رسوم الكشف، بعدها سعر الفني، بعدها موافقة العميل، بعدها التحصيل وتأكيد الإدارة. الدفع شغال في وضع تجريبي في النسخة المنشورة.</div>
+        </div>
+        <div class="kv__row">
+          <div class="kv__k" data-en="Front end">الواجهة</div>
+          <div class="kv__v" data-en="JavaScript with no framework, one page, Arabic RTL, hash routing between the three panels.">JavaScript من غير فريموورك، صفحة واحدة، عربي RTL، وتنقّل بالـ hash بين التلات لوحات.</div>
+        </div>
+        <div class="kv__row">
+          <div class="kv__k" data-en="Back end">الباك إند</div>
+          <div class="kv__v" data-en="Supabase (Postgres) for data, auth and the business functions; EmailJS for the sign-up code.">Supabase (Postgres) للبيانات والدخول ودوال الشغل، وEmailJS لكود التسجيل.</div>
+        </div>
+        <div class="kv__row">
+          <div class="kv__k" data-en="Hosting">الاستضافة</div>
+          <div class="kv__v" data-en="Static build on GitHub Pages.">نسخة ثابتة على GitHub Pages.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact wrap">
+    <div class="contact__in">
+      <div>
+        <h2 data-en="Need something like this?">محتاج حاجة زي دي؟</h2>
+        <p data-en="Tell me what the system has to do and who uses it. WhatsApp is fastest.">قولي النظام لازم يعمل إيه ومين هيستخدمه. الواتساب أسرع طريقة.</p>
+        <a class="contact__phone" href="tel:+201061513107">01061513107</a>
+      </div>
+      <div class="contact__btns">
+        <a class="btn btn--onDark" href="https://wa.me/201061513107" target="_blank" rel="noopener" data-en="WhatsApp">واتساب</a>
+        <a class="btn btn--outlineDark" href="../../" data-en="Back to the portfolio">البورتفوليو</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot wrap">
+  <span data-en="Mohamed Refaat — web development">محمد رفعت — تطوير ويب</span>
+  <span class="foot__note" data-en="The demo link is a sample build with test data, not a live client system.">لينك الديمو نسخة تجريبية ببيانات وهمية، مش نظام شغال لعملاء.</span>
+  <span>© 2026</span>
+</footer>
+
+<script src="../../assets/app.js"></script>
+</body>
+</html>
