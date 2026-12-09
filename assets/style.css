@@ -319,6 +319,26 @@ ul { margin: 0; padding: 0; list-style: none; }
 .kv__k { color: var(--ink-3); font-size: 14px; }
 .kv__v { color: var(--ink-2); }
 
+/* ---------- what I can build ---------- */
+
+.caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-block-start: 30px; }
+.cap {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+}
+.cap h3 { font-size: 17px; letter-spacing: -0.01em; }
+.cap p { margin-block-start: 6px; font-size: 15px; color: var(--ink-2); line-height: 1.65; }
+
+@media (max-width: 900px) {
+  .caps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .caps { grid-template-columns: 1fr; gap: 12px; }
+}
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 900px) {
