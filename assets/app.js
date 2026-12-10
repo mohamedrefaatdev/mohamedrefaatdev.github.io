@@ -49,5 +49,17 @@
 
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved === 'en') apply('en');
+  if (saved === 'en' || saved === 'ar') {
+    apply(saved);
+  } else {
+    var langs = (navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || ''];
+    var arabic = false;
+    for (var k = 0; k < langs.length; k++) {
+      if (String(langs[k]).toLowerCase().indexOf('ar') === 0) { arabic = true; break; }
+    }
+    apply(arabic ? 'ar' : 'en');
+  }
+  html.removeAttribute('data-mr-pending');
 })();

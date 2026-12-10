@@ -14,6 +14,22 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230e5a45'/%3E%3Cpath d='M14 34V14h5l10 12V14h5v20h-5L19 22v12z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/style.css">
+<script>/* language on first paint: saved choice, else the browser's language */
+(function(){try{
+var s=localStorage.getItem("mr-lang");
+if(s!=="ar"&&s!=="en"){
+  var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];
+  var a=false;
+  for(var i=0;i<n.length;i++){if(String(n[i]).toLowerCase().indexOf("ar")===0){a=true;break;}}
+  s=a?"ar":"en";
+}
+if(s==="en"){
+  var h=document.documentElement;
+  h.setAttribute("lang","en");h.setAttribute("dir","ltr");h.setAttribute("data-mr-pending","1");
+  setTimeout(function(){h.removeAttribute("data-mr-pending");},1600);
+}
+}catch(e){}})();</script>
+<style>html[data-mr-pending] body{visibility:hidden}</style>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">تخطّي للمحتوى</a>
