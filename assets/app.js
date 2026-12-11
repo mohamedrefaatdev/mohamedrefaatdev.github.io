@@ -8,6 +8,8 @@
   var nodes = document.querySelectorAll('[data-en]');
   var imgs = document.querySelectorAll('[data-en-alt]');
   var arias = document.querySelectorAll('[data-en-aria]');
+  var srcs = document.querySelectorAll('[data-en-src]');
+  var hrefs = document.querySelectorAll('[data-en-href]');
 
   for (var i = 0; i < nodes.length; i++) {
     nodes[i].setAttribute('data-ar', nodes[i].innerHTML);
@@ -17,6 +19,12 @@
   }
   for (var m = 0; m < arias.length; m++) {
     arias[m].setAttribute('data-ar-aria', arias[m].getAttribute('aria-label') || '');
+  }
+  for (var k = 0; k < srcs.length; k++) {
+    srcs[k].setAttribute('data-ar-src', srcs[k].getAttribute('src') || '');
+  }
+  for (var h = 0; h < hrefs.length; h++) {
+    hrefs[h].setAttribute('data-ar-href', hrefs[h].getAttribute('href') || '');
   }
 
   var titleAr = html.getAttribute('data-title-ar') || document.title;
@@ -32,6 +40,12 @@
     }
     for (var j = 0; j < imgs.length; j++) {
       imgs[j].setAttribute('alt', imgs[j].getAttribute(ar ? 'data-ar-alt' : 'data-en-alt'));
+    }
+    for (var s2 = 0; s2 < srcs.length; s2++) {
+      srcs[s2].setAttribute('src', srcs[s2].getAttribute(ar ? 'data-ar-src' : 'data-en-src'));
+    }
+    for (var h2 = 0; h2 < hrefs.length; h2++) {
+      hrefs[h2].setAttribute('href', hrefs[h2].getAttribute(ar ? 'data-ar-href' : 'data-en-href'));
     }
     for (var m = 0; m < arias.length; m++) {
       arias[m].setAttribute('aria-label', arias[m].getAttribute(ar ? 'data-ar-aria' : 'data-en-aria'));
