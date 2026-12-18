@@ -1170,7 +1170,8 @@ if(s==="en"){
     var label = { hot: 'planHot', warm: 'planWarm', mild: 'planMild', cool: 'planCool', cold: 'planCold', verycold: 'planVeryCold' }[p.band.replace('+rain', '')] || 'planMild';
     var bits = [];
     if (w.live) bits.push((info ? info.icon + ' ' : '') + (w.max != null ? w.max + '° / ' + w.min + '°' : Math.round(w.feels) + '°'));
-    else bits.push(esc(t('noWx')));
+    else if (w.manual) bits.push(Math.round(w.feels) + '°');
+    else bits.push(t('noWx'));
     bits.push(t(label));
     if (w.rain) bits.push(t('rainYes'));
     return '<div class="wxline">' + bits.filter(Boolean).map(esc).join(' · ') + '</div>';
