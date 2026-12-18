@@ -793,8 +793,8 @@ body { max-width: 100%; overflow-x: clip; }
 }
 .fit__layer--outer {
   top: 12.6%; width: 72%; height: auto;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5%, #000 38%, transparent 39.5%, transparent 60.5%, #000 62%, #000 97.5%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 2.5%, #000 38%, transparent 39.5%, transparent 60.5%, #000 62%, #000 97.5%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5%, #000 33%, transparent 35%, transparent 65%, #000 67%, #000 97.5%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2.5%, #000 33%, transparent 35%, transparent 65%, #000 67%, #000 97.5%, transparent 100%);
 }
 
 /* 3) اختيار القطع بالصورة مش بالاسم */
@@ -802,14 +802,11 @@ body { max-width: 100%; overflow-x: clip; }
 .fitpick { display: grid; gap: 6px; min-width: 0; }
 .fitpick__h { font-size: 11.5px; font-weight: 700; color: var(--ink-3, #8a8474); }
 .fitpicks__row {
-  display: flex; gap: 8px; align-items: stretch;
-  overflow-x: auto; overflow-y: hidden; min-width: 0;
-  padding-block-end: 3px; scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+  overflow: visible; min-width: 0;
 }
-.fitpicks__row::-webkit-scrollbar { display: none; }
 .fitthumb {
-  flex: 0 0 auto; width: 68px; display: grid; gap: 4px; justify-items: center;
+  flex: 0 0 auto; width: calc((100% - 24px) / 4); display: grid; gap: 4px; justify-items: center;
   align-content: start; padding: 4px 4px 5px; cursor: pointer;
   background: var(--card); border: 1px solid var(--line-2); border-radius: 12px;
   font: inherit; color: var(--ink-2); min-width: 0;
@@ -826,7 +823,7 @@ body { max-width: 100%; overflow-x: clip; }
 .fitthumb.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .fitthumb.is-on .fitthumb__n { color: var(--accent-ink); }
 .fitthumb--none {
-  width: 68px; align-content: center; justify-items: center;
+  width: calc((100% - 24px) / 4); align-content: center; justify-items: center;
   font-size: 10.5px; font-weight: 700; color: var(--ink-3); text-align: center;
 }
 </style>
