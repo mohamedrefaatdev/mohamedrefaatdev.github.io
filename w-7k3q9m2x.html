@@ -1013,7 +1013,8 @@ body { max-width: 100%; overflow-x: clip; }
     else if (A.neutral || B.neutral) { temp = 'one'; tpts = trueNeutral(a) || trueNeutral(b) ? 5 : 2; }
     else if (A.temp === B.temp) { temp = 'same'; tpts = 3; }
     else { temp = 'clash'; tpts = -6; clash = true; }
-    return { pts: cpts + tpts, contrast: contrast, temp: temp, clash: clash, dl: d };
+    return {
+    planDays: planDays, pts: cpts + tpts, contrast: contrast, temp: temp, clash: clash, dl: d };
   }
   function hueGap(a, b) { var d = Math.abs(C(a).h - C(b).h); return d > 180 ? 360 - d : d; }
 
@@ -1065,6 +1066,86 @@ body { max-width: 100%; overflow-x: clip; }
     var non = list.filter(function (c) { return !C(c).neutral; });
     if (non.length <= 1) return true;
     return allOneFamily(non);
+  }
+
+  /* ---------- تخطيط الأيام الأربعة مع بعض ----------
+     مش كل يوم لوحده. بنوزّع القطع على الأيام الأربعة بحيث آخر يوم
+     يلاقي حاجة شغالة، ومايفضلش بنطلون من غير توب يناسبه. */
+  function planDays(items, combos, state, specs) {
+    var baseBlocked = state.blocked || {};
+    var n = specs.length;
+    var primaries = new Array(n);
+    function withBlocked(extra) {
+      var b = {};
+      Object.keys(baseBlocked).forEach(function (k) { b[k] = baseBlocked[k]; });
+      Object.keys(extra || {}).forEach(function (k) { b[k] = extra[k]; });
+      return b;
+    }
+    function cands(d, extra) {
+      return select(items, combos, { blocked: withBlocked(extra), history: state.history || {}, disliked: state.disliked || {} }, specs[d]);
+    }
+    function feasible(from, extra) {
+      for (var k = from; k < n; k++) if (!cands(k, extra).length) return false;
+      return true;
+    }
+    function idsOf(o) {
+      return [o.ids.top, o.ids.bottom, o.ids.outer].filter(Boolean);
+    }
+    var nodes = 0;
+    function dfs(d, extra) {
+      if (d === n) return true;
+      if (++nodes > 900) return false;
+      var list = cands(d, extra);
+      var lim = Math.min(list.length, 30);
+      for (var i = 0; i < lim; i++) {
+        var o = list[i];
+        var nb = {};
+        Object.keys(extra || {}).forEach(function (k) { nb[k] = extra[k]; });
+        idsOf(o).forEach(function (id) { nb[id] = { wash: true }; });
+        primaries[d] = o;
+        if (feasible(d + 1, nb) && dfs(d + 1, nb)) return true;
+      }
+      primaries[d] = list[0] || null;
+      return false;
+    }
+    var ok = dfs(0, {});
+    /* لو مفيش توزيع كامل، كل يوم ياخد أحسن حاجة متاحة لوحده */
+    if (!ok) {
+      for (var d0 = 0; d0 < n; d0++) if (!primaries[d0]) { var l = cands(d0, {}); primaries[d0] = l[0] || null; }
+    }
+    /* اقتراحين كمان لكل يوم: من غير قطع اليوم نفسه، ويفضّل من غير قطع
+       الأيام التانية كمان. لو مفيش بديل كفاية، بنسمح بقطع الأيام التانية
+       عشان اليوم يفضل فيه أكتر من اختيار. */
+    var out = [];
+    for (var d = 0; d < n; d++) {
+      var others = {}, own = {};
+      for (var j = 0; j < n; j++) {
+        if (!primaries[j]) continue;
+        idsOf(primaries[j]).forEach(function (id) {
+          if (j === d) own[id] = { wash: true };
+          else others[id] = { wash: true };
+        });
+      }
+      var day = [];
+      if (primaries[d]) day.push(primaries[d]);
+      function addFrom(extra) {
+        var rest = cands(d, extra);
+        for (var r = 0; r < rest.length && day.length < 3; r++) {
+          var o2 = rest[r], clash = false;
+          day.forEach(function (x) {
+            if (x.ids.top === o2.ids.top || x.ids.bottom === o2.ids.bottom || (x.ids.outer && x.ids.outer === o2.ids.outer)) clash = true;
+          });
+          if (!clash) day.push(o2);
+        }
+      }
+      var strict = {};
+      Object.keys(others).forEach(function (k) { strict[k] = others[k]; });
+      Object.keys(own).forEach(function (k) { strict[k] = own[k]; });
+      addFrom(strict);
+      if (day.length < 3) addFrom(own);
+      out.push(day);
+    }
+    return out;
   }
 
   /* ---------- اسم القطعة بكلامه ---------- */
@@ -1559,7 +1640,7 @@ body { max-width: 100%; overflow-x: clip; }
     DRESSY: DRESSY, WARMTH: WARMTH, STORY_LABEL: STORY_LABEL,
     name: name, arDef: arDef, pieceName: pieceName, pairHarmony: pairHarmony, storyOf: storyOf, reasonFor: reasonFor,
     outfitColourOK: outfitColourOK, shapeOf: shapeOf, shapeWeight: shapeWeight, comboScore: comboScore, defType: defType,
-    plan: plan, build: build, select: select, weatherInfo: weatherInfo, isRain: isRain,
+    plan: plan, build: build, select: select, planDays: planDays, weatherInfo: weatherInfo, isRain: isRain,
     outfitRuleOK: outfitRuleOK, trueNeutral: trueNeutral,
     pairOK: pairOK, comboOK: comboOK, compatOK: compatOK, bottomStyle: bottomStyle, topClass: topClass
   };
@@ -1815,6 +1896,7 @@ body { max-width: 100%; overflow-x: clip; }
       day0: "النهاردة",
       day1: "بكرة",
       day2: "بعد بكرة",
+      day3: "رابع يوم",
       planHot: "الجو حر: من غير جاكيت",
       planWarm: "الجو دافي: من غير جاكيت",
       planMild: "الجو معتدل: الجاكيت اختياري",
@@ -1860,6 +1942,8 @@ body { max-width: 100%; overflow-x: clip; }
       washTitle: "اللي محتاج غسيل",
       washEmpty: "كله نضيف.",
       washed: "اتغسل",
+      washReset: "خلصت الغسيل — كل حاجة رجعت",
+      washResetHint: "بعد الغسيل الدورة بتبدأ من الأول: كل القطع بترجع متاحة.",
       ironed: "اتكوى",
       toWash: "حط في الغسيل",
       logTitle: "اللي لبسته",
@@ -1980,6 +2064,7 @@ body { max-width: 100%; overflow-x: clip; }
       day0: "Today",
       day1: "Tomorrow",
       day2: "Day after",
+      day3: "Fourth day",
       planHot: "Hot: no jacket",
       planWarm: "Warm: no jacket",
       planMild: "Mild: jacket optional",
@@ -2025,6 +2110,8 @@ body { max-width: 100%; overflow-x: clip; }
       washTitle: "Needs washing",
       washEmpty: "Everything is clean.",
       washed: "Washed",
+      washReset: "Laundry done — everything is back",
+      washResetHint: "After laundry the four-day cycle restarts and every piece is available again.",
       ironed: "Ironed",
       toWash: "Put in the wash",
       logTitle: "What you wore",
@@ -2707,27 +2794,56 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
 
   /* ---------- الاختيار ---------- */
   var dayOffset = 0;
-  /* الاقتراحات اللي اتعرّضت في أيام سابقة في نفس الجلسة بتتعتبر "متلبسة"
-     عشان الدوران يبان على الأيام: نفس الطقم مايتكررش كل يوم. */
-  var simPicks = {};
+  /* الدورة أسبوعية: السبت والأحد والاتنين والثلاثاء. كل يوم بطقسه وتاريخه،
+     والأربعة بيتخطّطوا مع بعض عشان آخر يوم يلاقي حاجة شايلة.
+     بعد الغسيل الدورة تبدأ من الأول. */
+  var CYCLE = 4;
+  var SAT_OFFSET = { 6: 0, 0: -1, 1: -2, 2: -3, 3: 3, 4: 2, 5: 1 };
+  function cycleStart() {
+    var dow = new Date().getDay();
+    var o = SAT_OFFSET[dow];
+    return dayDate(o === undefined ? 0 : o);
+  }
+  function cycleDate(o) {
+    return ymd(addDays(parseYmd(cycleStart()), o));
+  }
+  function todayIndex() {
+    var t = dayDate(0);
+    for (var k = 0; k < CYCLE; k++) if (cycleDate(k) === t) return k;
+    return 0;
+  }
+  dayOffset = todayIndex();
+  var planCache = { key: null, days: null };
+  function cycleKey(dates, specs) {
+    return dates.join(",") + "|" + specs.map(function (sp) { return sp.formality + ":" + sp.plan.warmth + ":" + sp.plan.outer; }).join(",") + "|" + JSON.stringify(S.blocked || {}) + "|" + JSON.stringify(S.disliked || {}) + "|" + (S.washAt || "");
+  }
+  function buildCycle() {
+    var dates = [], specs = [];
+    for (var k = 0; k < CYCLE; k++) {
+      var d = cycleDate(k);
+      dates.push(d);
+      specs.push({ plan: planFor(d), formality: occFor(d).f, hasImage: hasFigure, onDate: d });
+    }
+    var key = cycleKey(dates, specs);
+    if (planCache.key !== key) {
+      var days = D.planDays
+        ? D.planDays(ITEMS, COMBOS, { blocked: S.blocked, history: S.history, disliked: S.disliked || {} }, specs)
+        : specs.map(function (sp) { return D.select(ITEMS, COMBOS, { blocked: S.blocked, history: S.history, disliked: S.disliked || {} }, sp); });
+      planCache = { key: key, days: days };
+    }
+    return { dates: dates, specs: specs, days: planCache.days };
+  }
   function optionsFor(offset) {
-    var date = dayDate(offset);
+    var date = cycleDate(offset);
     var p = planFor(date);
     var occ = occFor(date);
-    var hist = {};
-    Object.keys(S.history || {}).forEach(function (k) { hist[k] = S.history[k]; });
-    Object.keys(simPicks).forEach(function (d) {
-      if (d >= date) return;
-      simPicks[d].forEach(function (sig) { if (!(sig in hist)) hist[sig] = d; });
-    });
-    var opts = D.select(
-      ITEMS,
-      COMBOS,
-      { blocked: S.blocked, history: hist, disliked: S.disliked || {} },
-      { plan: p, formality: occ.f, hasImage: hasFigure, onDate: date },
-    );
-    simPicks[date] = opts.map(function (o) { return sigOf(o.ids); });
-    return { date: date, plan: p, options: opts, occ: occ };
+    var cyc = buildCycle();
+    return { date: date, plan: p, options: cyc.days[offset] || [], occ: occ, cycle: true };
+  }
+  function weekdayOf(d) {
+    try {
+      return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-EG-u-nu-latn", { weekday: "long" }).format(parseYmd(d));
+    } catch (e) { return d; }
   }
 
   function imgOf(it) {
@@ -2884,26 +3000,26 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
     var date = res.date,
       p = res.plan,
       opts = res.options;
-    var off = dayOffset === 0 ? "day0" : dayOffset === 1 ? "day1" : "day2";
+    var off = date === dayDate(0) ? "day0" : null;
     var h =
       '<div class="day-head"><h1>' +
-      esc(t(off)) +
+      esc(off ? t(off) : weekdayOf(date)) +
       "</h1>" +
       '<span class="day-sub">' +
       esc(dayDateLabel(date)) +
       "</span></div>";
     h +=
       '<div class="daytabs">' +
-      [0, 1, 2]
+      [0, 1, 2, 3]
         .map(function (o) {
-          var d = dayDate(o);
+          var d = cycleDate(o);
           return (
             '<button class="fchip fchip--day ' +
             (dayOffset === o ? "is-on" : "") +
             '" data-day="' +
             o +
             '"><b>' +
-            esc(t("day" + o)) +
+            esc(d === dayDate(0) ? t("day0") : weekdayOf(d)) +
             "</b><span>" +
             esc(dayDateLabel(d)) +
             "</span></button>"
@@ -3540,6 +3656,12 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       return isOut(i.id);
     });
     var h = '<div class="page-head"><h1>' + esc(t("washTitle")) + "</h1></div>";
+    h +=
+      '<div class="card card--flat"><p class="muted">' +
+      esc(t("washResetHint")) +
+      '</p><button class="btn btn--sm" data-washreset="1">' +
+      esc(t("washReset")) +
+      "</button></div>";
     if (!list.length)
       h += '<div class="empty"><p>' + esc(t("washEmpty")) + "</p></div>";
     else
@@ -4140,7 +4262,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest(
       "[data-view],[data-day],[data-feel],[data-occ],[data-wear],[data-unlog],[data-close],[data-dislike],[data-undislike]," +
-        "[data-item],[data-washed],[data-ironed],[data-flag],[data-prio],[data-savenote],[data-val],[data-filter],[data-pdf],[data-clearall],[data-city]," +
+        "[data-item],[data-washed],[data-washreset],[data-ironed],[data-flag],[data-prio],[data-savenote],[data-val],[data-filter],[data-pdf],[data-clearall],[data-city]," +
         "[data-approve],[data-correct],[data-unapprove],[data-savecorrect],[data-ctype],[data-ccolour]," +
         "[data-add],[data-newtype],[data-newcolour],[data-savenew],[data-del],[data-delconfirm],[data-delcancel],[data-restore],[data-savefix]",
     );
@@ -4203,7 +4325,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
         sig: sigOf(o.ids),
         occ: occFor(dayDate(0)).id,
       };
-      S.history[sigOf(o.ids)] = dayDate(0);
+      S.history[sigOf(o.ids)] = cycleDate(dayOffset);
       ids.forEach(function (id) {
         S.blocked[id] = S.blocked[id] || {};
         S.blocked[id].dirty = true;
@@ -4218,7 +4340,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       var sg = el.getAttribute("data-sig");
       if (sg) {
         if (!S.disliked) S.disliked = {};
-        S.disliked[sg] = dayDate(dayOffset);
+        S.disliked[sg] = cycleDate(dayOffset);
         saveState();
         toast(t("dislikeDone"));
         renderToday();
@@ -4432,6 +4554,22 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
     }
     if (el.hasAttribute("data-savecorrect")) {
       saveCorrection(el.getAttribute("data-savecorrect"));
+      return;
+    }
+    if (el.hasAttribute("data-washreset")) {
+      Object.keys(S.blocked || {}).forEach(function (id) {
+        var b = S.blocked[id] || {};
+        delete b.wash;
+        delete b.dirty;
+        if (BY_ID[id] && BY_ID[id].needsIron) b.iron = true;
+        if (!Object.keys(b).length) delete S.blocked[id];
+      });
+      S.washAt = dayDate(0);
+      planCache = { key: null, days: null };
+      saveState();
+      renderWash();
+      renderToday();
+      toast(t("washReset"));
       return;
     }
     if (el.hasAttribute("data-washed")) {
