@@ -938,6 +938,7 @@ body { max-width: 100%; overflow-x: clip; }
     pullover: { ar: 'بلوفر',  en: 'Pullover', slot: 'top',    warmth: 3 },
     sweatshirt: { ar: 'سويت شيرت', en: 'Sweatshirt', slot: 'top', warmth: 3, def: 'السويت شيرت' },
     hoodie:   { ar: 'هودي',   en: 'Hoodie',   slot: 'top',    warmth: 3 },
+    new:      { ar: 'جديد',   en: 'New',      slot: 'none',   warmth: 0 },
     jacket:   { ar: 'جاكيت',  en: 'Jacket',   slot: 'outer',  warmth: 3 },
     trousers: { ar: 'بنطلون', en: 'Trousers', slot: 'bottom', warmth: 3 },
     shoes:    { ar: 'كوتشي',  en: 'Shoes',    slot: 'shoes',  warmth: 2 }
@@ -1788,6 +1789,14 @@ body { max-width: 100%; overflow-x: clip; }
       toWash: "حط في الغسيل",
       logTitle: "اللي لبسته",
       logEmpty: "لسه مفيش سجل.",
+      addHint:
+        "ارفع صورة القطعة واكتب ملاحظة لو تحب. مفيش أي تحليل هنا: الصورة والملاحظة بيروحوا لمحمد وهو بيحللها ويضيفها للقوايم.",
+      addPhoto: "صورة القطعة",
+      addNoteHint: "ملاحظة عن القطعة (اختياري) — مثلاً لونها أو إنها بتتلبس فين",
+      addSave: "احفظ القطعة",
+      newPiece: "جديد",
+      waitingAnalysis: "لسه مااتحللتش",
+      noNote: "من غير ملاحظة",
       fixTitle: "محتاج تعديل",
       fixHint:
         "لو القطعة دي غلط في الصفحة (نوعها، لونها، أو الشكل المتوقع)، اكتب اللي غلط هنا وارفع صورة جديدة لو عندك. هتتجمع في «تنزيل كل التعديلات» مع اسم القطعة.",
@@ -1945,6 +1954,14 @@ body { max-width: 100%; overflow-x: clip; }
       toWash: "Put in the wash",
       logTitle: "What you wore",
       logEmpty: "Nothing logged yet.",
+      addHint:
+        "Add the piece's photo and a note if you like. Nothing is analysed here: the photo and the note go to Mohamed, who analyses the piece and adds it to the lists.",
+      addPhoto: "Photo of the piece",
+      addNoteHint: "A note about the piece (optional), e.g. its colour or where you wear it",
+      addSave: "Save the piece",
+      newPiece: "New",
+      waitingAnalysis: "not analysed yet",
+      noNote: "no note",
       fixTitle: "Needs fixing",
       fixHint:
         "If this piece is wrong in the page (type, colour, or the predicted look), write what is wrong here and attach a new photo if you have one. It collects into Download all edits with the piece name.",
@@ -3017,18 +3034,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
   }
   var newDraft = null;
   function openAdd() {
-    newDraft = { type: null, color: null, note: "", photo: null };
-    var cats = [
-      "tshirt",
-      "polo",
-      "shirt",
-      "pullover",
-      "sweatshirt",
-      "hoodie",
-      "jacket",
-      "trousers",
-      "shoes",
-    ];
+    newDraft = { note: "", photo: null };
     openSheet(
       '<div class="sheet__head"><h2>' +
         esc(t("addItem")) +
@@ -3036,39 +3042,21 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
         '<button class="btn btn--quiet" data-close="1">' +
         esc(t("cancel")) +
         "</button></div>" +
+        '<div class="field__hint">' +
+        esc(t("addHint")) +
+        "</div>" +
         '<label class="photo-pick" id="newpick"><span style="font-size:28px">📷</span><span>' +
-        esc(t("note")) +
+        esc(t("addPhoto")) +
         "</span>" +
         '<input type="file" accept="image/*" data-newphoto="1"></label>' +
         '<div class="field"><div class="field__label">' +
-        esc(t("piece")) +
-        "</div>" +
-        '<div class="seg" data-seg="newtype">' +
-        cats
-          .map(function (c) {
-            return (
-              '<button type="button" data-newtype="' +
-              c +
-              '">' +
-              esc(D.name("type", c, lang)) +
-              "</button>"
-            );
-          })
-          .join("") +
-        "</div></div>" +
-        '<div class="field"><div class="field__label">' +
-        esc(t("colour")) +
-        "</div>" +
-        colourGrid(null) +
-        "</div>" +
-        '<div class="field"><div class="field__label">' +
         esc(t("note")) +
         "</div>" +
-        '<textarea class="input" rows="2" data-newnote="1" placeholder="' +
-        esc(t("noteHint")) +
+        '<textarea class="input" rows="3" data-newnote="1" placeholder="' +
+        esc(t("addNoteHint")) +
         '"></textarea></div>' +
         '<div class="actions"><button class="btn btn--primary btn--wide" data-savenew="1">' +
-        esc(t("saveNote")) +
+        esc(t("addSave")) +
         "</button></div>",
     );
   }
@@ -3131,9 +3119,14 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       esc(D.name("type", it.type, lang)) +
       "</div>" +
       '<div class="item__meta">' +
-      esc(D.name("color", it.color, lang)) +
-      " · " +
-      esc(D.name("dressy", it.formality, lang)) +
+      esc(
+        [
+          D.name("color", it.color, lang),
+          D.name("dressy", it.formality, lang),
+        ]
+          .filter(Boolean)
+          .join(" · ") || t("waitingAnalysis"),
+      ) +
       "</div>" +
       (apprState(it) || flagsHTML(it.id)
         ? '<div class="item__flags">' +
@@ -3443,13 +3436,16 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       '<div class="field"><div class="field__label">' +
       esc(t("piece")) +
       '</div><div class="field__hint">' +
-      esc(D.name("type", it.type, lang)) +
-      " · " +
-      esc(D.name("color", it.color, lang)) +
-      " · " +
-      esc(D.name("warmth", it.warmth, lang)) +
-      " · " +
-      esc(D.name("dressy", it.formality, lang)) +
+      esc(
+        [
+          D.name("type", it.type, lang),
+          D.name("color", it.color, lang),
+          D.name("warmth", it.warmth, lang),
+          D.name("dressy", it.formality, lang),
+        ]
+          .filter(Boolean)
+          .join(" · ") || t("waitingAnalysis"),
+      ) +
       "</div></div>";
     openSheet(h);
   }
@@ -3870,7 +3866,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       }
       ctx.fillStyle = "#454c55";
       ctx.font = "400 17px " + family;
-      if (e.kind === "fix") {
+      if (e.kind === "fix" || e.kind === "new") {
         var fl = wrap(e.new || "", "400 17px " + family, maxW);
         fl.forEach(function (l) {
           ctx.fillText(l, x, y);
@@ -4219,32 +4215,21 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
         toast(t("needPhoto"));
         return;
       }
-      if (!newDraft.type) {
-        toast(t("needType"));
-        return;
-      }
-      if (!newDraft.color) {
-        toast(t("needColour"));
-        return;
-      }
       var noteEl = $("[data-newnote]");
       var rec = {
         id: "n" + Date.now().toString(36),
-        type: newDraft.type,
-        color: newDraft.color,
-        warmth: D.TYPES[newDraft.type].warmth,
-        formality: 2,
+        type: "new",
+        color: null,
+        warmth: 0,
+        formality: 0,
         sub: "",
         collar: "",
-        name_ar:
-          (noteEl && noteEl.value.trim()) ||
-          D.name("type", newDraft.type, lang) +
-            " " +
-            D.name("color", newDraft.color, lang),
+        name_ar: t("newPiece"),
         note: noteEl ? noteEl.value.trim() : "",
         photo: newDraft.photo,
         added: new Date().toISOString(),
         isNew: true,
+        unanalysed: true,
       };
       rec.url = URL.createObjectURL(rec.photo);
       saveNew(rec).then(function () {
@@ -4255,11 +4240,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
           kind: "new",
           field: t("addItem"),
           old: "",
-          new:
-            D.name("type", rec.type, lang) +
-            " · " +
-            D.name("color", rec.color, lang) +
-            (rec.note ? " · " + rec.note : ""),
+          new: rec.note || t("noNote"),
           photo: true,
         });
         saveState();
