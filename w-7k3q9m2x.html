@@ -749,6 +749,87 @@ if(s==="en"){
 }
 }catch(e){}})();</script>
 <style>html[data-dw-pending] body{visibility:hidden}</style>
+<style>
+/* ===== إضافات: ملاءمة الموبايل + تركيب القطع على الجسم ===== */
+
+/* 1) لا تجاوز أفقي مهما كان المحتوى */
+html { overflow-x: clip; }
+body { max-width: 100%; overflow-x: clip; }
+.app, .view, .card, .opt, .fitcard, .figure, .fit, .fitpicks, .fitpick,
+.fitpicks__row, .row, .item, .logday, .filters, .wx, .sheet { min-width: 0; }
+.item__name, .fit__cap, .fitthumb__n, .row__txt b, .piece__lbl, .opt__why,
+.fitcard__h, .card__head h2 { overflow-wrap: anywhere; }
+
+/* 2) القطع على المجسم: مقاسات مظبوطة، حواف ناعمة، والجاكيت مفتوح فوق اللي تحته */
+.fit__layer {
+  filter: drop-shadow(0 1px 2px rgba(20,23,27,.13));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-position: center; mask-position: center;
+}
+.fit__layer--top {
+  top: 16.4%; width: 62%; height: auto;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0 93%, transparent 99%),
+    linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 4.6% 3.6% at 50% 7.5%, transparent 45%, #000 96%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 0 93%, transparent 99%),
+    linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%),
+    radial-gradient(ellipse 4.6% 3.6% at 50% 7.5%, transparent 45%, #000 96%);
+  mask-composite: intersect;
+}
+.fit__layer--bottom {
+  top: 41.6%; height: 46.5%; width: auto;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0, #000 5%, #000 93%, transparent 100%),
+    linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 5%, #000 93%, transparent 100%),
+    linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
+.fit__layer--outer {
+  top: 12.6%; width: 72%; height: auto;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5%, #000 38%, transparent 39.5%, transparent 60.5%, #000 62%, #000 97.5%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2.5%, #000 38%, transparent 39.5%, transparent 60.5%, #000 62%, #000 97.5%, transparent 100%);
+}
+
+/* 3) اختيار القطع بالصورة مش بالاسم */
+.fitpicks { display: grid; gap: 10px; margin-block-start: 10px; min-width: 0; }
+.fitpick { display: grid; gap: 6px; min-width: 0; }
+.fitpick__h { font-size: 11.5px; font-weight: 700; color: var(--ink-3, #8a8474); }
+.fitpicks__row {
+  display: flex; gap: 8px; align-items: stretch;
+  overflow-x: auto; overflow-y: hidden; min-width: 0;
+  padding-block-end: 3px; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.fitpicks__row::-webkit-scrollbar { display: none; }
+.fitthumb {
+  flex: 0 0 auto; width: 68px; display: grid; gap: 4px; justify-items: center;
+  align-content: start; padding: 4px 4px 5px; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line-2); border-radius: 12px;
+  font: inherit; color: var(--ink-2); min-width: 0;
+}
+.fitthumb__ph {
+  display: block; width: 100%; aspect-ratio: 4 / 5;
+  border-radius: 8px; overflow: hidden; background: #f4f1ea;
+}
+.fitthumb__ph img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fitthumb__n {
+  font-size: 9.5px; font-weight: 600; line-height: 1.25; color: var(--ink-3);
+  text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fitthumb.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.fitthumb.is-on .fitthumb__n { color: var(--accent-ink); }
+.fitthumb--none {
+  width: 68px; align-content: center; justify-items: center;
+  font-size: 10.5px; font-weight: 700; color: var(--ink-3); text-align: center;
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2099,6 +2180,9 @@ if(s==="en"){
       return D.name("type", it.type, "en") + " · " + D.name("color", it.color, "en");
     return it.name_ar || D.name("type", it.type, "ar");
   }
+  function itShort(it) {
+    return D.name("type", it.type, lang);
+  }
   function fitList() {
     var tops = ITEMS.filter(function (i) {
       return i.mock && ["tshirt", "polo", "shirt", "sweater"].indexOf(i.type) >= 0;
@@ -2115,28 +2199,47 @@ if(s==="en"){
   }
   function fitSelect(slot, list, noneLabel) {
     var cur = fitSel[slot] || "";
-    var o = noneLabel ? '<option value="">' + esc(noneLabel) + "</option>" : "";
-    o += list
+    var head =
+      '<span class="fitpick__h">' +
+      esc(t(slot === "top" ? "fitPickTop" : slot === "bottom" ? "fitPickBottom" : "fitPickOuter")) +
+      "</span>";
+    var row = "";
+    if (noneLabel) {
+      row +=
+        '<button type="button" class="fitthumb fitthumb--none' +
+        (cur === "" ? " is-on" : "") +
+        '" data-fitpick="' +
+        slot +
+        '" data-fitid="" aria-pressed="' +
+        (cur === "" ? "true" : "false") +
+        '"><span>' +
+        esc(noneLabel) +
+        "</span></button>";
+    }
+    row += list
       .map(function (it) {
+        var on = it.id === cur;
         return (
-          '<option value="' +
+          '<button type="button" class="fitthumb' +
+          (on ? " is-on" : "") +
+          '" data-fitpick="' +
+          slot +
+          '" data-fitid="' +
           it.id +
-          '"' +
-          (it.id === cur ? " selected" : "") +
-          ">" +
+          '" aria-pressed="' +
+          (on ? "true" : "false") +
+          '" title="' +
           esc(itLabel(it)) +
-          "</option>"
+          '"><span class="fitthumb__ph"><img src="' +
+          it.mock +
+          '" alt="" loading="lazy"></span><span class="fitthumb__n">' +
+          esc(itShort(it)) +
+          "</span></button>"
         );
       })
       .join("");
     return (
-      '<label class="fitpick"><span>' +
-      esc(t(slot === "top" ? "fitPickTop" : slot === "bottom" ? "fitPickBottom" : "fitPickOuter")) +
-      '</span><select data-fitpick="' +
-      slot +
-      '">' +
-      o +
-      "</select></label>"
+      '<div class="fitpick">' + head + '<div class="fitpicks__row">' + row + "</div></div>"
     );
   }
   function fitPanelHTML() {
@@ -3894,6 +3997,23 @@ if(s==="en"){
         if (box) box.innerHTML = "";
       }
     }, 380);
+  });
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest ? ev.target.closest("[data-fitpick]") : null;
+    if (!el) return;
+    var slot = el.getAttribute("data-fitpick");
+    var id = el.getAttribute("data-fitid") || "";
+    fitSel[slot] = id || null;
+    var row = el.parentNode;
+    if (row && row.querySelectorAll)
+      [].forEach.call(row.querySelectorAll("[data-fitpick]"), function (b) {
+        if (b === el) b.classList.add("is-on");
+        else b.classList.remove("is-on");
+        b.setAttribute("aria-pressed", b === el ? "true" : "false");
+      });
+    var fb = $("#fitbox");
+    if (fb) fb.innerHTML = fitHTML(fitSel);
   });
 
   document.addEventListener("change", function (ev) {
