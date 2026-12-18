@@ -3114,7 +3114,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
         : "") +
       "</div>" +
       '<div class="item__body"><div class="item__name"><span class="swatch" style="background:' +
-      D.COLORS[it.color].hex +
+      (D.COLORS[it.color] ? D.COLORS[it.color].hex : "transparent") +
       '"></span>' +
       esc(D.name("type", it.type, lang)) +
       "</div>" +
