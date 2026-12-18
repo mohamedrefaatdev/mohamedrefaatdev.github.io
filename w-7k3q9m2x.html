@@ -998,48 +998,106 @@ body { max-width: 100%; overflow-x: clip; }
     return 'contrast';
   }
 
+  /* ---------- اللون بيتحكم على الطقم كله ---------- */
+  function allOneFamily(list) {
+    for (var i = 0; i < list.length; i++)
+      for (var j = i + 1; j < list.length; j++)
+        if (!sameFamily(list[i], list[j])) return false;
+    return true;
+  }
+  /* لون واحد بس في الطقم والباقي محايد، أو الطقم كله من عيلة لون واحدة.
+     ممنوع قطعتين متفاهمين والتالتة شاذة — والجاكيت بيتحسب زي أي قطعة. */
+  function outfitColourOK(colours) {
+    var non = colours.filter(function (c) { return c && !C(c).neutral; });
+    if (non.length <= 1) return true;
+    return allOneFamily(non);
+  }
+
+  /* ---------- اسم القطعة بكلامه ---------- */
+  function defAr(p) {
+    var w = String(p).split(' ');
+    if (w.length === 1) return 'ال' + w[0];
+    w[0] = 'ال' + w[0];
+    if (w.length > 1) w[1] = 'ال' + w[1];
+    return w.join(' ');
+  }
+  function pieceName(it, lang) {
+    var t = name('type', it.type, lang) || '';
+    var c = name('color', it.color, lang) || '';
+    if (lang === 'en') return (c + ' ' + t).replace(/\s+/g, ' ').trim();
+    return defAr(t) + ' ' + defAr(c);
+  }
+  function colourWord(c, lang) {
+    var n = name('color', c, lang) || '';
+    return lang === 'en' ? n : defAr(n);
+  }
+  function baseBand(band) { return String(band || 'mild').split('+')[0]; }
+
+  /* ---------- سبب الاقتراح: بيسمّي كل قطعة ويقول ليه ---------- */
   function reasonFor(set, story, lang) {
     var en = lang === 'en';
-    var T = en ? name('color', set.top.color, 'en') : arDef(name('color', set.top.color, 'ar'));
-    var B = en ? name('color', set.bottom.color, 'en') : arDef(name('color', set.bottom.color, 'ar'));
-    var a, b;
-    switch (story) {
-      case 'neutral':
-        a = en ? T + ' over ' + B + ' is all neutral, so nothing clashes'
-               : T + ' فوق ' + B + ' كله محايد، فمفيش لون بيتخانق مع التاني';
-        break;
-      case 'anchor':
-        var X = C(set.top.color).neutral ? B : T;
-        a = en ? 'a neutral base with ' + X + ' carrying the colour'
-               : 'أساس محايد و' + X + ' هو اللون اللي بيشد العين';
-        break;
-      case 'mono':
-        a = en ? 'one colour family in two shades, which always reads tidy'
-               : 'درجات من نفس اللون فوق وتحت، والشكل بيطلع مرتب';
-        break;
-      case 'twotone':
-        a = en ? T + ' and ' + B + ' sit in the same colour family'
-               : T + ' و' + B + ' من نفس العيلة اللونية، فبيمشوا مع بعض';
-        break;
-      default:
-        a = en ? T + ' against ' + B + ' gives a clean contrast'
-               : T + ' مع ' + B + ' تباين واضح ومش مبهّت';
-    }
-    var parts = [set.top.formality, set.bottom.formality];
-    if (set.outer) parts.push(set.outer.formality);
-    var spread = Math.max.apply(null, parts) - Math.min.apply(null, parts);
-    if (spread === 0) {
-      b = en ? 'everything is ' + name('dressy', set.top.formality, 'en').toLowerCase() + ', so it reads as one look'
-             : 'كله ' + name('dressy', set.top.formality, 'ar') + '، فاللوك متماسك';
-    } else if (set.outer) {
-      b = en ? 'the ' + name('color', set.outer.color, 'en').toLowerCase() + ' jacket pulls it together'
-             : 'الجاكيت ' + name('color', set.outer.color, 'ar') + ' بيلم اللوك';
+    var top = set.top, bottom = set.bottom, outer = set.outer, hidden = set.hidden || null;
+    var plan = set.plan || null;
+    var base = baseBand(plan && plan.band);
+    var cold = base === 'cool' || base === 'cold' || base === 'verycold' || !!(plan && plan.rain);
+    var T = pieceName(top, lang), B = pieceName(bottom, lang), O = outer ? pieceName(outer, lang) : '';
+    var head = outer
+      ? (en ? O + ' over ' + T + ' and ' + B : O + ' فوق ' + T + ' و' + B)
+      : (en ? T + ' with ' + B : T + ' مع ' + B);
+    var pieces = [top, bottom];
+    if (outer) pieces.push(outer);
+    var neutrals = pieces.filter(function (p) { return C(p.color).neutral; });
+    var coloured = pieces.filter(function (p) { return !C(p.color).neutral; });
+    var bits = [];
+
+    if (outer) bits.push(en ? O + ' is the layer that carries the warmth' : O + ' هو اللي شايل الدفا');
+    if (!coloured.length) {
+      bits.push(en ? 'it is all neutral, so nothing clashes' : 'كله محايد فمفيش لون بيتخانق مع التاني');
+    } else if (coloured.length === 1) {
+      var cn = colourWord(coloured[0].color, lang);
+      if (neutrals.length) {
+        var nn = neutrals.map(function (p) { return colourWord(p.color, lang); });
+        var nnTxt = nn.join(en ? ' and ' : ' و');
+        bits.push(en
+          ? cn + ' is the only colour and ' + nnTxt + (nn.length > 1 ? ' are neutral' : ' is neutral') + ', so nothing fights it'
+          : cn + ' هو اللون الوحيد في الطقم و' + nnTxt + (nn.length > 1 ? ' محايدين' : ' محايد') + ' فمش بيتخانقوا معاه');
+      } else {
+        bits.push(en ? cn + ' is the only colour, so it pulls the eye' : cn + ' هو اللون الوحيد فبيشد العين');
+      }
     } else {
-      b = en ? 'the ' + B.toLowerCase() + ' carries the outfit on its own'
-             : B + ' شايل اللوك لوحده';
+      var cn2 = coloured.map(function (p) { return colourWord(p.color, lang); }).join(en ? ' and ' : ' و');
+      bits.push(en
+        ? cn2 + ' are one colour family, so they sit together'
+        : cn2 + ' من نفس العيلة اللونية فبيمشوا مع بعض');
     }
-    return a + (en ? ', and ' : '، و') + b;
+    bits.push(compatWhy(top, bottom, lang));
+    if (hidden) {
+      bits.push(en
+        ? 'under the shirt ' + pieceName(hidden, lang) + ' is hidden and adds the warmth'
+        : (outer ? 'وتحته ' + pieceName(hidden, lang) + ' مش باين وبيزود الدفا'
+                 : 'وتحته ' + pieceName(hidden, lang) + ' مش باين وهو اللي بيدفي'));
+    } else if (!outer && top.type === 'sweater' && cold) {
+      bits.push(en ? 'the sweater alone is warm enough for this weather' : 'والبلوفر لوحده كفاية للجو ده');
+    } else if (!outer && top.type === 'shirt') {
+      bits.push(en ? 'the shirt on its own looks tidy with nothing showing above it' : 'والقميص لوحده من غير طبقة باينة شكله مرتب');
+    }
+    var parts = [top.formality, bottom.formality];
+    if (outer) parts.push(outer.formality);
+    var spread = Math.max.apply(null, parts) - Math.min.apply(null, parts);
+    if (bits.length >= 3) return head + '. ' + bits.join(en ? ', ' : '، ') + '.';
+    if (spread === 0) {
+      bits.push(en ? 'and it is all ' + name('dressy', top.formality, 'en').toLowerCase() + ', so it reads as one look'
+                   : 'وكله ' + name('dressy', top.formality, 'ar') + ' فالشكل متماسك');
+    } else if (top.formality > bottom.formality) {
+      bits.push(en ? 'and the top is the dressier piece, which keeps it tidy'
+                   : 'واللي فوق أدقى من البنطلون فالشكل متماسك');
+    } else {
+      bits.push(en ? 'and the two are close in dressiness, so it reads as one look'
+                   : 'والاتنين قريبين في الرسمية فالشكل متماسك');
+    }
+    return head + '. ' + bits.join(en ? ', ' : '، ') + '.';
   }
+
 
   /* ---------- خطة الجو: حرارة + مطر → نوع الطقم ---------- */
   function plan(feels, rain, manual) {
@@ -1063,104 +1121,183 @@ body { max-width: 100%; overflow-x: clip; }
   }
 
   /* ---------- بناء التوليفات (وقت البناء) ---------- */
+  /* ---------- التوافق: القطعة دي تلبس مع دي أصلاً؟ ---------- */
+  var BOTTOM_STYLE = { p07: 'jogger', p08: 'jogger', p10: 'jogger', p18: 'jogger', p19: 'cargo', p20: 'jogger' };
+  var TOP_CLASS = { tshirt: 'tee', polo: 'polo', shirt: 'shirt', sweater: 'knit' };
+  function bottomStyle(it) {
+    if (!it) return 'other';
+    if (it.sub) return it.sub;
+    if (BOTTOM_STYLE[it.id]) return BOTTOM_STYLE[it.id];
+    var n = it.name_ar || '';
+    if (/جينز|jeans/i.test(n)) return 'jeans';
+    if (/كارجو|cargo/i.test(n)) return 'cargo';
+    if (/قماش|chino/i.test(n)) return 'chino';
+    if (/رياضي|جوجر|jogger/i.test(n)) return 'jogger';
+    return 'other';
+  }
+  function topClass(it) { return (it && TOP_CLASS[it.type]) || 'other'; }
+  function shoeStyle(it) {
+    if (!it) return 'trainer';
+    var n = it.name_ar || '';
+    if (/بوت|boot/i.test(n)) return 'boots';
+    if (/جلد|leather|كلاسيك/i.test(n)) return 'leather';
+    return 'trainer';
+  }
+  /* قميص أو بولو مش مع جوجر أبداً. الجينز بيمشي مع أي حاجة.
+     الكارجو/القماش عايز توب أنضف. الجلد والبوت عايزين طقم أنضف. */
+  function compatOK(top, bottom, shoe) {
+    var bs = bottomStyle(bottom), tc = topClass(top);
+    if (bs === 'jogger' && (tc === 'shirt' || tc === 'polo')) return false;
+    if (shoe) {
+      var ss = shoeStyle(shoe);
+      if ((ss === 'leather' || ss === 'boots') && (bs === 'jogger' || top.formality < 2)) return false;
+    }
+    return true;
+  }
+  function compatWhy(top, bottom, lang) {
+    var en = lang === 'en';
+    var bs = bottomStyle(bottom), tc = topClass(top);
+    if (bs === 'jogger' && (tc === 'tee' || tc === 'knit'))
+      return en ? 'the ' + (tc === 'tee' ? 'T-shirt' : 'sweatshirt') + ' with the joggers is one sporty set'
+                : (tc === 'tee' ? 'والتيشيرت مع الجوجر طقم رياضي ماشي' : 'والبلوفر مع الجوجر طقم ماشي');
+    if (bs === 'jogger')
+      return en ? 'the joggers suit a casual top' : 'والجوجر عايز توب كاجوال';
+    if (bs === 'cargo' || bs === 'chino')
+      return en ? 'the cloth trousers go with a neat top like this, never with joggers'
+                : 'والبنطلون القماش بيمشي مع اللي فوقه ومش بيمشي مع الجوجر';
+    if (bs === 'jeans')
+      return en ? 'jeans go with any top here' : 'والجينز بيمشي مع أي حاجة فوقه';
+    return en ? 'the two work together' : 'والقطعتين ماشيين مع بعض';
+  }
+
+  /* ---------- شكل الطقم ---------- */
+  function shapeOf(top, outer, hidden) {
+    if (hidden) return outer ? 'shirtHiddenJacket' : 'shirtHidden';
+    if (outer) {
+      if (top.type === 'sweater') return 'sweaterJacket';
+      if (top.type === 'shirt') return 'shirtJacket';
+      if (top.type === 'polo') return 'poloJacket';
+      return 'teeJacket';
+    }
+    if (top.type === 'sweater') return 'sweater';
+    if (top.type === 'shirt') return 'shirt';
+    if (top.type === 'polo') return 'polo';
+    return 'tee';
+  }
+  /* وزن الشكل: 1 = الشكل الطبيعي لليوم ده، 2 = بديل معقول، 0 = بعيد */
+  function shapeWeight(shape, band, target) {
+    var b = baseBand(band);
+    var cool = b === 'cool';
+    var cold = b === 'cold' || b === 'verycold';
+    var warm = b === 'warm' || b === 'hot';
+    var t;
+    if (cool) {
+      t = target >= 2
+        ? { shirtJacket: 30, shirt: 26, shirtHidden: 26, shirtHiddenJacket: 26, poloJacket: 24, polo: 22, sweaterJacket: 20, sweater: 16, teeJacket: 16, tee: 12 }
+        : { sweaterJacket: 28, teeJacket: 26, shirtJacket: 26, sweater: 26, poloJacket: 22, shirt: 20, shirtHidden: 22, shirtHiddenJacket: 18, polo: 22, tee: 22 };
+    } else if (cold) {
+      t = target >= 2
+        ? { shirtJacket: 30, shirtHiddenJacket: 28, poloJacket: 26, sweaterJacket: 22, teeJacket: 18, shirt: 14, shirtHidden: 14, polo: 12, sweater: 12, tee: 6 }
+        : { sweaterJacket: 30, teeJacket: 28, shirtJacket: 24, shirtHiddenJacket: 22, poloJacket: 22, sweater: 16, shirtHidden: 14, shirt: 12, polo: 10, tee: 6 };
+    } else if (warm) {
+      t = target >= 2
+        ? { polo: 30, shirt: 28, tee: 24, shirtHidden: 20, sweater: 14 }
+        : { tee: 30, polo: 26, shirt: 22, shirtHidden: 16, sweater: 14 };
+    } else {
+      t = target >= 2
+        ? { shirt: 32, shirtHidden: 28, polo: 26, sweater: 16, shirtJacket: 12, poloJacket: 12, shirtHiddenJacket: 10, tee: 10, sweaterJacket: 6, teeJacket: 6 }
+        : { tee: 30, sweater: 28, polo: 26, shirt: 22, shirtHidden: 20, shirtJacket: 12, poloJacket: 12, teeJacket: 12, sweaterJacket: 10, shirtHiddenJacket: 8 };
+    }
+    var w = t[shape];
+    return w == null ? 0 : w;
+  }
+  function tierOf(w) { return w >= 20 ? 1 : w >= 10 ? 2 : 0; }
+  /* الشكل اللي العين شايفاه: القميص فوق طبقة مخفية شكله قميص */
+  function visShape(shape) {
+    if (shape === 'shirtHidden') return 'shirt';
+    if (shape === 'shirtHiddenJacket') return 'shirtJacket';
+    return shape;
+  }
+
+  /* ---------- تقييم توليفة واحدة ---------- */
+  function comboScore(top, bottom, outer, shoe) {
+    if (!outfitColourOK([top.color, bottom.color, outer ? outer.color : null, shoe ? shoe.color : null])) return -1;
+    if (Math.abs(top.formality - bottom.formality) >= 2) return -1;
+    if (!compatOK(top, bottom, shoe)) return -1;
+    if (outer && Math.abs(outer.formality - top.formality) > 1) return -1;
+    if (shoe && shoe.formality !== top.formality) return -1;
+    var sum = Math.max(0, pairHarmony(top.color, bottom.color).pts);
+    var w = 1;
+    if (outer) {
+      sum += Math.max(0, pairHarmony(top.color, outer.color).pts) * 0.5;
+      sum += Math.max(0, pairHarmony(bottom.color, outer.color).pts) * 0.3;
+      w += 0.8;
+    }
+    if (shoe) {
+      var sp = Math.max(0, pairHarmony(bottom.color, shoe.color).pts) / 19;
+      if (C(shoe.color).neutral) sp = Math.min(1, sp + 0.15);
+      sum += sp * 0.5 * 19;
+      w += 0.5;
+    }
+    var colour = ((sum / w) / 19) * 40;
+    var parts = [top.formality, bottom.formality];
+    if (outer) parts.push(outer.formality);
+    var spread = Math.max.apply(null, parts) - Math.min.apply(null, parts);
+    var formal = (spread === 0 ? 1 : 0.7) * 22;
+    var total = colour + formal;
+    var bs = bottomStyle(bottom), tc = topClass(top);
+    if ((bs === 'cargo' || bs === 'chino') && (tc === 'shirt' || tc === 'polo' || tc === 'knit')) total += 5;
+    if ((bs === 'cargo' || bs === 'chino') && tc === 'tee') total -= 4;
+    if (bs === 'jeans') total -= 6;
+    return Math.round(Math.max(0, Math.min(62, total)));
+  }
+
+  /* ---------- بناء التوليفات (وقت البناء) ---------- */
   function build(items, opts) {
     opts = opts || {};
     var maxPer = opts.maxPer || 900;
     var tops = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'top' && !i.innerOnly; });
-    var inners = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'top' && i.innerOnly; });
     var bottoms = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'bottom'; });
     var outers = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'outer'; });
     var shoes = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'shoes'; });
-
     var combos = [];
-    function score(top, bottom, outer, shoe) {
-      var tb = pairHarmony(top.color, bottom.color);
-      if (!colourOK(top.color, bottom.color)) return -1;
-      /* الشكل لازم يتطابق: فرق درجتين = مرفوض (الدرجة الواحدة مسموحة لأن كل بناطيله كاجوال) */
-      if (Math.abs(top.formality - bottom.formality) >= 2) return -1;
-      var s = (Math.max(0, tb.pts) / 19) * 40;
-      if (outer) {
-        var ot = pairHarmony(top.color, outer.color);
-        if (!colourOK(top.color, outer.color)) return -1;
-        if (!colourOK(bottom.color, outer.color)) return -1;
-        if (Math.abs(outer.formality - top.formality) > 1) return -1;
-        s += (Math.max(0, ot.pts) / 19) * 14;
-        var ob = pairHarmony(bottom.color, outer.color);
-        s += (Math.max(0, ob.pts) / 19) * 6;
-      }
-      if (shoe) {
-        var bs = pairHarmony(bottom.color, shoe.color);
-        if (!colourOK(bottom.color, shoe.color)) return -1;
-        if (shoe.formality !== top.formality) return -1;
-        var sp = Math.max(0, bs.pts) / 19;
-        if (C(shoe.color).neutral) sp = Math.min(1, sp + 0.15);
-        s += sp * 16;
-      }
-      var parts = [top.formality, bottom.formality];
-      if (outer) parts.push(outer.formality);
-      var spread = Math.max.apply(null, parts) - Math.min.apply(null, parts);
-      s += (spread === 0 ? 1 : 0.7) * 22;
-      /* ذوقه: ميلانو + تيشيرت + جاكيت */
-      if (bottom.sub === 'milano' && (top.type === 'tshirt' || top.type === 'polo') && outer) s += 9;
-      if (top.type === 'tshirt' && outer) s += 3;
-      /* ما يلبسش بنطلون الجينز (مش بيلبس جينز) */
-      if (bottom.sub === 'jeans') s -= 12;
-      return Math.round(Math.max(0, Math.min(100, s)));
-    }
-
-    function push(top, bottom, outer, shoe) {
-      var sc = score(top, bottom, outer, shoe);
+    function push(top, bottom, outer, shoe, hidden) {
+      var sc = comboScore(top, bottom, outer, shoe);
       if (sc < 0) return;
-      var set = { top: top, bottom: bottom, outer: outer || null, shoes: shoe || null };
-      var story = storyOf(set);
+      var set = { top: top, bottom: bottom, outer: outer || null, shoes: shoe || null, hidden: hidden || null };
+      var shape = shapeOf(top, outer || null, hidden || null);
       combos.push({
         t: top.id, b: bottom.id, o: outer ? outer.id : null, s: shoe ? shoe.id : null,
-        n: outer ? 1 : 0, story: story, score: sc,
-        r: { ar: reasonFor(set, story, 'ar'), en: reasonFor(set, story, 'en') }
+        h: hidden ? hidden.id : null, shape: shape, n: outer ? 1 : 0,
+        story: storyOf(set), score: sc, r: null
       });
     }
-
     tops.forEach(function (top) {
       bottoms.forEach(function (bottom) {
-        push(top, bottom, null, null);
-        outers.forEach(function (o) { push(top, bottom, o, null); });
+        push(top, bottom, null, null, null);
+        outers.forEach(function (o) { push(top, bottom, o, null, null); });
         shoes.forEach(function (sh) {
-          push(top, bottom, null, sh);
-          outers.forEach(function (o) { push(top, bottom, o, sh); });
+          push(top, bottom, null, sh, null);
+          outers.forEach(function (o) { push(top, bottom, o, sh, null); });
         });
       });
     });
-    /* الطبقات الداخلية: تتحسب كقطعة تانية تحت الطبقة الظاهرة، مش كوش واحدة */
-    inners.forEach(function (inner) {
-      tops.forEach(function (top) {
-        bottoms.forEach(function (bottom) {
-          outers.forEach(function (o) { push(top, bottom, o, null); });
-        });
-      });
-    });
-
-    combos.sort(function (a, b) {
-      if (b.score !== a.score) return b.score - a.score;
-      var ka = a.t + a.b + (a.o || '') + (a.s || ''), kb = b.t + b.b + (b.o || '') + (b.s || '');
-      return ka < kb ? -1 : ka > kb ? 1 : 0;
-    });
-    var kept = [], c0 = 0, c1 = 0;
-    combos.forEach(function (c) {
-      if (c.n === 0 && c0 >= maxPer) return;
-      if (c.n === 1 && c1 >= maxPer) return;
-      if (c.n === 0) c0++; else c1++;
-      kept.push(c);
-    });
-    return kept;
+    return combos;
   }
 
   /* ---------- الاختيار (وقت التشغيل، حتمي) ---------- */
   function select(items, combos, state, opts) {
+    opts = opts || {};
     var byId = {};
     items.forEach(function (i) { byId[i.id] = i; });
-    var blocked = state.blocked || {};      /* wash / iron / dirty */
-    var planOpt = opts.plan || { outer: 'optional', warmth: 3 };
+    var blocked = state.blocked || {};
     var history = state.history || {};
+    var disliked = state.disliked || {};
+    var planOpt = opts.plan || { outer: 'optional', warmth: 3, band: 'mild' };
+    var band = planOpt.band || 'mild';
+    var base = baseBand(band);
+    var target = opts.formality || 2;
+    var hasImg = opts.hasImage || null;
 
     function ok(id) {
       if (!id) return true;
@@ -1170,64 +1307,123 @@ body { max-width: 100%; overflow-x: clip; }
       if (b && (b.wash || b.iron || b.dirty)) return false;
       return true;
     }
+    function effWarmth(top, hidden) {
+      return hidden ? Math.max(top.warmth, hidden.warmth) : top.warmth;
+    }
 
-    var pool = [], near = [];
-    combos.forEach(function (c) {
-      if (!ok(c.t) || !ok(c.b) || !ok(c.o) || !ok(c.s)) return;
+    /* كل التوليفات، زايد شكل القميص فوق طبقة تقيلة مش باينة */
+    var all = combos.slice();
+    if (opts.allowHidden !== false) {
+      var shirts = items.filter(function (i) { return TYPES[i.type] && i.type === 'shirt'; });
+      var heavy = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'top' && i.warmth >= 3; });
+      var bots = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'bottom'; });
+      var outs = items.filter(function (i) { return TYPES[i.type] && TYPES[i.type].slot === 'outer'; });
+      shirts.forEach(function (sh) {
+        heavy.forEach(function (hv) {
+          if (hv.id === sh.id) return;
+          bots.forEach(function (bt) {
+            all.push({ t: sh.id, b: bt.id, o: null, s: null, h: hv.id, n: 0, score: -1 });
+            outs.forEach(function (o) {
+              all.push({ t: sh.id, b: bt.id, o: o.id, s: null, h: hv.id, n: 1, score: -1 });
+            });
+          });
+        });
+      });
+    }
+
+    var pool = [], near = [], hate = [];
+    all.forEach(function (c) {
       var top = byId[c.t], bottom = byId[c.b];
-      if (planOpt.outer === 'required' && !c.o) return;
-      if (planOpt.outer === 'none' && c.o) return;
-      /* الحر: طبقة واحدة بس، مفيش بلوفر ولا جاكيت */
-      if (planOpt.band === 'hot' && (top.warmth >= 3 || bottom.warmth >= 4)) return;
-      var warmth = (top.warmth + bottom.warmth) / 2 + (c.o ? 0.8 : 0);
+      var outer = c.o ? byId[c.o] : null;
+      var hidden = c.h ? byId[c.h] : null;
+      if (!top || !bottom) return;
+      if (c.o && !outer) return;
+      if (c.h && !hidden) return;
+      if (!ok(c.t) || !ok(c.b) || !ok(c.o) || !ok(c.s) || !ok(c.h)) return;
+      if (hasImg && !hasImg({ top: c.t, bottom: c.b, outer: c.o || null, hidden: c.h || null })) return;
+      /* اللون بيتحكم على الطقم كله مرة واحدة، والجاكيت محسوب */
+      if (!outfitColourOK([top.color, bottom.color, outer ? outer.color : null])) return;
+      if (outer && Math.abs(outer.formality - top.formality) > 1) return;
+      if (planOpt.outer === 'none' && outer) return;
+      if (planOpt.outer === 'required' && !outer) {
+        if (planOpt.rain) return;
+        var need = base === 'verycold' ? 5 : base === 'cold' ? 4 : 3;
+        if (effWarmth(top, hidden) < need) return;
+      }
+      if (base === 'hot' && (top.warmth >= 3 || bottom.warmth >= 4)) return;
+      var shape = shapeOf(top, outer, hidden);
+      var sw = shapeWeight(shape, band, target);
+      var tier = tierOf(sw);
+      var warmth = effWarmth(top, hidden) + (outer ? 0.8 : 0);
       var fit = Math.max(0, 1 - Math.abs(warmth - planOpt.warmth) / 2.5) * 22;
-      var pen = 0;
-      var target = opts.formality || 2;
-      pen += Math.abs(top.formality - target) * 9;
-      pen += Math.abs(bottom.formality - target) * 7;
-      if (c.o) pen += Math.abs(byId[c.o].formality - target) * 4;
+      var pen = Math.abs(top.formality - target) * 9 + Math.abs(bottom.formality - target) * 7;
+      if (outer) pen += Math.abs(outer.formality - target) * 4;
+      if (hidden) pen += 2;
       if (top.priority === 'low') pen += 7;
       if (bottom.priority === 'low') pen += 7;
-      if (c.o && byId[c.o].priority === 'low') pen += 5;
-      var sig = c.t + '|' + c.b + '|' + (c.o || '-');
-      var entry = { c: c, score: c.score + fit - pen, sig: sig, core: c.t + '|' + c.b };
-      if (history[sig]) near.push(entry); else pool.push(entry);
+      if (outer && outer.priority === 'low') pen += 5;
+      var bs = comboScore(top, bottom, outer, null);
+      if (bs < 0) return;
+      var score = bs + fit - pen + sw;
+      var sig = c.t + '|' + c.b + '|' + (c.o || '-') + (c.h ? '|' + c.h : '');
+      var entry = { c: c, shape: shape, tier: tier, score: score, sig: sig, core: c.t + '|' + c.b };
+      if (disliked[sig]) hate.push(entry);
+      else if (history[sig]) near.push(entry);
+      else pool.push(entry);
     });
 
     function sorter(a, b) { return b.score - a.score || (a.sig < b.sig ? -1 : 1); }
-    pool.sort(sorter); near.sort(sorter);
-    var ordered = pool.concat(near);
-    var picked = [], usedTop = {}, usedBottom = {}, usedCore = {}, usedStory = {};
+    pool.sort(sorter); near.sort(sorter); hate.sort(sorter);
+    var ordered = pool.concat(near).concat(hate);
+    var picked = [], usedTop = {}, usedBottom = {}, usedShape = {}, usedCore = {};
     function take(pred) {
       for (var i = 0; i < ordered.length; i++) {
         var e = ordered[i];
         if (e.used) continue;
         if (pred && !pred(e)) continue;
-        e.used = true; picked.push(e);
-        usedTop[e.c.t] = 1; usedBottom[e.c.b] = 1; usedCore[e.core] = 1; usedStory[e.c.story] = 1;
+        e.used = true;
+        picked.push(e);
+        usedTop[e.c.t] = 1; usedBottom[e.c.b] = 1; usedShape[visShape(e.shape)] = 1; usedCore[e.core] = 1;
         return e;
       }
       return null;
     }
+    /* 1) الأحسن، 2) طقم تاني عادي على فكرة اليوم، 3) فكرة مختلفة شوية */
     take(null);
-    take(function (e) { return !usedTop[e.c.t] && !usedBottom[e.c.b] && !usedStory[e.c.story]; }) ||
-      take(function (e) { return !usedTop[e.c.t] && !usedCore[e.core]; }) ||
-      take(function (e) { return !usedCore[e.core]; });
-    if (picked.length < 3) {
-      take(function (e) { return !usedTop[e.c.t] && !usedStory[e.c.story]; }) ||
-        take(function (e) { return !usedTop[e.c.t]; }) || take(null);
-    }
+    take(function (e) { return e.tier === 1 && !usedTop[e.c.t] && !usedBottom[e.c.b] && !usedShape[visShape(e.shape)]; }) ||
+      take(function (e) { return e.tier === 1 && !usedTop[e.c.t] && !usedShape[visShape(e.shape)]; }) ||
+      take(function (e) { return e.tier === 1 && !usedTop[e.c.t] && !usedBottom[e.c.b]; }) ||
+      take(function (e) { return e.tier === 1 && !usedTop[e.c.t]; }) ||
+      take(function (e) { return e.tier <= 1 && !usedTop[e.c.t] && !usedShape[visShape(e.shape)]; }) ||
+      take(function (e) { return e.tier <= 1 && !usedTop[e.c.t]; }) ||
+      take(function (e) { return !usedTop[e.c.t] && !usedBottom[e.c.b]; }) ||
+      take(function (e) { return !usedCore[e.core]; }) ||
+      take(null);
+    take(function (e) { return e.tier <= 2 && !usedShape[visShape(e.shape)] && !usedTop[e.c.t]; }) ||
+      take(function (e) { return !usedShape[visShape(e.shape)]; }) ||
+      take(function (e) { return !usedTop[e.c.t]; }) ||
+      take(null);
+
     var __out = picked.slice(0, 3).map(function (e) {
+      var set = {
+        top: byId[e.c.t], bottom: byId[e.c.b],
+        outer: e.c.o ? byId[e.c.o] : null,
+        shoes: e.c.s ? byId[e.c.s] : null,
+        hidden: e.c.h ? byId[e.c.h] : null,
+        plan: planOpt,
+      };
       return {
-        ids: { top: e.c.t, bottom: e.c.b, outer: e.c.o, shoes: e.c.s },
-        score: Math.round(e.score), story: e.c.story,
-        storyLabel: STORY_LABEL[e.c.story] || STORY_LABEL.neutral,
-        reason: e.c.r, outer: !!e.c.o
+        ids: { top: e.c.t, bottom: e.c.b, outer: e.c.o, shoes: e.c.s, hidden: e.c.h || null },
+        score: Math.round(e.score), story: storyOf(set), shape: e.shape, tier: e.tier,
+        storyLabel: STORY_LABEL[storyOf(set)] || STORY_LABEL.neutral,
+        reason: { ar: reasonFor(set, null, 'ar'), en: reasonFor(set, null, 'en') },
+        outer: !!e.c.o,
       };
     });
-    __out._counts = { pool: pool.length, near: near.length, picked: picked.length, combos: combos.length };
+    __out._counts = { pool: pool.length, near: near.length, hate: hate.length, picked: picked.length, combos: all.length };
     return __out;
   }
+
 
   /* ---------- الجو ---------- */
   var WCODE = {
@@ -1246,7 +1442,8 @@ body { max-width: 100%; overflow-x: clip; }
   var api = {
     COLORS: COLORS, COLOR_IDS: COLOR_IDS, TYPES: TYPES, TYPE_IDS: TYPE_IDS,
     DRESSY: DRESSY, WARMTH: WARMTH, STORY_LABEL: STORY_LABEL,
-    name: name, arDef: arDef, pairHarmony: pairHarmony, storyOf: storyOf, reasonFor: reasonFor,
+    name: name, arDef: arDef, pieceName: pieceName, pairHarmony: pairHarmony, storyOf: storyOf, reasonFor: reasonFor,
+    outfitColourOK: outfitColourOK, shapeOf: shapeOf, shapeWeight: shapeWeight, comboScore: comboScore,
     plan: plan, build: build, select: select, weatherInfo: weatherInfo, isRain: isRain
   };
   global.DW = api;
@@ -1519,6 +1716,11 @@ body { max-width: 100%; overflow-x: clip; }
       yourOutfits: "تلات اختيارات",
       pickOne: "اختار واحد والبسه",
       iWoreThis: "لبست ده",
+      dislike: "مش عاجبني",
+      dislikeDone: "شيلناه من الاقتراحات",
+      dislikedTitle: "مقترحات قلت عليها مش عاجبني",
+      dislikedCount: "مستبعدين من الاقتراحات",
+      dislikedRestore: "رجّعهم كلهم",
       wornToday: "لبست النهاردة",
       removeLog: "امسح السجل",
       top: "فوق",
@@ -1659,6 +1861,11 @@ body { max-width: 100%; overflow-x: clip; }
       yourOutfits: "Three options",
       pickOne: "Pick one and wear it",
       iWoreThis: "I wore this",
+      dislike: "Not for me",
+      dislikeDone: "Taken out of the suggestions",
+      dislikedTitle: "Suggestions you said no to",
+      dislikedCount: "kept out of the suggestions",
+      dislikedRestore: "Bring them all back",
       wornToday: "Worn today",
       removeLog: "Clear log",
       top: "Top",
@@ -1862,6 +2069,7 @@ body { max-width: 100%; overflow-x: clip; }
     lastExport: null,
     log: {},
     history: {},
+    disliked: {},
     forecast: null,
     planDay: {},
     settings: {
@@ -2221,6 +2429,14 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
     out += '<p class="fit__cap">' + esc(t("fitPreview")) + '</p>';
     return out;
   }
+  function hasFigure(ids) {
+    if (!ids || !ids.top || !ids.bottom) return false;
+    var uk = ids.outer && HALF["u_" + ids.outer + "_" + ids.top] ? "u_" + ids.outer + "_" + ids.top : "u_" + ids.top;
+    return !!(HALF[uk] && HALF["l_" + ids.bottom]);
+  }
+  function sigOf(ids) {
+    return ids.top + "|" + ids.bottom + "|" + (ids.outer || "-") + (ids.hidden ? "|" + ids.hidden : "");
+  }
   function paintFigures(root) {
     $$("[data-figure]", root).forEach(function (box) {
       var ids = {
@@ -2329,8 +2545,8 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
     var opts = D.select(
       ITEMS,
       COMBOS,
-      { blocked: S.blocked, history: S.history },
-      { plan: p, formality: occ.f },
+      { blocked: S.blocked, history: S.history, disliked: S.disliked || {} },
+      { plan: p, formality: occ.f, hasImage: hasFigure },
     );
     return { date: date, plan: p, options: opts, occ: occ };
   }
@@ -2462,13 +2678,19 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       '<div class="opt__why">' +
       esc(reason) +
       "</div>" +
+      '<div class="opt__acts">' +
       (date === dayDate(0)
-        ? '<div class="opt__acts"><button class="btn btn--primary btn--sm" data-wear="' +
+        ? '<button class="btn btn--primary btn--sm" data-wear="' +
           i +
           '">' +
           esc(t("iWoreThis")) +
-          "</button></div>"
+          "</button>"
         : "") +
+      '<button class="btn btn--quiet btn--sm" data-dislike="1" data-sig="' +
+      esc(o.sig || sigOf(ids)) +
+      '">' +
+      esc(t("dislike")) +
+      "</button></div>" +
       "</article>"
     );
   }
@@ -3294,6 +3516,21 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       '<button class="btn btn--danger btn--sm" data-clearall="1">' +
       esc(t("clearAll") || "") +
       "</button></div></div>";
+    var nDis = Object.keys(S.disliked || {}).length;
+    if (nDis)
+      h +=
+        '<div class="field"><div class="field__label">' +
+        esc(t("dislikedTitle")) +
+        "</div>" +
+        '<div class="field__hint">' +
+        nDis +
+        " " +
+        esc(t("dislikedCount")) +
+        "</div>" +
+        '<div class="actions" style="margin-block-start:10px">' +
+        '<button class="btn btn--quiet btn--sm" data-undislike="1">' +
+        esc(t("dislikedRestore")) +
+        "</button></div></div>";
     h +=
       '<div class="field"><div class="field__label">' +
       esc(t("about")) +
@@ -3669,7 +3906,7 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
   /* ---------- الأحداث ---------- */
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest(
-      "[data-view],[data-day],[data-feel],[data-occ],[data-wear],[data-unlog],[data-close]," +
+      "[data-view],[data-day],[data-feel],[data-occ],[data-wear],[data-unlog],[data-close],[data-dislike],[data-undislike]," +
         "[data-item],[data-washed],[data-ironed],[data-flag],[data-prio],[data-savenote],[data-val],[data-filter],[data-pdf],[data-clearall],[data-city]," +
         "[data-approve],[data-correct],[data-unapprove],[data-savecorrect],[data-ctype],[data-ccolour]," +
         "[data-add],[data-newtype],[data-newcolour],[data-savenew],[data-del],[data-delconfirm],[data-delcancel],[data-restore]",
@@ -3715,16 +3952,15 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       var res = optionsFor(0),
         o = res.options[i];
       if (!o) return;
-      var ids = [o.ids.top, o.ids.bottom, o.ids.outer, o.ids.shoes].filter(
+      var ids = [o.ids.top, o.ids.hidden, o.ids.bottom, o.ids.outer, o.ids.shoes].filter(
         Boolean,
       );
       S.log[dayDate(0)] = {
         ids: ids,
-        sig: o.ids.top + "|" + o.ids.bottom + "|" + (o.ids.outer || "-"),
+        sig: sigOf(o.ids),
         occ: occFor(dayDate(0)).id,
       };
-      S.history[o.ids.top + "|" + o.ids.bottom + "|" + (o.ids.outer || "-")] =
-        dayDate(0);
+      S.history[sigOf(o.ids)] = dayDate(0);
       ids.forEach(function (id) {
         S.blocked[id] = S.blocked[id] || {};
         S.blocked[id].dirty = true;
@@ -3732,6 +3968,24 @@ var HALF = {"l_p07": "data:image/webp;base64,UklGRpQLAABXRUJQVlA4IIgLAAAwUgCdASp
       });
       saveState();
       toast(t("wornToday"));
+      renderAll();
+      return;
+    }
+    if (el.hasAttribute("data-dislike")) {
+      var sg = el.getAttribute("data-sig");
+      if (sg) {
+        if (!S.disliked) S.disliked = {};
+        S.disliked[sg] = dayDate(dayOffset);
+        saveState();
+        toast(t("dislikeDone"));
+        renderToday();
+      }
+      return;
+    }
+    if (el.hasAttribute("data-undislike")) {
+      S.disliked = {};
+      saveState();
+      toast(t("saved"));
       renderAll();
       return;
     }
