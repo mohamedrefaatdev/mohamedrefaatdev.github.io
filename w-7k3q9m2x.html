@@ -1635,7 +1635,8 @@ if(s==="en"){
   /* ---------- الأحداث ---------- */
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-view],[data-day],[data-feel],[data-occ],[data-wear],[data-unlog],[data-close],' +
-      '[data-item],[data-washed],[data-ironed],[data-flag],[data-prio],[data-savenote],[data-val],[data-filter],[data-pdf],[data-clearall],[data-city]');
+      '[data-item],[data-washed],[data-ironed],[data-flag],[data-prio],[data-savenote],[data-val],[data-filter],[data-pdf],[data-clearall],[data-city],' +
+      '[data-add],[data-newtype],[data-newcolour],[data-savenew]');
     if (!el) return;
     if (el.hasAttribute('data-view')) { showView(el.getAttribute('data-view')); return; }
     if (el.hasAttribute('data-day')) { dayOffset = +el.getAttribute('data-day'); renderToday(); return; }
