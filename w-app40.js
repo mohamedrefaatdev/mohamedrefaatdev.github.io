@@ -1819,6 +1819,15 @@ var HALF = window.__HALF__;
   }
 
   function fitHTML(ids) {
+    /* لو الاقتراح مش حاطط جزمة، بنرسم جزمة حقيقية من جزمه اللي لها صورة،
+       مش الجزمة البيضا الافتراضية اللي جوه رسم البنطلون */
+    if (ids && ids.bottom && !ids.shoes) {
+      var allIt = (window.__WDATA__ && window.__WDATA__.items) || [];
+      for (var si = 0; si < allIt.length; si++) {
+        var it = allIt[si];
+        if (it && (it.type === 'shoes' || it.type === 'sneaker') && HALF['l_' + ids.bottom + '_' + it.id]) { ids.shoes = it.id; break; }
+      }
+    }
     var uk = upperKey(ids),
       lk = ids.shoes && HALF["l_" + ids.bottom + "_" + ids.shoes] ? "l_" + ids.bottom + "_" + ids.shoes : "l_" + ids.bottom;
     if (!uk || !ids.bottom || !HALF[uk] || !HALF[lk]) return '<div class="fit"></div>';
