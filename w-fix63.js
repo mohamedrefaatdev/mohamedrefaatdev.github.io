@@ -31,12 +31,15 @@
         var finish = function () {
           var mc = document.createElement('canvas'); mc.width = W; mc.height = H;
           var mg = mc.getContext('2d');
-          try { mg.filter = 'blur(1.1px)'; } catch (e) {}
+          try { mg.filter = 'blur(2.2px)'; } catch (e) {}
           mg.drawImage(mi2, 0, 0, W, H);
           var md = mg.getImageData(0, 0, W, H).data;
           var hr = parseInt(hex.substr(1, 2), 16), hg = parseInt(hex.substr(3, 2), 16), hb = parseInt(hex.substr(5, 2), 16);
           var lums = [], idx = [];
-          for (var i = 0; i < md.length; i += 4) { if (md[i + 3] > 140) { idx.push(i); lums.push(0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]); } }
+          for (var i = 0; i < md.length; i += 4) {
+            if (md[i + 3] > 8) idx.push(i);
+            if (md[i + 3] > 150) lums.push(0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]);
+          }
           var ok = (idx.length > 40 && idx.length < 0.22 * (W * H));
           /* transparent overlay: only the garment region gets pixels, everything else alpha 0 */
           var out = new ImageData(W, H);
@@ -51,7 +54,8 @@
               q[j] = Math.min(255, hr * m * 1.05);
               q[j + 1] = Math.min(255, hg * m * 1.05);
               q[j + 2] = Math.min(255, hb * m * 1.05);
-              q[j + 3] = Math.round(Math.min(255, a * 236));
+              var fa = a * a * (3 - 2 * a);            /* smoothstep: soft, even edge */
+              q[j + 3] = Math.round(Math.min(255, fa * 245));
             }
           } else { cb(null); return; }
           var oc = document.createElement('canvas'); oc.width = W; oc.height = H;
