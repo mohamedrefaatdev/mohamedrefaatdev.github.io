@@ -579,6 +579,16 @@
   /* ---------- تقييم توليفة واحدة ---------- */
   function comboScore(top, bottom, outer, shoe) {
     if (!comboOK(top, bottom, outer)) return -1;
+    /* never suggest a pair the page cannot actually draw: the lower half is a pre-rendered
+       trouser+shoe image, and a missing pair silently falls back to the default white shoe */
+    if (shoe && bottom && shoe.id && bottom.id) {
+      var HH = window.__HALF__ || {};
+      if (!HH['l_' + bottom.id + '_' + shoe.id]) {
+        var anyReal = false;
+        for (var hk in HH) { if (hk.indexOf('l_' + bottom.id + '_') === 0) { anyReal = true; break; } }
+        if (anyReal) return -1;
+      }
+    }
     if (!compatOK(top, bottom, shoe)) return -1;
     if (!suggestColourOK(top, bottom, outer, shoe)) return -1;
     if (!suggestRulesOK(top, bottom, outer, shoe)) return -1;
