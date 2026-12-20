@@ -10,6 +10,10 @@
   (D.items || []).forEach(function (i) {
     if (i.id === '218215') { i.name_ar = NEWNAME; if (i.type === 'hoodie') i.type = 'jacket'; }
   });
+  try {
+    var tag = document.getElementById('wardrobe-data');
+    if (tag) tag.textContent = JSON.stringify(D);
+  } catch (e) {}
 
   var css = '.fitthumb.is-on{box-shadow:inset 0 0 0 3px #1f5fbf !important;outline:2px solid #1f5fbf;outline-offset:1px}' +
     '#dw-states{margin:12px 0 0;padding:12px;border-radius:14px;background:#f4f7fb;border:1px solid #dbe4f0}' +
