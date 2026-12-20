@@ -94,6 +94,15 @@
       im.src = url;
     });
   }
+
+  /* chip crops: each chip shows the piece being chosen, not the whole look */
+  var chipCss = '#fitbox [data-fitpick="shoes"] .fitthumb__ph,#fitbox [data-fitpick="shoes"] .fitthumb__ph img{overflow:hidden}' +
+    '#fitbox [data-fitpick="shoes"] .fitthumb__ph img{object-fit:cover!important;object-position:50% 100%!important;transform:scale(3.4);transform-origin:50% 100%}' +
+    '#fitbox [data-fitpick="bottom"] .fitthumb__ph{overflow:hidden}' +
+    '#fitbox [data-fitpick="bottom"] .fitthumb__ph img{object-fit:cover!important;object-position:50% 30%!important;transform:scale(1.35);transform-origin:50% 30%}' +
+    '#fitbox [data-fitpick="top"] .fitthumb__ph img,#fitbox [data-fitpick="under"] .fitthumb__ph img,#fitbox [data-fitpick="outer"] .fitthumb__ph img{transform:scale(1.12);transform-origin:50% 45%}' +
+    '#fitbox [data-fitpick="top"] .fitthumb__ph,#fitbox [data-fitpick="under"] .fitthumb__ph,#fitbox [data-fitpick="outer"] .fitthumb__ph{overflow:hidden}';
+  var chipStyle = document.createElement('style'); chipStyle.textContent = chipCss; document.head.appendChild(chipStyle);
   var t = null;
   function go() { if (t) return; t = setTimeout(function () { t = null; try { ensure(); } catch (e) {} }, 140); }
   document.addEventListener('click', function (ev) {
