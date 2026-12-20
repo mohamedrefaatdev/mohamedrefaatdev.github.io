@@ -104,7 +104,9 @@
     '#fitbox [data-fitpick="top"] .fitthumb__ph,#fitbox [data-fitpick="under"] .fitthumb__ph,#fitbox [data-fitpick="outer"] .fitthumb__ph{overflow:hidden}';
   var chipStyle = document.createElement('style'); chipStyle.textContent = chipCss; document.head.appendChild(chipStyle);
   var t = null;
-  function go() { if (t) return; t = setTimeout(function () { t = null; try { ensure(); } catch (e) {} }, 140); }
+  function go() { if (t) return; t = setTimeout(function () { t = null; try { ensure(); } catch (e) {} }, 40); }
+  function loop() { try { ensure(); } catch (e) {} requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
   document.addEventListener('click', function (ev) {
     if (ev.target.closest && ev.target.closest('[data-fitpick],[data-dw-st]')) { setTimeout(go, 80); setTimeout(go, 420); }
   }, true);
