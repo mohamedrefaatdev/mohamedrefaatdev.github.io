@@ -39,6 +39,16 @@
     return { up: up, lo: lo };
   }
 
+  /* keep the chosen jacket state on the picture: other renderers reset the upper image */
+  function stick() {
+    var box = document.querySelector('#fitbox'); if (!box) return;
+    var s = current(), j = jacketOf(s); if (!j || !sel[j]) return;
+    var want = ST[j][sel[j]]; if (!want) return;
+    var u = box.querySelector('.fit__half--up');
+    if (u && u.getAttribute('src') !== want) u.setAttribute('src', want);
+  }
+  function stickLoop() { try { stick(); } catch (e) {} requestAnimationFrame(stickLoop); }
+
   function paint() {
     var box = document.querySelector('#fitbox');
     if (!box) return;
@@ -85,4 +95,5 @@
     setTimeout(go, 400); setTimeout(go, 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  requestAnimationFrame(stickLoop);
 })();
