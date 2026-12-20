@@ -649,8 +649,12 @@
     }
     tops.forEach(function (top) {
       bottoms.forEach(function (bottom) {
-        push(top, bottom, null, null, null);
-        outers.forEach(function (o) { push(top, bottom, o, null, null); });
+        /* لو عنده جزمة حقيقية، مفيش اقتراح من غير جزمة: التوليفة من غير جزمة
+           بترسم البنطلون لوحده، والبنطلون لوحده فيه جزمة بيضا افتراضية مش بتاعته */
+        if (!shoes.length) {
+          push(top, bottom, null, null, null);
+          outers.forEach(function (o) { push(top, bottom, o, null, null); });
+        }
         shoes.forEach(function (sh) {
           push(top, bottom, null, sh, null);
           outers.forEach(function (o) { push(top, bottom, o, sh, null); });
