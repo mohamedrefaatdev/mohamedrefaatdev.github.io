@@ -2235,6 +2235,16 @@ var HALF = window.__HALF__;
     );
   }
 
+  function pickShoeFor(bottom) {
+    /* الجزمة اللي هتترسم لازم تكون جزمة حقيقية ليها صورة مع البنطلون ده */
+    if (!bottom) return null;
+    var all = (window.__WDATA__ && window.__WDATA__.items) || [];
+    for (var i = 0; i < all.length; i++) {
+      var it = all[i];
+      if (it && (it.type === 'shoes' || it.type === 'sneaker') && HALF['l_' + bottom + '_' + it.id]) return it.id;
+    }
+    return null;
+  }
   function optHTML(o, i, date) {
     var ids = o.ids;
     var label = o.storyLabel
@@ -2260,13 +2270,13 @@ var HALF = window.__HALF__;
       '" data-outer="' +
       esc(o.ids.outer || "") +
       '" data-shoes="' +
-      esc(o.ids.shoes || "") +
+      esc(o.ids.shoes || pickShoeFor(o.ids.bottom) || "") +
       '"></div>' +
       '<div class="pieces">' +
       pieceHTML(ids.top, t("top")) +
       pieceHTML(ids.bottom, t("bottom")) +
       (ids.outer ? pieceHTML(ids.outer, (BY_ID[ids.outer] && (BY_ID[ids.outer].type === "sweatshirt" || BY_ID[ids.outer].type === "hoodie")) ? D.name("type", BY_ID[ids.outer].type, lang) : t("outer")) : "") +
-      (ids.shoes ? pieceHTML(ids.shoes, t("shoes")) : "") +
+      (ids.shoes || pickShoeFor(ids.bottom) ? pieceHTML(ids.shoes || pickShoeFor(ids.bottom), t("shoes")) : "") +
       "</div>" +
       accHTML() +
       '<div class="opt__why">' +
