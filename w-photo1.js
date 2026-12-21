@@ -14,7 +14,7 @@
     for (var i = 0; i < W.combos.length; i++) {
       var c = W.combos[i];
       var k = [c.t || '', c.b || '', c.o || '', c.s || ''].join('|');
-      if (KEYS[k] && !DROP[k]) c.score = (c.score || 0) + 60;
+      if (KEYS[k] && !DROP[k]) c.score = (c.score || 0) + 10;
     }
   }
   boost();
