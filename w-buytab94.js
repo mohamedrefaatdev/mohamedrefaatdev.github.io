@@ -127,6 +127,7 @@
       '<div data-buyrows></div>';
 
     var rows = gaps();
+    window.__BUY__ = rows.map(function (g) { return { label: label(g), desc: desc(g), n: g.n, cat: g.cat }; });
     var box = panel.querySelector('[data-buyrows]');
     if (!rows.length) box.innerHTML = '<p style="font-size:13px;color:#6b7280">مفيش حاجة ناقصة دلوقتي.</p>';
     rows.forEach(function (g) {

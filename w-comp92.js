@@ -223,14 +223,27 @@
       var rowEl = pk.querySelector('.fitpicks__row') || pk;
       rowEl.insertBefore(nb, rowEl.firstChild);
     }
-    /* «اللي ناقصك» القديمة بأرقامها القديمة اتشالت: المشتريات هي المصدر الوحيد */
-    var all = document.querySelectorAll('*');
-    for (var q1 = 0; q1 < all.length; q1++) {
-      var e1 = all[q1];
-      if (e1.children.length) continue;
-      if (e1.textContent.trim().indexOf('اللي ناقصك') === 0) {
-        var cardEl2 = e1.closest('.card') || e1.parentElement;
-        if (cardEl2) cardEl2.style.display = 'none';
+    /* «اللي ناقصك» بتترسم من نفس مصدر المشتريات: قايمة واحدة بشكلين */
+    if (window.__BUY__ && window.__BUY__.length) {
+      var all = document.querySelectorAll('*');
+      for (var q1 = 0; q1 < all.length; q1++) {
+        var e1 = all[q1];
+        if (e1.children.length) continue;
+        if (e1.textContent.trim().indexOf('اللي ناقصك') !== 0) continue;
+        var sec = e1.parentElement;
+        if (!sec || sec.getAttribute('data-buyview') === '1') break;
+        sec.setAttribute('data-buyview', '1');
+        var kids = [].slice.call(sec.children);
+        for (var k1 = 2; k1 < kids.length; k1++) sec.removeChild(kids[k1]);
+        window.__BUY__.forEach(function (g) {
+          var row = document.createElement('div');
+          row.style.cssText = 'padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:0 0 10px;background:#fff';
+          row.innerHTML = '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">' +
+            '<strong style="font-size:15px">' + g.label + '</strong>' +
+            '<span style="font-size:12px;font-weight:700;color:#1f5fbf;background:#eaf1fd;border-radius:999px;padding:4px 10px;white-space:nowrap">' + g.n + '</span>' +
+            '</div><p style="font-size:13px;color:#4b5563;margin:6px 0 0;line-height:1.7">' + g.desc + '</p>';
+          sec.appendChild(row);
+        });
         break;
       }
     }
