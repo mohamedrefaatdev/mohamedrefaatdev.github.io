@@ -173,3 +173,29 @@
 })();
 
 /* v token 20261221a */
+
+/* إصلاحات المراجعة: كارت من غير صورة، صف حالة مكرر، إكسسوارات مش بتترسم */
+(function () {
+  function tidy() {
+    var opts = document.querySelectorAll('.opt');
+    for (var i = 0; i < opts.length; i++) {
+      var c = opts[i];
+      if (c.querySelector('.figph') && !c.querySelector('img.fullfig')) c.style.display = 'none';
+    }
+    var rows = document.querySelectorAll('.dw-states');
+    for (var j = 1; j < rows.length; j++) rows[j].style.display = 'none';
+    var accs = document.querySelectorAll('.accs');
+    for (var k = 0; k < accs.length; k++) accs[k].style.display = 'none';
+  }
+  function boot() {
+    var raf = 0;
+    var o = new MutationObserver(function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; tidy(); });
+    });
+    o.observe(document.body, { childList: true, subtree: true });
+    setInterval(tidy, 600);
+    tidy();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
