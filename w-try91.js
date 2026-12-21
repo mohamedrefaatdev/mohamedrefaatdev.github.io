@@ -59,7 +59,8 @@
     if (!box) return;
     var s = current(), c = chosen(s);
     var sig = [c.src, c.kind, c.jacket || '', c.state || ''].join('#');
-    if (box.getAttribute('data-sig') === sig) return;
+    var keep = box.getAttribute('data-sig') === sig && box.querySelector('img.fitsingle') && (!c.jacket || box.querySelector('.dw-states'));
+    if (keep) return;
     box.setAttribute('data-sig', sig);
     var old = box.querySelector('.fit'); if (old) old.remove();
     var ph = box.querySelector('.figph'); if (ph) ph.remove();
