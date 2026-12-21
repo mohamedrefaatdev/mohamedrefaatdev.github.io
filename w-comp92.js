@@ -306,6 +306,8 @@
       });
       pieces.innerHTML = html;
     }
+    var ps = card.querySelectorAll('p');
+    if (ps.length) ps[ps.length - 1].style.display = 'none';
   }
   function deal() {
     var FULL = window.__FULL__ || {};
