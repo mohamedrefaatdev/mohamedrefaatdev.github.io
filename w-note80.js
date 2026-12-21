@@ -153,9 +153,11 @@
  setInterval(run, 400);
 })();
 
-/* ===== full body: state panel (upper, 320x244) joined to the trousers/shoes crop at the hip ===== */
+/* ===== full body: state panel joined to the trousers/shoes crop, one flat backdrop ===== */
 (function () {
   var CACHE = {}, busy = {};
+  var BK = { '218215': [178, 180, 192] };   /* per-piece backdrop where the garment is pale */
+  function bgFor(oid) { return BK[oid] || [220, 218, 229]; }
   function sel(k) {
     var b = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]');
     return b ? (b.getAttribute('data-fitid') || '') : '';
@@ -163,8 +165,7 @@
   function lowerUrl() {
     var b = sel('bottom'), s = sel('shoes');
     if (!b) return '';
-    if (s) return './w-n_l_' + b + '_' + s + '.jpg';
-    return './w-n_l_' + b + '.jpg';
+    return s ? './w-n_l_' + b + '_' + s + '.jpg' : './w-n_l_' + b + '.jpg';
   }
   function img(u) {
     return new Promise(function (res, rej) {
@@ -174,35 +175,71 @@
       i.src = u;
     });
   }
+  /* region-grow from the borders, replace the background with one flat colour */
+  function keyTo(src, W, H, col, thr) {
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'); x.drawImage(src, 0, 0, W, H);
+    var d = x.getImageData(0, 0, W, H), p = d.data;
+    var seen = new Uint8Array(W * H), st = [], i, xx, yy;
+    function push(j) { if (!seen[j]) { seen[j] = 1; st.push(j); } }
+    for (xx = 0; xx < W; xx++) { push(xx); push((H - 1) * W + xx); }
+    for (yy = 0; yy < H; yy++) { push(yy * W); push(yy * W + W - 1); }
+    while (st.length) {
+      i = st.pop(); var o = i * 4, y = (i / W) | 0, x0 = i % W;
+      var nb = [i - W, i + W, i - 1, i + 1];
+      for (var k = 0; k < 4; k++) {
+        var j = nb[k]; if (j < 0 || j >= W * H) continue;
+        if (k === 2 && x0 === 0) continue; if (k === 3 && x0 === W - 1) continue;
+        if (seen[j]) continue;
+        var o2 = j * 4;
+        var dd = Math.abs(p[o2] - p[o]) + Math.abs(p[o2 + 1] - p[o + 1]) + Math.abs(p[o2 + 2] - p[o + 2]);
+        if (dd < thr) { seen[j] = 1; st.push(j); }
+      }
+    }
+    var minY = H, maxY = 0, minX = W, maxX = 0;
+    for (i = 0; i < W * H; i++) {
+      if (seen[i]) { var o3 = i * 4; p[o3] = col[0]; p[o3 + 1] = col[1]; p[o3 + 2] = col[2]; p[o3 + 3] = 255; }
+      else { var yy2 = (i / W) | 0, xx2 = i % W; if (yy2 < minY) minY = yy2; if (yy2 > maxY) maxY = yy2; if (xx2 < minX) minX = xx2; if (xx2 > maxX) maxX = xx2; }
+    }
+    x.putImageData(d, 0, 0);
+    return { c: c, minY: minY, maxY: maxY, minX: minX, maxX: maxX };
+  }
   function snapPanels() {
     if (window.__STP__) return;
     try { window.__STP__ = JSON.parse(JSON.stringify(window.__ST__ || {})); } catch (e) {}
   }
   function build(oid, st, lo) {
-    var P = window.__STP__ || {};
-    var base = P[oid] && P[oid][st];
+    var P = window.__STP__ || {}, base = P[oid] && P[oid][st];
     if (!base || !lo) return;
-    var k = oid + '|' + st + '|' + lo;
+    var k = oid + '|' + st + '|' + lo, col = bgFor(oid);
     if (CACHE[k] || busy[k]) return;
     busy[k] = 1;
     Promise.all([img(base), img(lo)]).then(function (a) {
-      var c = document.createElement('canvas');
-      c.width = 320; c.height = 488;
+      var up = keyTo(a[0], 320, 244, col, 30);
+      var lo2 = keyTo(a[1], 320, 244, col, 26);
+      var c = document.createElement('canvas'); c.width = 320; c.height = 488;
       var x = c.getContext('2d');
-      x.drawImage(a[0], 0, 0, 320, 244);
-      x.drawImage(a[1], 0, 244, 320, 244);
+      x.drawImage(up.c, 0, 0);
+      x.drawImage(lo2.c, 0, 244);
+      /* soft contact shadow under the shoes, drawn not photographed */
+      var sy = 244 + Math.min(243, lo2.maxY);
+      var cx = (lo2.minX + lo2.maxX) / 2, rw = Math.max(28, (lo2.maxX - lo2.minX) * 0.42);
+      var g = x.createRadialGradient(cx, sy, 2, cx, sy, rw);
+      g.addColorStop(0, 'rgba(40,38,50,0.20)');
+      g.addColorStop(0.55, 'rgba(40,38,50,0.09)');
+      g.addColorStop(1, 'rgba(40,38,50,0)');
+      x.save(); x.translate(cx, sy); x.scale(1, 0.22); x.translate(-cx, -sy);
+      x.fillStyle = g; x.beginPath(); x.arc(cx, sy, rw, 0, 6.2832); x.fill(); x.restore();
       CACHE[k] = c.toDataURL('image/jpeg', 0.92);
       if (!window.__ST__[oid]) window.__ST__[oid] = {};
       window.__ST__[oid][st] = CACHE[k];
-    }).catch(function () {});
+    }).catch(function () { busy[k] = 0; });
   }
   function run() {
     snapPanels();
-    var oid = sel('outer');
-    if (!oid) return;
+    var oid = sel('outer'); if (!oid) return;
     var b = document.querySelector('#fitbox [data-dw-st].is-on');
-    var st = b ? b.getAttribute('data-dw-st') : 'closed';
-    build(oid, st, lowerUrl());
+    build(oid, b ? b.getAttribute('data-dw-st') : 'closed', lowerUrl());
   }
   setInterval(run, 500);
 })();
