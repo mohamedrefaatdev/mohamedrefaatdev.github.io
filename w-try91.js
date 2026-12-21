@@ -60,16 +60,35 @@
     var sig = [c.src, c.kind, c.jacket || '', c.state || ''].join('#');
     if (box.getAttribute('data-sig') === sig) return;
     box.setAttribute('data-sig', sig);
-    var html;
+    var old = box.querySelector('.fit'); if (old) old.remove();
+    var ph = box.querySelector('.figph'); if (ph) ph.remove();
+    var dup = document.querySelectorAll('#dw-states'); for (var d = 0; d < dup.length; d++) dup[d].remove();
+    var img = box.querySelector('img.fitsingle');
     if (!c.src) {
-      html = '<div class="figph" style="width:100%;aspect-ratio:320/479;display:flex;align-items:center;justify-content:center;background:#F2F3F5;border-radius:18px">' + decodeURIComponent(PH.split(',')[1]) + '</div>';
+      if (img) img.remove();
+      if (!box.querySelector('.figph')) {
+        var holder = document.createElement('div');
+        holder.className = 'figph';
+        holder.style.cssText = 'width:100%;aspect-ratio:320/479;display:flex;align-items:center;justify-content:center;background:#F2F3F5;border-radius:18px';
+        holder.innerHTML = decodeURIComponent(PH.split(',')[1]);
+        box.insertBefore(holder, box.firstChild);
+      }
     } else {
-      html = '<img class="fitsingle" alt="" src="' + c.src + '" style="display:block;width:100%;aspect-ratio:320/479;object-fit:cover;border-radius:18px;background:#F2F3F5">';
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'fitsingle'; img.alt = '';
+        img.style.cssText = 'display:block;width:100%;aspect-ratio:320/479;object-fit:cover;border-radius:18px;background:#F2F3F5';
+        box.insertBefore(img, box.firstChild);
+      }
+      if (img.getAttribute('src') !== c.src) img.setAttribute('src', c.src);
     }
+    var oldRow = box.querySelector('.dw-states'); if (oldRow) oldRow.remove();
     if (c.jacket) {
-      html += '<div class="dw-states"><p class="dw-st-h">الجاكيت ده بيتقفل وبيتفتح — اختار الحالة وشوفها على اللوك بتاعك:</p>' + row(c.jacket) + '</div>';
+      var wrap = document.createElement('div');
+      wrap.className = 'dw-states';
+      wrap.innerHTML = '<p class="dw-st-h">الجاكيت ده بيتقفل وبيتفتح — اختار الحالة وشوفها على اللوك بتاعك:</p>' + row(c.jacket);
+      box.appendChild(wrap);
     }
-    box.innerHTML = html;
     var dl = document.querySelector('[data-dlfig]');
     if (dl) {
       if (c.src) { dl.disabled = false; dl.removeAttribute('data-gated'); dl.style.opacity = ''; dl.style.pointerEvents = ''; dl.setAttribute('data-src', c.src); }
