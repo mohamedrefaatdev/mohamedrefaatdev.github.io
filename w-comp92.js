@@ -13,7 +13,7 @@
   var hide = document.createElement('style');
   hide.textContent = '#dw-states{display:none !important}';
   document.head.appendChild(hide);
-  window.__LAYERS__ = HAVE;  var DROP = { n04: 1, n05: 1, n07: 1, '218215': 1, '218198': 1, '218197': 1, '218195': 1, '218193': 1, '218192': 1, '218191': 1, '218190': 1, '218189': 1 };
+  window.__LAYERS__ = HAVE;  var DROP = { n04: 1, n05: 1, n07: 1, '218215': 1 };
   Object.keys(DROP).forEach(function (id) { delete HAVE[id]; });
   function prune() {
     var on = document.querySelectorAll('.fitthumb.is-on[data-fitid]');
