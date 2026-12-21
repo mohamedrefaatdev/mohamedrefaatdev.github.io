@@ -2140,6 +2140,7 @@ var HALF = window.__HALF__;
         o += '<button class="btn btn--quiet btn--sm" data-tie="' + x.id + '">' + (cur === x.id ? '✓ ' : '') +
           esc(lang === 'en' ? x.en : x.ar) + '</button>';
       });
+      o += '<img class="accs__tieimg" alt="" src="' + (cur === 'shoulder' ? './w-tie2.jpg' : cur === 'loose' ? './w-tie3.jpg' : './w-tie1.jpg') + '" style="width:54px;height:68px;object-fit:cover;object-position:50% 18%;border-radius:12px;border:1px solid #E3E5E9;display:block;margin-top:8px">';
     }
     return o + '</div>';
   }
