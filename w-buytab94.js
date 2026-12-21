@@ -71,7 +71,19 @@
       if (a.essential !== b.essential) return a.essential ? -1 : 1;
       return b.n - a.n;
     });
-    return out;
+    /* ٣ صفوف بالكتير من كل نوع، وبعدين أفضل عشرة من البول ده */
+    var perCat = {}, capped = [];
+    out.forEach(function (g) {
+      perCat[g.cat] = perCat[g.cat] || 0;
+      if (perCat[g.cat] >= 3) return;
+      perCat[g.cat]++;
+      capped.push(g);
+    });
+    capped.sort(function (a, b) {
+      if (a.essential !== b.essential) return a.essential ? -1 : 1;
+      return b.n - a.n;
+    });
+    return capped.slice(0, 10);
   }
   function label(g) {
     var R = rules();

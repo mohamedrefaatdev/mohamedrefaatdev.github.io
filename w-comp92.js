@@ -189,13 +189,28 @@
     /* الشيبس: صورة القطعة من غير جسم */
     var NAME = {};
     var ITEMS = (window.__WDATA__ && window.__WDATA__.items) || [];
-    for (var m = 0; m < ITEMS.length; m++) { if (ITEMS[m].name_ar && ITEMS[m].photo) NAME[ITEMS[m].name_ar] = ITEMS[m].photo; }
-    var chips = document.querySelectorAll('.piece__ph img');
+    for (var m = 0; m < ITEMS.length; m++) {
+      if (!ITEMS[m].name_ar) continue;
+      if (ITEMS[m].photo) NAME[ITEMS[m].name_ar] = ITEMS[m].photo;
+      else if (ITEMS[m].type === 'shoes') NAME[ITEMS[m].name_ar] = './w-sh_' + ITEMS[m].id + '.jpg';
+    }
+    /* صور الشيبس: بدل القصاصة الملبوسة، صورة القطعة نفسها */
+    var chips = document.querySelectorAll('img');
     for (var n = 0; n < chips.length; n++) {
       var src = chips[n].getAttribute('src') || '';
       if (/^w-/.test(src) || /\.\/w-/.test(src)) {
         var flat = NAME[chips[n].getAttribute('alt') || ''];
         if (flat) chips[n].setAttribute('src', flat);
+      }
+    }
+    /* لوحة القطعة: صورة واحدة لما الاتنين يكونوا نفس الملف */
+    var sheets = document.querySelectorAll('.sheet');
+    for (var q = 0; q < sheets.length; q++) {
+      var im = sheets[q].querySelectorAll('img');
+      if (im.length >= 2 && im[0].getAttribute('src') === im[1].getAttribute('src')) {
+        var node = im[1], up = node;
+        while (up && up !== sheets[q] && up.textContent.trim() === '') up = up.parentElement;
+        (up && up !== sheets[q] ? up : node).style.display = 'none';
       }
     }
   }
