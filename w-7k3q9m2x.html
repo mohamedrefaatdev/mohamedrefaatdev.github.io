@@ -106,6 +106,40 @@ if(s==="en"){
   setTimeout(function(){h.removeAttribute("data-dw-pending");},1200);
 }
 }catch(e){}})();</script>
+<script>
+/* one full-figure render per outfit, injected into the card figure (no stacked halves) */
+(function () {
+  function keyOf(f) {
+    return [f.getAttribute("data-top"), f.getAttribute("data-bottom"), f.getAttribute("data-outer") || "", f.getAttribute("data-shoes") || ""].join("|");
+  }
+  function paint(f) {
+    if (!f.getAttribute("data-top") || !f.getAttribute("data-bottom")) return;
+    var F = window.__FULL__ || {};
+    var src = F[keyOf(f)];
+    if (!src) return;
+    var cur = f.querySelector("img.fullfig");
+    if (cur) { if (cur.getAttribute("src") !== src) cur.setAttribute("src", src); return; }
+    f.removeAttribute("data-neutral");
+    f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+  }
+  function tick() {
+    var figs = document.querySelectorAll(".figure[data-figure]");
+    for (var i = 0; i < figs.length; i++) paint(figs[i]);
+  }
+  function boot() {
+    var raf = 0;
+    var o = new MutationObserver(function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; tick(); });
+    });
+    o.observe(document.body, { childList: true, subtree: true });
+    tick();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  setTimeout(tick, 900); setTimeout(tick, 2100); setTimeout(tick, 3500);
+})();
+</script>
 <script id="wardrobe-data" type="application/json">{}</script>
 
 
