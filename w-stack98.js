@@ -1,5 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
+  window.__STACKV__ = 'v4';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -111,28 +112,92 @@
     g3.addColorStop(1, 'rgba(0,0,0,0)');
     umx.fillStyle = g3; umx.fillRect(0, 0, uw, uh);
     fx.drawImage(um, Math.round(fw / 2 - cu * (uw / upc.width)), 0);
+    /* نقص على الشكل نفسه قبل ما نكبّر */
+    var bgc = document.createElement('canvas'); bgc.width = fw; bgc.height = fh;
+    var bgx = bgc.getContext('2d');
+    var grad2 = bgx.createLinearGradient(0, 0, 0, fh);
+    grad2.addColorStop(0, 'rgb(' + bgU.map(Math.round).join(',') + ')');
+    grad2.addColorStop(0.75, 'rgb(' + bgL.map(Math.round).join(',') + ')');
+    bgx.fillStyle = grad2; bgx.fillRect(0, 0, fw, fh);
+    var bd0 = bgx.getImageData(0, 0, fw, fh).data;
+    var bd = fx.getImageData(0, 0, fw, fh).data;
+    var minx = fw, maxx = 0, miny = fh, maxy = 0;
+    for (var yy = 0; yy < fh; yy++) {
+      for (var xx = 0; xx < fw; xx++) {
+        var i4 = (yy * fw + xx) * 4;
+        if (Math.abs(bd[i4] - bd0[i4]) + Math.abs(bd[i4+1] - bd0[i4+1]) + Math.abs(bd[i4+2] - bd0[i4+2]) > 46) {
+          if (xx < minx) minx = xx; if (xx > maxx) maxx = xx;
+          if (yy < miny) miny = yy; if (yy > maxy) maxy = yy;
+        }
+      }
+    }
+    if (maxx <= minx || maxy <= miny) { minx = 0; miny = 0; maxx = fw - 1; maxy = fh - 1; }
+    var pad = Math.round((maxx - minx) * 0.05);
+    minx = Math.max(0, minx - pad); maxx = Math.min(fw - 1, maxx + pad);
+    miny = Math.max(0, miny - pad); maxy = Math.min(fh - 1, maxy + pad);
+    var cw = maxx - minx + 1, ch = maxy - miny + 1;
     /* الناتج النهائي 1024x1536 */
     var out = document.createElement('canvas'); out.width = W; out.height = H;
     var ox = out.getContext('2d');
     ox.fillStyle = 'rgb(' + bgU.map(Math.round).join(',') + ')'; ox.fillRect(0, 0, W, H);
-    var s = Math.min(W / fw, H / fh);
-    var dw = Math.round(fw * s), dh = Math.round(fh * s);
-    ox.drawImage(fc, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    var s = Math.min(W / cw, H / ch);
+    var dw = Math.round(cw * s), dh = Math.round(ch * s);
+    ox.drawImage(fc, minx, miny, cw, ch, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
     return out.toDataURL('image/jpeg', 0.9);
   }
+
+  /* المصدر الثالث: القطعة المقطوعة (k2) على الجسم الأساسي — للقطع اللي ملهاش صورة ملبوسة */
+  var k2out = {};
+  window.__K2__ = function (ids, cb) {
+    var W = 1024, H = 1536;
+    var top = ids.top, outer = ids.outer, bot = ids.bottom, shoes = ids.shoes;
+    if (!top || !bot) return cb('');
+    if (bot === 'n04') return cb('');           /* الجينز مش بيغطي الشورت الأساسي */
+    var key = 'k2|' + [top, bot, outer, shoes].join('|');
+    if (k2out[key]) return cb(k2out[key]);
+    var out = document.createElement('canvas'); out.width = W; out.height = H;
+    var ox = out.getContext('2d');
+    var g = ox.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#F5F5F8'); g.addColorStop(1, '#E4E4EA');
+    ox.fillStyle = g; ox.fillRect(0, 0, W, H);
+    load('./k-base.webp', function (bi) {
+      if (!bi) return cb('');
+      load('./k2-' + top + '.webp', function (ti) {
+        if (!ti) return cb('');
+        ox.drawImage(bi, 0, 0, W, H);
+        ox.drawImage(ti, 0, 0, W, H);
+        var rest = [bot, outer, shoes].filter(Boolean);
+        var i = 0;
+        (function next() {
+          if (i >= rest.length) {
+            var url = out.toDataURL('image/jpeg', 0.9);
+            k2out[key] = url;
+            return cb(url);
+          }
+          var id = rest[i++];
+          load('./k2-' + id + '.webp', function (im) {
+            if (im) { try { ox.drawImage(im, 0, 0, W, H); } catch (e) {} }
+            next();
+          });
+        })();
+      });
+    });
+  };
+
   window.__DWC__ = function (ids, cb) {
     var upId = ids.outer && U[ids.outer] ? ids.outer : (ids.top && U[ids.top] ? ids.top : null);
     var loId = ids.bottom && L[ids.bottom] ? ids.bottom : null;
-    if (!upId || !loId) return cb('');
+    var fb = function () { if (window.__K2__) return window.__K2__(ids, cb); return cb(''); };
+    if (!upId || !loId) return fb();
     var key = upId + '|' + loId;
     if (outCache[key]) return cb(outCache[key]);
     load(U[upId], function (ui) {
-      if (!ui) return cb('');
+      if (!ui) return fb();
       load(L[loId], function (li) {
-        if (!li) return cb('');
+        if (!li) return fb();
         var url = '';
         try { url = compose(ui, li); } catch (e) { url = ''; }
-        if (url) outCache[key] = url;
+        if (url) outCache[key] = url; else return fb();
         cb(url);
       });
     });
