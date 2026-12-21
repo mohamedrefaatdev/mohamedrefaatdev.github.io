@@ -10,6 +10,9 @@
   };
   var LBL = { open: 'مفتوح', half: 'نص مقفول', closed: 'مقفول' };
   var state = {};
+  var hide = document.createElement('style');
+  hide.textContent = '#dw-states{display:none !important}';
+  document.head.appendChild(hide);
   window.__LAYERS__ = HAVE;
   window.__COMP_ACTIVE__ = true;
 
