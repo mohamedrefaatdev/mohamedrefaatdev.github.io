@@ -306,8 +306,12 @@
       });
       pieces.innerHTML = html;
     }
-    var last = card.lastElementChild;
-    if (last && !/pieces|figure|opt__top/.test(String(last.className))) last.style.display = 'none';
+    var kids = card.children;
+    for (var c1 = 0; c1 < kids.length; c1++) {
+      var el = kids[c1];
+      if (/pieces|figure|opt__top/.test(String(el.className))) continue;
+      if (/مع البنطلون|مع الجاكيت/.test(el.textContent)) el.style.display = 'none';
+    }
   }
   function deal() {
     var FULL = window.__FULL__ || {};
