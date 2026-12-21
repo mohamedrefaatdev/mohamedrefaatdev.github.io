@@ -79,7 +79,8 @@
       if (!img) {
         img = document.createElement('img');
         img.className = 'fitsingle'; img.alt = '';
-        img.style.cssText = 'display:block;width:100%;aspect-ratio:320/479;object-fit:contain;border-radius:18px;background:#F2F3F5';
+        img.style.cssText = 'display:block;width:100%;object-fit:contain;border-radius:18px;background:#F2F3F5';
+        img.onload = function(){ try{ if(this.naturalWidth && this.naturalHeight) this.style.aspectRatio = this.naturalWidth + '/' + this.naturalHeight; }catch(e){} };
         box.insertBefore(img, box.firstChild);
       }
       if (img.getAttribute('src') !== c.src) img.setAttribute('src', c.src);
