@@ -3,7 +3,7 @@
   var V = '?v=1';
   var BASE = './k2-base.webp' + V;
   var HAVE = {};
-  ('218200 218205 218209 218211 218214 218215 218232 218233 n01 n02 n03 n04 n05 n06 n07 p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p15 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27')
+  ('218200 218205 218209 218211 218214 218232 218233 n01 n02 n03 n06 p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p15 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27')
     .split(' ').forEach(function (id) { HAVE[id] = './k2-' + id + '.webp' + V; });
   var STATES = {
     '218195': { open: './restored-218195-open.jpg?v=1', half: './restored-218195-half.jpg?v=1', closed: './restored-218195-closed.jpg?v=1' }
@@ -13,7 +13,34 @@
   var hide = document.createElement('style');
   hide.textContent = '#dw-states{display:none !important}';
   document.head.appendChild(hide);
-  window.__LAYERS__ = HAVE;
+  window.__LAYERS__ = HAVE;  var DROP = { n04: 1, n05: 1, n07: 1, '218215': 1 };
+  Object.keys(DROP).forEach(function (id) { delete HAVE[id]; });
+  function prune() {
+    var on = document.querySelectorAll('.fitthumb.is-on[data-fitid]');
+    for (var i = 0; i < on.length; i++) {
+      if (DROP[on[i].getAttribute('data-fitid')]) {
+        var nn = document.querySelector('.fitthumb--none[data-fitpick="' + on[i].getAttribute('data-fitpick') + '"]');
+        if (nn) { nn.click(); return; }
+      }
+    }
+    var b = document.querySelectorAll('.fitthumb[data-fitid]');
+    for (var j = 0; j < b.length; j++) {
+      if (DROP[b[j].getAttribute('data-fitid')] && b[j].parentNode) b[j].parentNode.removeChild(b[j]);
+    }
+  }
+  function watchPrune() {
+    var raf = 0;
+    var o = new MutationObserver(function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; prune(); });
+    });
+    o.observe(document.body, { childList: true, subtree: true });
+    prune();
+    setTimeout(prune, 800);
+    setTimeout(prune, 2000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchPrune); else watchPrune();
+
   window.__COMP_ACTIVE__ = true;
 
   function current() {
