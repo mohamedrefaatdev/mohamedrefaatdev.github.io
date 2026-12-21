@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v6';
+  window.__STACKV__ = 'v10';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -20,6 +20,56 @@
     var r = 0, g = 0, b = 0, n = 0;
     for (var i = 0; i < p.length; i += 4) { r += p[i]; g += p[i+1]; b += p[i+2]; n++; }
     return [r/n, g/n, b/n];
+  }
+
+  /* قياس عرض القطعة عند صف معيّن: نأخذ المقطع المتصل اللي في نص الصورة بس، عشان الخلفية ما تدخلش في القياس */
+  function runAt(ctx, y, bg, thr) {
+    var w = ctx.canvas.width;
+    var d = ctx.getImageData(0, y, w, 1).data;
+    var on = [];
+    for (var x = 0; x < w; x++) {
+      var dr = Math.abs(d[x*4] - bg[0]) + Math.abs(d[x*4+1] - bg[1]) + Math.abs(d[x*4+2] - bg[2]);
+      on.push(dr > thr);
+    }
+    var c = Math.round(w / 2);
+    if (!on[c]) {
+      var best = -1, bd = 1e9;
+      for (var x2 = 0; x2 < w; x2++) { if (on[x2] && Math.abs(x2 - c) < bd) { bd = Math.abs(x2 - c); best = x2; } }
+      if (best < 0) return null;
+      c = best;
+    }
+    var lo = c, hi = c;
+    while (lo > 0 && on[lo-1]) lo--;
+    while (hi < w-1 && on[hi+1]) hi++;
+    return [lo, hi];
+  }
+
+  /* أعرض عرض للقطعة داخل شريط من الصورة (الوسط من تحت، الهدب من فوق) */
+  function widestIn(ctx, f0, f1, bg, thr) {
+    var h = ctx.canvas.height, w = ctx.canvas.width;
+    var best = null;
+    var y0 = Math.round(h * f0), y1 = Math.round(h * f1);
+    for (var y = y0; y <= y1; y++) {
+      if (y < 1 || y > h - 2) continue;
+      var r = runAt(ctx, y, bg, thr);
+      if (!r) continue;
+      var wd = r[1] - r[0];
+      if (wd < 24 || wd > w * 0.92) continue;
+      if (!best || wd > best.w) best = { y: y, w: wd, c: (r[0] + r[1]) / 2 };
+    }
+    return best;
+  }
+  /* ندور على صف فيه القطعة فعلًا، ونرجع عرضها ومركزها */
+  function findRow(ctx, frac, bg, thr, dir) {
+    var h = ctx.canvas.height, w = ctx.canvas.width;
+    var y0 = Math.round(h * frac);
+    for (var i = 0; i < Math.round(h * 0.18); i++) {
+      var y = y0 + dir * i;
+      if (y < 1 || y > h - 2) break;
+      var r = runAt(ctx, y, bg, thr);
+      if (r && (r[1] - r[0]) > 24 && (r[1] - r[0]) < w * 0.92) return { y: y, w: r[1] - r[0], c: (r[0] + r[1]) / 2 };
+    }
+    return null;
   }
   function extent(ctx, y, bg, thr) {
     var w = ctx.canvas.width;
@@ -48,24 +98,29 @@
     ux.drawImage(ui, 0, 0, ui.width, cut, 0, 0, ui.width, cut);
     var bgU = bgOf(ux, upc.width, upc.height);
     /* قياسات */
-    var wl = 0, cl = 0;
-    var eL = extent(lx, Math.round(lc.height * loWaist), bgL, 34);
-    if (eL) { wl = eL[1] - eL[0]; cl = (eL[0] + eL[1]) / 2; }
-    var wu = 0, cu = 0;
-    var eU = extent(ux, Math.round(ui.height * 0.86), bgU, 34);
-    if (eU) { wu = eU[1] - eU[0]; cu = (eU[0] + eU[1]) / 2; }
+    /* عرض الوسط من تحت، وعرض الهدب من فوق، والاتنين بنفس الطريقة */
+    var wl = 0, cl = 0, wu = 0, cu = 0;
+    var rL = widestIn(lx, 0.06, 0.30, bgL, 34);   /* أعرض حاجة في منطقة الوسط/الأرداف */
+    if (!rL) rL = findRow(lx, 0.13, bgL, 34, +1);
+    if (rL) { wl = rL.w; cl = rL.c; }
+    var rU = widestIn(ux, 0.32, 0.68, bgU, 34);   /* عرض الكتف/الصدر: هو اللي بيوحّد مقياس الجسم */
+    if (!rU) rU = findRow(ux, 0.5, bgU, 34, -1);
+    if (rU) { wu = rU.w; cu = rU.c; }
     if (!wl || !wu) return '';
     var gains = [0, 1, 2].map(function (i) {
       var g = bgU[i] / Math.max(1, bgL[i]);
       return Math.max(0.85, Math.min(1.18, g));
     });
     /* النص السفلي بالحجم اللي يخلي الوسط يساوي هدب الجاكيت */
-    var su = wl / wu;
-    var lw = Math.round(lc.width * (targetW / lc.width));
-    var lh = Math.round(lc.height * (targetW / lc.width));
-    var uw = Math.round(upc.width * (wl / wu) * (targetW / lc.width));
-    var uh = Math.round(upc.height * (wl / wu) * (targetW / lc.width));
-    var lcx = Math.round((lc.width * (targetW / lc.width)) / 2 - cl * (targetW / lc.width));
+    /* نطبيع الاتنين على نفس الجسم: عرض الأرداف = WHIP بكسل في الصورة النهائية */
+    var WHIP = 300;
+    var lw = Math.round(lc.width * (WHIP / wl));
+    var lh = Math.round(lc.height * (WHIP / wl));
+    var uw = Math.round(upc.width * ((WHIP * 1.05) / wu));
+    var uh = Math.round(upc.height * ((WHIP * 1.05) / wu));
+    var cap = Math.round(lw * 1.02);
+    if (uw > cap) { uh = Math.round(uh * cap / uw); uw = cap; }
+    var lcx = Math.round(lw / 2 - cl * (lw / lc.width));
     /* كارت مؤقت بحجم الشكل */
     var fw = Math.max(lw, uw), fh = uh + lh - 8;
     var fc = document.createElement('canvas'); fc.width = fw; fc.height = fh;
@@ -81,7 +136,7 @@
     lox.filter = 'brightness(' + ((gains[0] + gains[1] + gains[2]) / 3).toFixed(3) + ')';
     lox.drawImage(lc, 0, 0, lc.width, lc.height, 0, 0, lw, lh);
     var lox2 = Math.round(fw / 2 - cl * (lw / lc.width));
-    var loy = uh - 8;
+    var loy = uh - 10;
     /* تلاشي حواف النص السفلي */
     var lm = document.createElement('canvas'); lm.width = lw; lm.height = lh;
     var lmx = lm.getContext('2d');
@@ -202,9 +257,19 @@
         x.drawImage(bi, 0, 0, W, H);
         x.drawImage(ti, 0, 0, W, H);
         var finish = function () {
-          var y0 = 45, y1 = 764, px = 255, pw = 515;
-          var p = document.createElement('canvas'); p.width = pw; p.height = y1 - y0;
-          p.getContext('2d').drawImage(c, px, y0, pw, y1 - y0, 0, 0, pw, y1 - y0);
+          /* نطابق تأطير الصور الملبوسة الحقيقية: عرض الهدب 136px في لوحة 320x244 */
+          var hem = 742, lo = -1, hi = -1;
+          var row = x.getImageData(0, hem, W, 1).data;
+          for (var xx = 0; xx < W; xx++) {
+            var d = Math.abs(row[xx*4] - 184) + Math.abs(row[xx*4+1] - 187) + Math.abs(row[xx*4+2] - 203);
+            if (d > 40) { if (lo < 0) lo = xx; hi = xx; }
+          }
+          var hemW = (lo >= 0 && hi > lo) ? (hi - lo) : 400;
+          var s = 136 / hemW;                       /* نفس نسبة الصور الملبوسة */
+          var sw = 320 / s, sh = 244 / s;
+          var sx = 512 - sw / 2, sy = 45;
+          var p = document.createElement('canvas'); p.width = 320; p.height = 244;
+          p.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, 320, 244);
           cb(p);
         };
         if (outerId) {
