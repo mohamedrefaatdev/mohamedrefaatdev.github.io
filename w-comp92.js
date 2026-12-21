@@ -82,11 +82,11 @@
     var old = box.querySelector('.compstack'); if (old) old.remove();
     var wrap = document.createElement('div');
     wrap.className = 'compstack';
-    wrap.style.cssText = 'position:relative;width:100%;border-radius:18px;overflow:hidden;background:#D4D4DC';
+    wrap.style.cssText = 'position:relative;height:58vh;aspect-ratio:2/3;margin:0 auto;border-radius:18px;overflow:hidden;background:#D4D4DC';
     st.forEach(function (src, i) {
       var im = document.createElement('img');
       im.src = src; im.alt = '';
-      im.style.cssText = i === 0 ? 'display:block;width:100%;height:auto' : 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain';
+      im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain';
       if (i === 0) im.onload = function () { wrap.style.aspectRatio = this.naturalWidth + '/' + this.naturalHeight; };
       wrap.appendChild(im);
     });
