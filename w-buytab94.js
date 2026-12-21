@@ -15,10 +15,8 @@
   }
   function build() {
     if (built) return;
-    var sec = sourceSection(); if (!sec) return;
     var nav = document.querySelector('nav'); if (!nav || nav.querySelector('[data-buytab]')) return;
-    var cards = Array.prototype.slice.call(sec.querySelectorAll('a')).sort(function (a, b) { return num(b) - num(a); });
-    if (!cards.length) return;
+    var cards = [];
 
     btn = document.createElement('button');
     btn.type = 'button';
@@ -40,7 +38,20 @@
     p.style.cssText = 'font-size:13px;color:#6b7280;margin:0 0 14px;line-height:1.7';
     panel.appendChild(h); panel.appendChild(p);
 
-    cards.forEach(function (card) {
+    function harvest(cb) {
+      var back = Array.prototype.slice.call(document.querySelectorAll('nav button')).filter(function (b) { return /is-on/.test(b.className || ''); })[0];
+      var clothes = Array.prototype.slice.call(document.querySelectorAll('nav button')).filter(function (b) { return b.textContent.trim() === 'الهدوم'; })[0];
+      if (!clothes) return cb([]);
+      clothes.click();
+      setTimeout(function () {
+        var sec = sourceSection();
+        var got = sec ? Array.prototype.slice.call(sec.querySelectorAll('a')).sort(function (a, b) { return num(b) - num(a); }) : [];
+        if (back) back.click();
+        cb(got);
+      }, 450);
+    }
+    function fill(list) {
+    list.forEach(function (card) {
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:0 0 10px;background:#fff';
       var txt = document.createElement('div');
@@ -55,6 +66,7 @@
       row.appendChild(txt);
       panel.appendChild(row);
     });
+    }
 
     var st = document.createElement('style');
     st.textContent = 'nav{display:flex !important;flex-wrap:nowrap !important;gap:2px !important}' +
@@ -65,7 +77,9 @@
     var main = document.querySelector('main') || document.body;
     main.appendChild(panel);
 
+    var filled = false;
     btn.addEventListener('click', function () {
+      if (!filled) { filled = true; harvest(function (list) { fill(list); }); }
       panel.style.display = 'block';
       Array.prototype.forEach.call(document.querySelectorAll('main > *'), function (el) {
         if (el !== panel && !el.hasAttribute('data-buypanel')) el.style.display = 'none';
