@@ -42,7 +42,7 @@
   }, true);
 
   function hideNative(box) {
-    var f = box.querySelectorAll('.fit, .figph, .compstack');
+    var f = box.querySelectorAll('.fit, .figph, .compstack, .fitsingle');
     for (var i = 0; i < f.length; i++) f[i].style.display = 'none';
   }
 
