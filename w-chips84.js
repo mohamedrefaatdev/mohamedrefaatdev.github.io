@@ -6,8 +6,6 @@
     "u_218191": "./w-sh_218191.jpg?v=2",
     "u_218192": "./w-sh_218192.jpg?v=2",
     "u_218193": "./w-sh_218193.jpg?v=2",
-    "u_n01": "./w-sh_n01.jpg?v=2",
-    "u_n02": "./w-sh_n02.jpg?v=2",
     "u_n03": "./w-sh_n03.jpg?v=2"
   };
   var H = window.__HALF__ || (window.__HALF__ = {});
