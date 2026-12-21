@@ -9,12 +9,12 @@
     if (!req) return;
     var opts = document.querySelectorAll("article.opt");
     if (!opts.length) return;
-    var hasOuter = false;
+    var withOuter = 0;
     for (var i = 0; i < opts.length; i++) {
       var f = opts[i].querySelector(".figure[data-figure]");
-      if (f && (f.getAttribute("data-outer") || "").trim()) { hasOuter = true; break; }
+      if (f && (f.getAttribute("data-outer") || "").trim()) withOuter++;
     }
-    if (hasOuter) return;
+    if (withOuter >= opts.length) return;
     var walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, null);
     var n;
     while ((n = walk.nextNode())) {
