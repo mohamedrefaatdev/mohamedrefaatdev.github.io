@@ -1,0 +1,103 @@
+/* try-on card: one real image per selection (never two stacked halves), jacket states keep working, download hands over that single image */
+(function () {
+  var D = window.__WDATA__ || { items: [] };
+  var BY = {};
+  (D.items || []).forEach(function (i) { BY[i.id] = i; });
+  var LBL = { open: 'مفتوح', half: 'نص مقفول', closed: 'مقفول' };
+  var state = {};
+  window.__TRYON__ = Object.assign({ p09: './w-wr_p09.jpg?v=2', p12: './w-wr_p12.jpg?v=2', n05: './w-wr_n05.jpg?v=2' }, window.__TRYON__ || {});       // jacket id -> open|half|closed
+  var PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#C3C7CE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 20a5 5 0 1 1 5-5"/><path d="M32 20v6"/><path d="M32 26 8 42h48L32 26Z"/></svg>');
+
+  function current() {
+    var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
+    for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
+    return m;
+  }
+  function tryonOf(s) {
+    var T = window.__TRYON__ || {};
+    return T[s.outer] || T[s.top] || T[s.bottom] || T[s.shoes] || T[s.under] || null;
+  }
+  function jacketOf(s) {
+    var ST = window.__ST__ || {};
+    if (s.outer && ST[s.outer]) return s.outer;
+    if (s.top && ST[s.top]) return s.top;
+    return '';
+  }
+  function halvesImg(s) {
+    var H = window.__HALF__ || {};
+    if (s.outer) return H['u_' + s.outer + '_' + s.top] || H['u_' + s.outer + '_' + s.under] || H['u_' + s.outer] || null;
+    if (s.top) return H['u_' + s.top + '_' + s.under] || H['u_' + s.top] || null;
+    if (s.bottom) return H['l_' + s.bottom + '_' + s.shoes] || H['l_' + s.bottom] || null;
+    if (s.shoes) return H['l_' + s.shoes] || null;
+    if (s.under) return H['u_' + s.under] || null;
+    return null;
+  }
+  function chosen(s) {
+    var j = jacketOf(s);
+    if (j) {
+      var ST = window.__ST__ || {};
+      var st = state[j] || 'closed';
+      return { src: ST[j][st] || null, kind: 'jacket', jacket: j, state: st };
+    }
+    var t = tryonOf(s);
+    if (t) return { src: t, kind: 'render' };
+    var h = halvesImg(s);
+    if (h) return { src: h, kind: 'piece' };
+    return { src: null, kind: 'none' };
+  }
+  function row(j) {
+    var st = state[j] || 'closed';
+    var out = '<div class="dw-st-row">';
+    ['open', 'half', 'closed'].forEach(function (k) {
+      out += '<button type="button" class="dw-st' + (st === k ? ' is-on' : '') + '" data-dw-st="' + k + '">' + LBL[k] + '</button>';
+    });
+    return out + '</div>';
+  }
+  function paint() {
+    var box = document.getElementById('fitbox');
+    if (!box) return;
+    var s = current(), c = chosen(s);
+    var sig = [c.src, c.kind, c.jacket || '', c.state || ''].join('#');
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    var html;
+    if (!c.src) {
+      html = '<div class="figph" style="width:100%;aspect-ratio:320/479;display:flex;align-items:center;justify-content:center;background:#F2F3F5;border-radius:18px">' + decodeURIComponent(PH.split(',')[1]) + '</div>';
+    } else {
+      html = '<img class="fitsingle" alt="" src="' + c.src + '" style="display:block;width:100%;aspect-ratio:320/479;object-fit:cover;border-radius:18px;background:#F2F3F5">';
+    }
+    if (c.jacket) {
+      html += '<div class="dw-states"><p class="dw-st-h">الجاكيت ده بيتقفل وبيتفتح — اختار الحالة وشوفها على اللوك بتاعك:</p>' + row(c.jacket) + '</div>';
+    }
+    box.innerHTML = html;
+    var dl = document.querySelector('[data-dlfig]');
+    if (dl) {
+      if (c.src) { dl.disabled = false; dl.removeAttribute('data-gated'); dl.style.opacity = ''; dl.style.pointerEvents = ''; dl.setAttribute('data-src', c.src); }
+      else { dl.disabled = true; dl.setAttribute('data-gated', '1'); dl.style.opacity = '.45'; dl.style.pointerEvents = 'none'; dl.removeAttribute('data-src'); }
+    }
+  }
+  var pend = null;
+  function go() { if (pend) return; pend = setTimeout(function () { pend = null; try { paint(); } catch (e) {} }, 60); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-dw-st]') : null;
+    if (b) {
+      var s = current(), j = jacketOf(s);
+      if (j) { state[j] = b.getAttribute('data-dw-st'); var box = document.getElementById('fitbox'); if (box) box.removeAttribute('data-sig'); paint(); }
+      return;
+    }
+    var dl = ev.target.closest ? ev.target.closest('[data-dlfig]') : null;
+    if (dl) {
+      var src = dl.getAttribute('data-src');
+      if (!src) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var a = document.createElement('a');
+      a.href = src; a.download = 'outfit.jpg'; document.body.appendChild(a); a.click(); a.remove();
+    }
+  }, true);
+  function boot() {
+    new MutationObserver(go).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    setInterval(function () { try { paint(); } catch (e) {} }, 700);
+    paint();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
