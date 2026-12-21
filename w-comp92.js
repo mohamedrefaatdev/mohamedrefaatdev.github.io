@@ -38,6 +38,7 @@
   }
   function photoOf(it) {
     if (!it) return '';
+    if (it.id === 'p04') return PHOTO_FALLBACK.p04;
     if (it.photo) return it.photo;
     if (PHOTO_FALLBACK[it.id]) return PHOTO_FALLBACK[it.id];
     if (it.type === 'shoes') return './w-sh_' + it.id + '.jpg';
@@ -186,7 +187,8 @@
     var ITEMS = (window.__WDATA__ && window.__WDATA__.items) || [];
     for (var m = 0; m < ITEMS.length; m++) {
       if (!ITEMS[m].name_ar) continue;
-      if (ITEMS[m].photo) NAME[ITEMS[m].name_ar] = ITEMS[m].photo;
+      if (ITEMS[m].id === 'p04') NAME[ITEMS[m].name_ar] = PHOTO_FALLBACK.p04;
+      else if (ITEMS[m].photo) NAME[ITEMS[m].name_ar] = ITEMS[m].photo;
       else if (PHOTO_FALLBACK[ITEMS[m].id]) NAME[ITEMS[m].name_ar] = PHOTO_FALLBACK[ITEMS[m].id];
       else if (ITEMS[m].type === 'shoes') NAME[ITEMS[m].name_ar] = './w-sh_' + ITEMS[m].id + '.jpg';
     }
@@ -314,6 +316,7 @@
   var FB2 = { 'p04': './p04.webp?v=1', '218195': './w-n_u_218195.jpg?v=1', '218197': './w-n_l_218197.jpg?v=1', '218198': './w-n_l_218198.jpg?v=1' };
   function photoOf(x) {
     if (!x) return '';
+    if (x.id === 'p04') return FB2.p04;
     if (x.photo) return x.photo;
     if (FB2[x.id]) return FB2[x.id];
     if (x.type === 'shoes') return './w-sh_' + x.id + '.jpg';
