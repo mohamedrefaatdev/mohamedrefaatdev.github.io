@@ -228,14 +228,23 @@
     for (var o1 = 0; o1 < allOpts.length; o1++) if (getComputedStyle(allOpts[o1]).display !== 'none') shown.push(allOpts[o1]);
     if (todayBox) {
       var want = shown.length === 1 ? 'اختيار واحد' : shown.length === 2 ? 'اختيارين' : shown.length + ' اختيارات';
-      var heads = todayBox.querySelectorAll('h1,h2,h3,p,span,div');
+      var heads = todayBox.querySelectorAll('h2,h3,p,span');
       for (var h1 = 0; h1 < heads.length; h1++) {
         var el = heads[h1];
         if (el.children.length) continue;
+        if (el.getAttribute('data-dw-count') === '1') continue;
         var tx = (el.textContent || '').trim();
-        if (/^(تلات|اتنين|أربع|خمسة|\d+) اختيارات$/.test(tx) || tx === 'اختيار واحد' || tx === 'اختيارين') {
-          if (tx !== want) el.textContent = want;
+        if (!(/^(تلات|اتنين|أربع|خمسة|\d+) اختيارات$/.test(tx) || tx === 'اختيار واحد' || tx === 'اختيارين')) continue;
+        /* العنوان بتاع التطبيق بيتكتب تاني كل ثانية، فبنخفيه ونحط عنواننا مكانه */
+        el.style.display = 'none';
+        var mine = todayBox.querySelector('[data-dw-count]');
+        if (!mine) {
+          mine = document.createElement(el.tagName.toLowerCase());
+          mine.setAttribute('data-dw-count', '1');
+          if (el.className) mine.className = el.className;
+          el.parentNode.insertBefore(mine, el);
         }
+        if (mine.textContent !== want) mine.textContent = want;
       }
     }
     for (var r1 = 0; r1 < shown.length; r1++) {
