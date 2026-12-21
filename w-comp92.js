@@ -105,11 +105,10 @@
       var ids = [sel.top, sel.bottom, sel.outer, sel.shoes, sel.under].filter(Boolean);
       if (!ids.length) { box.removeAttribute('data-compsig'); hideNative(box); if (cap) cap.style.display = ''; return; }
       var empty = document.createElement('div');
-      empty.style.cssText = 'aspect-ratio:3/4;background:#F2F3F5;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px';
-      empty.innerHTML = '<p style="font-size:13px;color:#6b7280;line-height:1.9;margin:0">لسه مفيش صورة للطقم ده على الموديل</p>';
-      wrap.appendChild(empty);
+      empty.style.cssText = 'background:#F7F8FA;border:1px dashed #d5d9e0;border-radius:18px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:176px';
+      empty.innerHTML = '<p style="font-size:13px;color:#6b7280;line-height:1.8;margin:0">لسه مفيش صورة للطقم ده على الموديل</p>';
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px';
+      row.style.cssText = 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap';
       ids.forEach(function (id) {
         var it = byId(id), ph = photoOf(it);
         var cell = document.createElement('div');
@@ -119,7 +118,8 @@
           '</div><p style="font-size:9px;color:#6b7280;margin:4px 0 0;line-height:1.4">' + ((it && it.name_ar) || '') + '</p>';
         row.appendChild(cell);
       });
-      wrap.appendChild(row);
+      empty.appendChild(row);
+      wrap.appendChild(empty);
     }
     box.insertBefore(wrap, box.firstChild);
     if (jacket) box.insertAdjacentHTML('beforeend', stateBlock(jacket));
@@ -221,17 +221,21 @@
       var hasImg = !!(tit && (tit.photo || PHOTO_FALLBACK[tid] || tit.type === 'shoes'));
       tiles[t1].style.display = (tryOn && !hasImg) ? 'none' : '';
     }
-    /* عنوان النهاردة يتبع عدد الكروت الظاهرة، والترقيم يتظبط */
+    /* عنوان النهاردة يتبع الكروت اللي اتعرضت فعلا، والترقيم يتظبط */
+    var todayBox = document.getElementById('view-today');
     var shown = [];
-    var allOpts = document.querySelectorAll('.opt');
+    var allOpts = todayBox ? todayBox.querySelectorAll('.opt') : [];
     for (var o1 = 0; o1 < allOpts.length; o1++) if (getComputedStyle(allOpts[o1]).display !== 'none') shown.push(allOpts[o1]);
-    var heads = document.querySelectorAll('*');
-    for (var h1 = 0; h1 < heads.length; h1++) {
-      var el = heads[h1];
-      if (el.children.length) continue;
-      if (/^(تلات|اتنين|أربع|خمسة|\d+) اختيارات$/.test(el.textContent.trim())) {
-        el.textContent = shown.length === 1 ? 'اختيار واحد' : shown.length === 2 ? 'اختيارين' : shown.length + ' اختيارات';
-        break;
+    if (todayBox) {
+      var want = shown.length === 1 ? 'اختيار واحد' : shown.length === 2 ? 'اختيارين' : shown.length + ' اختيارات';
+      var heads = todayBox.querySelectorAll('h1,h2,h3,p,span,div');
+      for (var h1 = 0; h1 < heads.length; h1++) {
+        var el = heads[h1];
+        if (el.children.length) continue;
+        var tx = (el.textContent || '').trim();
+        if (/^(تلات|اتنين|أربع|خمسة|\d+) اختيارات$/.test(tx) || tx === 'اختيار واحد' || tx === 'اختيارين') {
+          if (tx !== want) el.textContent = want;
+        }
       }
     }
     for (var r1 = 0; r1 < shown.length; r1++) {
