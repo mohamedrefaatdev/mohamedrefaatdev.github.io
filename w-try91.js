@@ -86,8 +86,9 @@
       }
       if (img.getAttribute('src') !== c.src) img.setAttribute('src', c.src);
     }
-    var oldRow = box.querySelector('.dw-states'); if (oldRow) oldRow.remove();
-    if (c.jacket) {
+    var oldRows = box.querySelectorAll('.dw-states'); for (var orr = 0; orr < oldRows.length; orr++) oldRows[orr].remove();
+    /* الصف بيتحط بس لما الصورة اللي بيعرضها السكربت ده هي الظاهرة؛ لو الكارت جاي من سكربت تاني الصف بيبقى زرار ميت */
+    if (c.jacket && img && img.getAttribute('src')) {
       var wrap = document.createElement('div');
       wrap.className = 'dw-states';
       wrap.innerHTML = '<p class="dw-st-h">الجاكيت ده بيتقفل وبيتفتح — اختار الحالة وشوفها على اللوك بتاعك:</p>' + row(c.jacket);
