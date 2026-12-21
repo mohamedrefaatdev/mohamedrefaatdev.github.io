@@ -3,6 +3,7 @@
   var D = window.__WDATA__ || { items: [] };
   var BY = {};
   (D.items || []).forEach(function (i) { BY[i.id] = i; });
+  var st = document.createElement('style'); st.textContent = '#dw-states{display:none !important}'; document.head.appendChild(st);
   var LBL = { open: 'مفتوح', half: 'نص مقفول', closed: 'مقفول' };
   var state = {};
   window.__TRYON__ = Object.assign({ p09: './w-wr_p09.jpg?v=2', p12: './w-wr_p12.jpg?v=2', n05: './w-wr_n05.jpg?v=2' }, window.__TRYON__ || {});       // jacket id -> open|half|closed
