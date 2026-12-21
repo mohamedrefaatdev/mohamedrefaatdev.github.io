@@ -1,11 +1,35 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v10';
+  window.__STACKV__ = 'v11';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
 
+  /* الإطار الثابت: كل صورة ملبوسة ليها تحويل مخزّن مرة واحدة [scale,dx,dy,w,h] على كانفس 1024x1536 */
+  var FT = {"U:218195":[3.1773,0.1,-16.1,320,244],
+    "U:218200":[3.1773,-122.2,-16.1,320,244],
+    "U:218205":[3.1773,-1.5,-16.1,320,244],
+    "U:218209":[3.1773,-1.5,-16.1,320,244],
+    "U:218211":[3.1205,6.1,-2.3,320,244],
+    "U:218214":[3.1918,-128.3,-19.6,320,244],
+    "U:218215":[3.1773,4.9,-16.1,320,244],
+    "U:218232":[3.1345,8.5,-5.7,320,244],
+    "U:218233":[3.1918,1.0,-19.6,320,244],
+    "U:n05":[3.1067,-115.9,1.1,320,244],
+    "U:n07":[3.1486,3.1,-9.1,320,244],
+    "L:218197":[3.2727,-13.5,730.0,320,235],
+    "L:218198":[3.2727,-13.5,730.0,320,235],
+    "L:n04":[3.2727,-13.5,730.0,320,235],
+    "L:p08_218189":[3.5644,-61.8,730.0,320,235],
+    "L:p08_218190":[3.3333,-138.2,730.0,320,235],
+    "L:p08_218191":[3.318,-148.5,730.0,320,235],
+    "L:p08_218192":[3.2877,-22.5,730.0,320,235],
+    "L:p08_218193":[3.4783,-178.5,730.0,320,235],
+    "L:p08_n01":[3.3488,-117.7,730.0,320,235],
+    "L:p08_n02":[3.5294,-84.4,730.0,320,235],
+    "L:p08_n03":[3.3488,-20.6,730.0,320,235]};
   var imgCache = {}, outCache = {};
+  try { load('./k2-body.webp', function () {}); } catch (e) {}
   function K2TOP(id) { return !!id; }
 
   function load(src, cb) {
@@ -81,125 +105,41 @@
     }
     return lo < 0 ? null : [lo, hi];
   }
-  function compose(ui, li) {
+  function compose(ui, li, upId, loId) {
     var W = 1024, H = 1536;
-    var uc = 0.92, loTop = 0.085, loWaist = 0.16, targetW = 760, feather = 34;
-    /* النص السفلي */
-    var lc = document.createElement('canvas');
-    lc.width = li.width; lc.height = Math.round(li.height * (1 - loTop));
-    var lx = lc.getContext('2d');
-    lx.drawImage(li, 0, Math.round(li.height * loTop), li.width, lc.height, 0, 0, li.width, lc.height);
-    var bgL = bgOf(lx, lc.width, lc.height);
-    /* النص العلوي */
-    var cut = Math.round(ui.height * uc);
-    var upc = document.createElement('canvas');
-    upc.width = ui.width; upc.height = cut;
-    var ux = upc.getContext('2d');
-    ux.drawImage(ui, 0, 0, ui.width, cut, 0, 0, ui.width, cut);
-    var bgU = bgOf(ux, upc.width, upc.height);
-    /* قياسات */
-    /* عرض الوسط من تحت، وعرض الهدب من فوق، والاتنين بنفس الطريقة */
-    var wl = 0, cl = 0, wu = 0, cu = 0;
-    var rL = widestIn(lx, 0.06, 0.30, bgL, 34);   /* أعرض حاجة في منطقة الوسط/الأرداف */
-    if (!rL) rL = findRow(lx, 0.13, bgL, 34, +1);
-    if (rL) { wl = rL.w; cl = rL.c; }
-    var rU = widestIn(ux, 0.32, 0.68, bgU, 34);   /* عرض الكتف/الصدر: هو اللي بيوحّد مقياس الجسم */
-    if (!rU) rU = findRow(ux, 0.5, bgU, 34, -1);
-    if (rU) { wu = rU.w; cu = rU.c; }
-    if (!wl || !wu) return '';
-    var gains = [0, 1, 2].map(function (i) {
-      var g = bgU[i] / Math.max(1, bgL[i]);
-      return Math.max(0.85, Math.min(1.18, g));
-    });
-    /* النص السفلي بالحجم اللي يخلي الوسط يساوي هدب الجاكيت */
-    /* نطبيع الاتنين على نفس الجسم: عرض الأرداف = WHIP بكسل في الصورة النهائية */
-    var WHIP = 300;
-    var lw = Math.round(lc.width * (WHIP / wl));
-    var lh = Math.round(lc.height * (WHIP / wl));
-    var uw = Math.round(upc.width * ((WHIP * 1.05) / wu));
-    var uh = Math.round(upc.height * ((WHIP * 1.05) / wu));
-    var cap = Math.round(lw * 1.02);
-    if (uw > cap) { uh = Math.round(uh * cap / uw); uw = cap; }
-    var lcx = Math.round(lw / 2 - cl * (lw / lc.width));
-    /* كارت مؤقت بحجم الشكل */
-    var fw = Math.max(lw, uw), fh = uh + lh - 8;
-    var fc = document.createElement('canvas'); fc.width = fw; fc.height = fh;
-    var fx = fc.getContext('2d');
-    /* خلفية متدرجة */
-    var grad = fx.createLinearGradient(0, 0, 0, fh);
-    grad.addColorStop(0, 'rgb(' + bgU.map(Math.round).join(',') + ')');
-    grad.addColorStop(0.75, 'rgb(' + bgL.map(Math.round).join(',') + ')');
-    fx.fillStyle = grad; fx.fillRect(0, 0, fw, fh);
-    /* النص السفلي */
-    var lo = document.createElement('canvas'); lo.width = lw; lo.height = lh;
-    var lox = lo.getContext('2d');
-    lox.filter = 'brightness(' + ((gains[0] + gains[1] + gains[2]) / 3).toFixed(3) + ')';
-    lox.drawImage(lc, 0, 0, lc.width, lc.height, 0, 0, lw, lh);
-    var lox2 = Math.round(fw / 2 - cl * (lw / lc.width));
-    var loy = uh - 10;
-    /* تلاشي حواف النص السفلي */
-    var lm = document.createElement('canvas'); lm.width = lw; lm.height = lh;
-    var lmx = lm.getContext('2d');
-    lmx.drawImage(lo, 0, 0);
-    lmx.globalCompositeOperation = 'destination-in';
-    var lg = lmx.createLinearGradient(0, 0, lw, 0);
-    lg.addColorStop(0, 'rgba(0,0,0,0)');
-    lg.addColorStop(44 / lw, 'rgba(0,0,0,1)');
-    lg.addColorStop(1 - 44 / lw, 'rgba(0,0,0,1)');
-    lg.addColorStop(1, 'rgba(0,0,0,0)');
-    lmx.fillStyle = lg; lmx.fillRect(0, 0, lw, lh);
-    fx.drawImage(lm, lox2, loy);
-    /* النص العلوي */
-    var up = document.createElement('canvas'); up.width = uw; up.height = uh;
-    var upx = up.getContext('2d');
-    upx.drawImage(upc, 0, 0, upc.width, upc.height, 0, 0, uw, uh);
-    var um = document.createElement('canvas'); um.width = uw; um.height = uh;
-    var umx = um.getContext('2d');
-    umx.drawImage(up, 0, 0);
-    umx.globalCompositeOperation = 'destination-in';
-    var g1 = umx.createLinearGradient(0, 0, uw, 0);
-    g1.addColorStop(0, 'rgba(0,0,0,0)');
-    g1.addColorStop(34 / uw, 'rgba(0,0,0,1)');
-    g1.addColorStop(1 - 34 / uw, 'rgba(0,0,0,1)');
-    g1.addColorStop(1, 'rgba(0,0,0,0)');
-    umx.fillStyle = g1; umx.fillRect(0, 0, uw, uh);
-    var g3 = umx.createLinearGradient(0, 0, 0, uh);
-    g3.addColorStop(0, 'rgba(0,0,0,1)');
-    g3.addColorStop((uh - feather) / uh, 'rgba(0,0,0,1)');
-    g3.addColorStop(1, 'rgba(0,0,0,0)');
-    umx.fillStyle = g3; umx.fillRect(0, 0, uw, uh);
-    fx.drawImage(um, Math.round(fw / 2 - cu * (uw / upc.width)), 0);
-    /* نقص على الشكل نفسه قبل ما نكبّر */
-    var bgc = document.createElement('canvas'); bgc.width = fw; bgc.height = fh;
-    var bgx = bgc.getContext('2d');
-    var grad2 = bgx.createLinearGradient(0, 0, 0, fh);
-    grad2.addColorStop(0, 'rgb(' + bgU.map(Math.round).join(',') + ')');
-    grad2.addColorStop(0.75, 'rgb(' + bgL.map(Math.round).join(',') + ')');
-    bgx.fillStyle = grad2; bgx.fillRect(0, 0, fw, fh);
-    var bd0 = bgx.getImageData(0, 0, fw, fh).data;
-    var bd = fx.getImageData(0, 0, fw, fh).data;
-    var minx = fw, maxx = 0, miny = fh, maxy = 0;
-    for (var yy = 0; yy < fh; yy++) {
-      for (var xx = 0; xx < fw; xx++) {
-        var i4 = (yy * fw + xx) * 4;
-        if (Math.abs(bd[i4] - bd0[i4]) + Math.abs(bd[i4+1] - bd0[i4+1]) + Math.abs(bd[i4+2] - bd0[i4+2]) > 46) {
-          if (xx < minx) minx = xx; if (xx > maxx) maxx = xx;
-          if (yy < miny) miny = yy; if (yy > maxy) maxy = yy;
-        }
-      }
-    }
-    if (maxx <= minx || maxy <= miny) { minx = 0; miny = 0; maxx = fw - 1; maxy = fh - 1; }
-    var pad = Math.round((maxx - minx) * 0.05);
-    minx = Math.max(0, minx - pad); maxx = Math.min(fw - 1, maxx + pad);
-    miny = Math.max(0, miny - pad); maxy = Math.min(fh - 1, maxy + pad);
-    var cw = maxx - minx + 1, ch = maxy - miny + 1;
-    /* الناتج النهائي 1024x1536 */
+    var body = imgCache['./k2-body.webp'];
+    if (!body) return '';
     var out = document.createElement('canvas'); out.width = W; out.height = H;
     var ox = out.getContext('2d');
-    ox.fillStyle = 'rgb(' + bgU.map(Math.round).join(',') + ')'; ox.fillRect(0, 0, W, H);
-    var s = Math.min(W / cw, H / ch);
-    var dw = Math.round(cw * s), dh = Math.round(ch * s);
-    ox.drawImage(fc, minx, miny, cw, ch, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    ox.drawImage(body, 0, 0, W, H);
+    /* تركيب بلا أي تحجيم بين اللوحتين: كل صورة في صندوقها على نفس الكانفس */
+    var put = function (im, key, ft, fb, fl, fr) {
+      var t = FT[key]; if (!t) return false;
+      var dw = Math.round(t[3] * t[0]), dh = Math.round(t[4] * t[0]);
+      var c = document.createElement('canvas'); c.width = dw; c.height = dh;
+      var cx = c.getContext('2d');
+      cx.drawImage(im, 0, 0, im.width, im.height, 0, 0, dw, dh);
+      cx.globalCompositeOperation = 'destination-in';
+      var g = cx.createLinearGradient(0, 0, 0, dh);
+      g.addColorStop(0, 'rgba(0,0,0,' + (ft ? 0 : 1) + ')');
+      if (ft) g.addColorStop(Math.min(1, ft / dh), 'rgba(0,0,0,1)');
+      if (fb) g.addColorStop(Math.max(0, 1 - fb / dh), 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,' + (fb ? 0 : 1) + ')');
+      cx.fillStyle = g; cx.fillRect(0, 0, dw, dh);
+      if (fl || fr) {
+        cx.globalCompositeOperation = 'destination-in';
+        var g2 = cx.createLinearGradient(0, 0, dw, 0);
+        g2.addColorStop(0, 'rgba(0,0,0,' + (fl ? 0 : 1) + ')');
+        if (fl) g2.addColorStop(Math.min(1, fl / dw), 'rgba(0,0,0,1)');
+        if (fr) g2.addColorStop(Math.max(0, 1 - fr / dw), 'rgba(0,0,0,1)');
+        g2.addColorStop(1, 'rgba(0,0,0,' + (fr ? 0 : 1) + ')');
+        cx.fillStyle = g2; cx.fillRect(0, 0, dw, dh);
+      }
+      ox.drawImage(c, Math.round(t[1]), Math.round(t[2]));
+      return true;
+    };
+    if (!put(li, 'L:' + loId, 46, 26, 22, 22)) return '';
+    if (!put(ui, 'U:' + upId, 0, 34, 18, 18)) return '';
     return out.toDataURL('image/jpeg', 0.9);
   }
 
@@ -304,7 +244,7 @@
         load(L[loId], function (li) {
           if (!li) return fb();
           var url = '';
-          try { url = compose(upc, li); } catch (e) { url = ''; }
+          try { url = compose(upc, li, (ids.outer && FT['U:' + ids.outer] ? ids.outer : tId), loId); } catch (e) { url = ''; }
           if (url) { outCache[skey] = url; cb(url); } else fb();
         });
       });
@@ -316,7 +256,7 @@
       load(L[loId], function (li) {
         if (!li) return fb();
         var url = '';
-        try { url = compose(ui, li); } catch (e) { url = ''; }
+        try { url = compose(ui, li, upId, loId); } catch (e) { url = ''; }
         if (url) outCache[key] = url; else return fb();
         cb(url);
       });
