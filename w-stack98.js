@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v5';
+  window.__STACKV__ = 'v6';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -219,7 +219,11 @@
 
   window.__DWC__ = function (ids, cb) {
     var upId = ids.outer && U[ids.outer] ? ids.outer : (ids.top && U[ids.top] ? ids.top : null);
-    var loId = ids.bottom && L[ids.bottom] ? ids.bottom : null;
+    var loId = null;
+    if (ids.bottom) {
+      if (L[ids.bottom]) loId = ids.bottom;
+      else if (ids.shoes && L[ids.bottom + '_' + ids.shoes]) loId = ids.bottom + '_' + ids.shoes;
+    }
     var fb = function () { if (window.__K2__) return window.__K2__(ids, cb); return cb(''); };
     if (!loId) return fb();
     if (!upId) {
