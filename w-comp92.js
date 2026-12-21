@@ -195,6 +195,11 @@
     var chips = document.querySelectorAll('img');
     for (var n = 0; n < chips.length; n++) {
       var src = chips[n].getAttribute('src') || '';
+      /* p04: الصورة المضمّنة في البيانات بتتبدل بملف المنتج في الريبو */
+      if (chips[n].getAttribute('alt') === 'قميص مخطط أخضر وأبيض' && src.indexOf('data:') === 0) {
+        chips[n].setAttribute('src', './p04.webp?v=1');
+        src = './p04.webp?v=1';
+      }
       if (/^w-/.test(src) || /\.\/w-/.test(src)) {
         var flat = NAME[chips[n].getAttribute('alt') || ''];
         if (flat) chips[n].setAttribute('src', flat);
@@ -206,6 +211,8 @@
     if (box) { var rb = box.getBoundingClientRect(); tryOn = rb.height > 0 && rb.width > 0; }
     var BYID = {};
     for (var b1 = 0; b1 < ITEMS.length; b1++) BYID[ITEMS[b1].id] = ITEMS[b1];
+    var p4t = document.querySelector('.fitthumb[data-fitid="p04"] img');
+    if (p4t && (p4t.getAttribute('src') || '').indexOf('data:') === 0) p4t.setAttribute('src', './p04.webp?v=1');
     var tiles = document.querySelectorAll('.fitthumb[data-fitid]');
     for (var t1 = 0; t1 < tiles.length; t1++) {
       var tid = tiles[t1].getAttribute('data-fitid');
