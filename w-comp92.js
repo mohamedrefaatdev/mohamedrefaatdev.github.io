@@ -13,7 +13,7 @@
   }
   /* مطابقة تامة: كل خانة لازم تطابق الصورة، بما فيها القطعة الداخلية */
   var UNDER_KEYED = { '|218197|218195|218193|p27': './w-f6.jpg?v=1' };
-  var DROP_KEYS = { 'p01|p10|n05|218193': 1, '218232|n04||218193': 1, 'p27|218197|218195|218193': 1 };
+  var DROP_KEYS = { 'p01|p10|n05|218193': 1, 'p27|218197|218195|218193': 1 };
   function keyOf(s) { return [s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || ''].join('|'); }
   function fullFor(s) {
     var k = keyOf(s);
@@ -93,7 +93,7 @@
       im.style.cssText = 'display:block;width:100%;height:auto;border-radius:18px;background:#D4D4DC';
       wrap.appendChild(im);
     } else {
-      var ids = [sel.top, sel.bottom, sel.outer, sel.shoes].filter(Boolean);
+      var ids = [sel.top, sel.bottom, sel.outer, sel.shoes, sel.under].filter(Boolean);
       if (!ids.length) { box.removeAttribute('data-compsig'); hideNative(box); if (cap) cap.style.display = ''; return; }
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#F2F3F5;border-radius:18px;padding:14px';
@@ -204,6 +204,36 @@
       }
     }
 
+    /* «من غيرها» للبنطلون والجزمة */
+    var picks = document.querySelectorAll('.fitpick');
+    var protoNone = document.querySelector('.fitthumb--none');
+    for (var p1 = 0; p1 < picks.length; p1++) {
+      var pk = picks[p1];
+      if (pk.querySelector('.fitthumb--none')) continue;
+      var firstTile = pk.querySelector('.fitthumb[data-fitpick]');
+      if (!firstTile) continue;
+      var slot = firstTile.getAttribute('data-fitpick');
+      if (slot !== 'bottom' && slot !== 'shoes') continue;
+      if (!protoNone) break;
+      var nb = protoNone.cloneNode(true);
+      nb.setAttribute('data-fitpick', slot);
+      nb.setAttribute('data-fitid', '');
+      nb.setAttribute('aria-pressed', 'false');
+      nb.className = 'fitthumb fitthumb--none';
+      var rowEl = pk.querySelector('.fitpicks__row') || pk;
+      rowEl.insertBefore(nb, rowEl.firstChild);
+    }
+    /* «اللي ناقصك» القديمة بأرقامها القديمة اتشالت: المشتريات هي المصدر الوحيد */
+    var all = document.querySelectorAll('*');
+    for (var q1 = 0; q1 < all.length; q1++) {
+      var e1 = all[q1];
+      if (e1.children.length) continue;
+      if (e1.textContent.trim().indexOf('اللي ناقصك') === 0) {
+        var cardEl2 = e1.closest('.card') || e1.parentElement;
+        if (cardEl2) cardEl2.style.display = 'none';
+        break;
+      }
+    }
     var sheets = document.querySelectorAll('.sheet');
     for (var q = 0; q < sheets.length; q++) {
       var im = sheets[q].querySelectorAll('img');
