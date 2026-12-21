@@ -137,7 +137,42 @@
 
 /* إصلاحات المراجعة: كارت من غير صورة، صف حالة مكرر، إكسسوارات مش بتترسم، شيبس وصور القطع */
 (function () {
+
+  /* «اللي ناقصك» مكانه النهاردة بس — الهدوم تفضل قطع بس */
+  function moveBuy() {
+    try {
+      var leaf = null, all = document.querySelectorAll('*');
+      for (var q = 0; q < all.length; q++) {
+        var e = all[q];
+        if (e.children.length) continue;
+        if ((e.textContent || '').trim().indexOf('اللي ناقصك') !== 0) continue;
+        leaf = e; break;
+      }
+      if (!leaf) return;
+      var sec = leaf.closest('section') || leaf.parentElement;
+      if (!sec) return;
+      var host = sec.closest('section.view');
+      var todayV = document.getElementById('view-today');
+      if (!todayV) return;
+      if (host && host.id === 'view-today') return;
+      sec.style.display = 'none';
+      var have = todayV.querySelector('[data-buyview-moved]');
+      if (have) {
+        if (have.innerHTML !== sec.innerHTML) have.innerHTML = sec.innerHTML;
+        return;
+      }
+      if (!have) {
+        var cp = sec.cloneNode(true);
+        cp.setAttribute('data-buyview-moved', '1');
+        cp.style.display = '';
+        cp.setAttribute('style', 'margin:0 0 14px');
+        todayV.appendChild(cp);
+      }
+    } catch (err) { try { (window.__ERRS__ = window.__ERRS__ || []).push('moveBuy ' + err); } catch (_) {} }
+  }
+
   function tidy() {
+    moveBuy();
     var opts = document.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
       var c = opts[i];
@@ -233,42 +268,6 @@
       rowEl.insertBefore(nb, rowEl.firstChild);
     }
     /* «اللي ناقصك» بتترسم من نفس مصدر المشتريات: قايمة واحدة بشكلين */
-    /* «اللي ناقصك» مكانه النهاردة بس — الهدوم تفضل قطع بس */
-    var buyLeaf = null, all = document.querySelectorAll('*');
-    for (var q1 = 0; q1 < all.length; q1++) {
-      var e1 = all[q1];
-      if (e1.children.length) continue;
-      if ((e1.textContent || '').trim().indexOf('اللي ناقصك') !== 0) continue;
-      buyLeaf = e1; break;
-    }
-    if (buyLeaf) {
-      var sec = buyLeaf.parentElement;
-      if (sec && sec.getAttribute('data-buyview') !== '1' && window.__BUY__ && window.__BUY__.length) {
-        sec.setAttribute('data-buyview', '1');
-        var kids = [].slice.call(sec.children);
-        for (var k1 = 2; k1 < kids.length; k1++) sec.removeChild(kids[k1]);
-        window.__BUY__.forEach(function (g) {
-          var row = document.createElement('div');
-          row.style.cssText = 'padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:0 0 10px;background:#fff';
-          row.innerHTML = '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">' +
-            '<strong style="font-size:15px">' + g.label + '</strong>' +
-            '<span style="font-size:12px;font-weight:700;color:#1f5fbf;background:#eaf1fd;border-radius:999px;padding:4px 10px;white-space:nowrap">' + g.n + '</span>' +
-            '</div><p style="font-size:13px;color:#4b5563;margin:6px 0 0;line-height:1.7">' + g.desc + '</p>';
-          sec.appendChild(row);
-        });
-      }
-      var host = (sec && sec.closest) ? sec.closest('section.view') : null;
-      var todayV = document.getElementById('view-today');
-      if (host && host.id !== 'view-today') {
-        sec.style.display = 'none';
-        if (todayV && !todayV.querySelector('[data-buyview-moved]')) {
-          var cp = sec.cloneNode(true);
-          cp.setAttribute('data-buyview-moved', '1');
-          cp.style.display = '';
-          todayV.appendChild(cp);
-        }
-      }
-    }
     /* تاب الهدوم: من غير اقتراحات خالص */
     var views = document.querySelectorAll('section.view');
     for (var v1 = 0; v1 < views.length; v1++) {
