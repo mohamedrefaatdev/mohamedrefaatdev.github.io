@@ -74,10 +74,18 @@
     wrap.className = 'trycard';
     var cap = box.querySelector('.fit__cap');
     if (cap) cap.style.display = src ? '' : 'none';
+    /* زرارين مختلفين: واحد بينزّل في حالة الصورة، وواحد ميت في حالة الصف */
     var dl = document.querySelector('[data-dlfig]');
-    if (dl) {
-      if (src) { dl.disabled = false; dl.removeAttribute('data-gated'); dl.style.opacity = ''; dl.style.pointerEvents = ''; }
-      else { dl.disabled = true; dl.setAttribute('data-gated', '1'); dl.style.opacity = '.45'; dl.style.pointerEvents = 'none'; dl.removeAttribute('data-src'); }
+    if (dl) dl.style.display = 'none';
+    var host = dl ? dl.parentElement : null;
+    if (host) {
+      var mine = host.querySelector('.trydl');
+      if (!mine) { mine = document.createElement('div'); mine.className = 'trydl'; host.appendChild(mine); }
+      if (src) {
+        mine.innerHTML = '<a class="btn btn--ghost btn--sm" download="outfit.jpg" href="' + src + '" style="text-decoration:none;display:inline-block">نزّل صورة الطقم</a>';
+      } else {
+        mine.innerHTML = '<button class="btn btn--ghost btn--sm" type="button" disabled aria-disabled="true" style="opacity:.45;cursor:not-allowed;pointer-events:none">نزّل صورة الطقم</button>';
+      }
     }
     if (src) {
       var im = document.createElement('img');
