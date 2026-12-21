@@ -4532,4 +4532,5 @@ var HALF = window.__HALF__;
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", init);
   else init();
+  try { window.__RULES__ = { scoreOf: scoreOf, compatOK: compatOK, suggestColourOK: suggestColourOK, suggestRulesOK: suggestRulesOK, comboOK: comboOK, comboScore: comboScore }; } catch (e) {}
 })();
