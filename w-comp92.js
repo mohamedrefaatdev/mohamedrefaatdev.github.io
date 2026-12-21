@@ -60,6 +60,8 @@
 
     var wrap = document.createElement('div');
     wrap.className = 'trycard';
+    var cap = box.querySelector('.fit__cap');
+    if (cap) cap.style.display = src ? '' : 'none';
     if (src) {
       var im = document.createElement('img');
       im.src = src; im.alt = '';
@@ -67,7 +69,7 @@
       wrap.appendChild(im);
     } else {
       var ids = [sel.top, sel.bottom, sel.outer, sel.shoes].filter(Boolean);
-      if (!ids.length) { box.removeAttribute('data-compsig'); hideNative(box); return; }
+      if (!ids.length) { box.removeAttribute('data-compsig'); hideNative(box); if (cap) cap.style.display = ''; return; }
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#F2F3F5;border-radius:18px;padding:14px';
       ids.forEach(function (id) {
