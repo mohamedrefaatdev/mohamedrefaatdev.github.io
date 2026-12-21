@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v15';
+  window.__STACKV__ = 'v16';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -121,7 +121,9 @@
       bgc = 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')';
     } catch (e) {}
     ox.fillStyle = bgc; ox.fillRect(0, 0, W, H);
-    ox.drawImage(body, 0, 0, W, H);
+    /* لو الصورة العلوية والسفلية ملبوستين، الجسم مش بيتحط خالص: راجل واحد بس في الكادر */
+    var bothWorn = !!(FT['U:' + upId] && FT['L:' + loId]);
+    if (!bothWorn) ox.drawImage(body, 0, 0, W, H);
     /* تركيب بلا أي تحجيم بين اللوحتين: كل صورة في صندوقها على نفس الكانفس */
     var put = function (im, key, ft, fb, fl, fr) {
       var t = FT[key];
