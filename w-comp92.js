@@ -186,6 +186,18 @@
     for (var j = 1; j < rows.length; j++) rows[j].style.display = 'none';
     var accs = document.querySelectorAll('.accs');
     for (var k = 0; k < accs.length; k++) accs[k].style.display = 'none';
+    /* الشيبس: صورة القطعة من غير جسم */
+    var NAME = {};
+    var ITEMS = (window.__WDATA__ && window.__WDATA__.items) || [];
+    for (var m = 0; m < ITEMS.length; m++) { if (ITEMS[m].name_ar && ITEMS[m].photo) NAME[ITEMS[m].name_ar] = ITEMS[m].photo; }
+    var chips = document.querySelectorAll('.piece__ph img');
+    for (var n = 0; n < chips.length; n++) {
+      var src = chips[n].getAttribute('src') || '';
+      if (/^w-/.test(src) || /\.\/w-/.test(src)) {
+        var flat = NAME[chips[n].getAttribute('alt') || ''];
+        if (flat) chips[n].setAttribute('src', flat);
+      }
+    }
   }
   function boot() {
     var raf = 0;
