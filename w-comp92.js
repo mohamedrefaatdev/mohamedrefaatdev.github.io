@@ -95,22 +95,22 @@
     } else {
       var ids = [sel.top, sel.bottom, sel.outer, sel.shoes, sel.under].filter(Boolean);
       if (!ids.length) { box.removeAttribute('data-compsig'); hideNative(box); if (cap) cap.style.display = ''; return; }
+      var empty = document.createElement('div');
+      empty.style.cssText = 'aspect-ratio:3/4;background:#F2F3F5;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px';
+      empty.innerHTML = '<p style="font-size:13px;color:#6b7280;line-height:1.9;margin:0">لسه مفيش صورة للطقم ده على الموديل</p>';
+      wrap.appendChild(empty);
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#F2F3F5;border-radius:18px;padding:14px';
+      row.style.cssText = 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px';
       ids.forEach(function (id) {
         var it = byId(id), ph = photoOf(it);
         var cell = document.createElement('div');
-        cell.style.cssText = 'width:calc(50% - 4px);max-width:130px;text-align:center';
-        cell.innerHTML = '<div style="aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#fff">' +
+        cell.style.cssText = 'width:62px;text-align:center';
+        cell.innerHTML = '<div style="aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #e5e7eb">' +
           (ph ? '<img src="' + ph + '" alt="" style="width:100%;height:100%;object-fit:contain">' : '') +
-          '</div><p style="font-size:11px;color:#4b5563;margin:6px 0 0;line-height:1.5">' + ((it && it.name_ar) || '') + '</p>';
+          '</div><p style="font-size:9px;color:#6b7280;margin:4px 0 0;line-height:1.4">' + ((it && it.name_ar) || '') + '</p>';
         row.appendChild(cell);
       });
       wrap.appendChild(row);
-      var note = document.createElement('p');
-      note.style.cssText = 'font-size:12px;color:#6b7280;margin:10px 0 0;line-height:1.7;text-align:center';
-      note.textContent = 'الطقم ده لسه من غير صورة حقيقية على الجسم — دي صور القطع اللي اخترتها.';
-      wrap.appendChild(note);
     }
     box.insertBefore(wrap, box.firstChild);
     if (jacket) box.insertAdjacentHTML('beforeend', stateBlock(jacket));
@@ -245,6 +245,18 @@
           sec.appendChild(row);
         });
         break;
+      }
+    }
+    /* تاب الهدوم: من غير اقتراحات خالص */
+    var views = document.querySelectorAll('section.view');
+    for (var v1 = 0; v1 < views.length; v1++) {
+      var vw = views[v1];
+      if (!vw.querySelector('.fitcard') && !vw.querySelector('[data-item]')) continue;
+      var opts2 = vw.querySelectorAll('.opt');
+      for (var o2 = 0; o2 < opts2.length; o2++) opts2[o2].style.display = 'none';
+      var bs = vw.querySelectorAll('button, a');
+      for (var b2 = 0; b2 < bs.length; b2++) {
+        if (/اقتراح|جرّب ده|جرب ده/.test(bs[b2].textContent || '')) bs[b2].style.display = 'none';
       }
     }
     var sheets = document.querySelectorAll('.sheet');
