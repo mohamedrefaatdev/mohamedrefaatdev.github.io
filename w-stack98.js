@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v11';
+  window.__STACKV__ = 'v12';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -114,7 +114,12 @@
     ox.drawImage(body, 0, 0, W, H);
     /* تركيب بلا أي تحجيم بين اللوحتين: كل صورة في صندوقها على نفس الكانفس */
     var put = function (im, key, ft, fb, fl, fr) {
-      var t = FT[key]; if (!t) return false;
+      var t = FT[key];
+      if (!t) { /* القطعة المقطوعة أصلًا متولدة على نفس الكانفس: ترسم في مكانها بلا تحويل */
+        var k = 1024 / im.width;
+        ox.drawImage(im, 0, 0, im.width, im.height, 0, 0, Math.round(im.width * k), Math.round(im.height * k));
+        return true;
+      }
       var dw = Math.round(t[3] * t[0]), dh = Math.round(t[4] * t[0]);
       var c = document.createElement('canvas'); c.width = dw; c.height = dh;
       var cx = c.getContext('2d');
