@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v13';
+  window.__STACKV__ = 'v14';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -111,6 +111,16 @@
     if (!body) return '';
     var out = document.createElement('canvas'); out.width = W; out.height = H;
     var ox = out.getContext('2d');
+    /* خلفية الاستوديو: نأخذها من كادر الصورة السفلية نفسه قبل أي رسم */
+    var bgc = 'rgb(214,214,214)';
+    try {
+      var t8 = document.createElement('canvas'); t8.width = 6; t8.height = 6;
+      var t8x = t8.getContext('2d'); t8x.drawImage(li, 0, 0, 6, 6);
+      var pd = t8x.getImageData(0, 0, 6, 6).data, r = 0, g = 0, b = 0, n = 0;
+      for (var q = 0; q < pd.length; q += 4) { r += pd[q]; g += pd[q + 1]; b += pd[q + 2]; n++; }
+      bgc = 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')';
+    } catch (e) {}
+    ox.fillStyle = bgc; ox.fillRect(0, 0, W, H);
     ox.drawImage(body, 0, 0, W, H);
     /* تركيب بلا أي تحجيم بين اللوحتين: كل صورة في صندوقها على نفس الكانفس */
     var put = function (im, key, ft, fb, fl, fr) {
