@@ -199,7 +199,9 @@
       window.__DL_GUARD__ = 1;
       document.addEventListener('click', function (ev) {
         var b = ev.target && ev.target.closest ? ev.target.closest('[data-dlfig]') : null;
-        if (b && b.getAttribute('data-gated')) { ev.preventDefault(); ev.stopPropagation(); }
+        if (!b) return;
+        var c = document.querySelector('.trycard');
+        if (c && !c.querySelector('img')) { ev.preventDefault(); ev.stopPropagation(); }
       }, true);
     }
     var sheets = document.querySelectorAll('.sheet');
