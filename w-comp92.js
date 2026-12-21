@@ -195,15 +195,7 @@
         dlb.style.pointerEvents = '';
       }
     }
-    if (!window.__DL_GUARD__) {
-      window.__DL_GUARD__ = 1;
-      document.addEventListener('click', function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest('[data-dlfig]') : null;
-        if (!b) return;
-        var c = document.querySelector('.trycard');
-        if (c && !c.querySelector('img')) { ev.preventDefault(); ev.stopPropagation(); }
-      }, true);
-    }
+
     var sheets = document.querySelectorAll('.sheet');
     for (var q = 0; q < sheets.length; q++) {
       var im = sheets[q].querySelectorAll('img');
