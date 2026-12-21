@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v17';
+  window.__STACKV__ = 'v18';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -29,7 +29,7 @@
     "L:p08_n02":[3.5294,-84.4,730.0,320,235],
     "L:p08_n03":[3.3488,-20.6,730.0,320,235]};
   var imgCache = {}, outCache = {};
-  try { load('./k2-body.webp', function () {}); } catch (e) {}
+  try { load('./k-body-tee.webp', function () {}); } catch (e) {}
   function K2TOP(id) { return !!id; }
 
   function load(src, cb) {
@@ -107,7 +107,7 @@
   }
   function compose(ui, li, upId, loId) {
     var W = 1024, H = 1536;
-    var body = imgCache['./k2-body.webp'];
+    var body = imgCache['./k-body-tee.webp'];
     if (!body) return '';
     var out = document.createElement('canvas'); out.width = W; out.height = H;
     var ox = out.getContext('2d');
@@ -213,7 +213,7 @@
   var SYNTH_BG = 'rgb(184,187,203)';
   window.__SYNTH_UP__ = function (topId, outerId, cb) {
     if (!topId) return cb(null);
-    load('./k2-body.webp', function (bi) {
+    load('./k-body-tee.webp', function (bi) {
       if (!bi) return cb(null);
       load('./k2-' + topId + '.webp', function (ti) {
         if (!ti) return cb(null);
