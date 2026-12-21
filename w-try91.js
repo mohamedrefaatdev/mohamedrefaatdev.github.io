@@ -55,6 +55,7 @@
     return out + '</div>';
   }
   function paint() {
+    if (window.__COMP_ACTIVE__) return;
     var box = document.getElementById('fitbox');
     if (!box) return;
     var s = current(), c = chosen(s);
