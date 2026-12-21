@@ -18,6 +18,23 @@ Eight edits before the first bottom. One render per piece, worn on him, in the D
 (head to ankle for a bottom, head to hem for a top). Once those eight tops exist, every top in the
 wardrobe has a worn photo of itself and no combination needs a pasted top.
 
+### Reference images for these twelve — they have no worn crop of their own
+Rule 1 below cannot be followed literally for these twelve: the whole reason they are being rendered is that
+`w-n_u_<id>.jpg` / `w-n_l_<id>.jpg` does not exist for them. Use instead:
+- the garment cut-out `k2-<id>.webp` (transparent, 1024x1536, the garment already fitted to a body box), and
+- the body photo `k-base.webp` (him, full body, same studio, white vest).
+Ask for the garment worn on that body, same pose and background, then follow rules 2-4 below.
+All thirteen files were checked reachable at 6:05 PM on 21 December (HTTP 200):
+https://mohamedrefaatdev.github.io/k2-p01.webp, k2-p03, k2-p21, k2-p23, k2-p24, k2-p25,
+k2-p06, k2-p07, k2-p10, k2-p18, k2-p19, k2-p20, and k-base.webp.
+
+### File names the app already looks for
+The app does not need a code change to pick a render up. Save each result as:
+- a top: `w-n_u_<id>.jpg`
+- a bottom: `w-n_l_<id>.jpg`
+Then the piece has a worn crop of itself and every pairing that uses it builds from two crops. Any other name
+is invisible to the app and the work is wasted.
+
 ## 1. Garment reference: the Dec 20 worn crop, never the flat product shot
 - Reference each garment from `w-n_u_<id>.jpg` (upper body) or `w-n_l_<id>.jpg` (lower body). These already
   show that exact garment on that exact model in that studio, in the right pose.
