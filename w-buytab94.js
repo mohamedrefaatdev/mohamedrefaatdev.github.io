@@ -52,9 +52,15 @@
       var n = num(card);
       badge.textContent = n ? ('يفتح ' + n) : '';
       badge.style.cssText = 'flex:0 0 auto;font-size:12px;font-weight:700;color:#1f5fbf;background:#eef4ff;border-radius:999px;padding:6px 10px';
-      row.appendChild(txt); row.appendChild(badge);
+      row.appendChild(txt);
       panel.appendChild(row);
     });
+
+    var st = document.createElement('style');
+    st.textContent = 'nav{display:flex !important;flex-wrap:nowrap !important;gap:2px !important}' +
+      'nav button{flex:1 1 0 !important;min-width:0 !important;font-size:11px !important;padding:6px 2px !important}' +
+      'nav button svg{width:18px !important;height:18px !important}';
+    document.head.appendChild(st);
 
     var main = document.querySelector('main') || document.body;
     main.appendChild(panel);
