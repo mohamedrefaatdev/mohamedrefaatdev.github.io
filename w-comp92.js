@@ -77,6 +77,9 @@
     var sig = jacket ? ('st:' + jacket + ':' + k) : (src ? ('full:' + src) : ('row:' + keyOf(sel)));
     if (box.getAttribute('data-compsig') === sig && box.querySelector('.trycard')) { hideNative(box); return; }
     box.setAttribute('data-compsig', sig);
+    /* صف حالات الجاكيت القديم بيتشال مع كل بناء جديد، مايفضلش معلق تحت الكارت */
+    var oldRows = box.querySelectorAll('.dw-states');
+    for (var rr = 0; rr < oldRows.length; rr++) oldRows[rr].remove();
     var old = box.querySelector('.trycard'); if (old) old.remove();
 
     var wrap = document.createElement('div');
