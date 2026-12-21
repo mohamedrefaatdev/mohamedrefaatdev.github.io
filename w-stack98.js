@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v12';
+  window.__STACKV__ = 'v13';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -237,21 +237,19 @@
     var fb = function () { if (window.__K2__) return window.__K2__(ids, cb); return cb(''); };
     if (!loId) return fb();
     if (!upId) {
-      /* مفيش صورة علوية ملبوسة: نصنعها من الجسم + القطعة المقطوعة، والنص السفلي يفضل من الصورة الملبوسة */
-      if (!window.__SYNTH_UP__) return fb();
-      var tId = (ids.top && K2TOP(ids.top)) ? ids.top : ((ids.outer && K2TOP(ids.outer)) ? ids.outer : null);
-      if (!tId) return fb();
-      var oId = (ids.outer && ids.outer !== tId && K2TOP(ids.outer)) ? ids.outer : null;
-      var skey = 'syn|' + tId + '|' + (oId || '') + '|' + loId;
-      if (outCache[skey]) return cb(outCache[skey]);
-      return window.__SYNTH_UP__(tId, oId, function (upc) {
-        if (!upc) return fb();
-        load(L[loId], function (li) {
-          if (!li) return fb();
-          var url = '';
-          try { url = compose(upc, li, (ids.outer && FT['U:' + ids.outer] ? ids.outer : tId), loId); } catch (e) { url = ''; }
-          if (url) { outCache[skey] = url; cb(url); } else fb();
-        });
+      /* مفيش صورة ملبوسة للقطعة العلوية: نحط القطعة المقطوعة على الجسم في مكانها بالظبط */
+      var tId2 = (ids.top && K2TOP(ids.top)) ? ids.top : ((ids.outer && K2TOP(ids.outer)) ? ids.outer : null);
+      if (!tId2) return fb();
+      var skey2 = 'cut|' + tId2 + '|' + loId;
+      if (outCache[skey2]) return cb(outCache[skey2]);
+      return load(L[loId], function (li) {
+      if (!li) return fb();
+      return load('./k2-' + tId2 + '.webp', function (ci) {
+        if (!ci) return fb();
+        var url2 = '';
+        try { url2 = compose(ci, li, tId2, loId); } catch (e) { url2 = ''; }
+        if (url2) { outCache[skey2] = url2; cb(url2); } else fb();
+      });
       });
     }
     var key = upId + '|' + loId;
