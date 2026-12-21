@@ -1,11 +1,13 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v4';
+  window.__STACKV__ = 'v5';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
 
   var imgCache = {}, outCache = {};
+  function K2TOP(id) { return !!id; }
+
   function load(src, cb) {
     if (imgCache[src]) { cb(imgCache[src]); return; }
     var im = new Image();
@@ -184,11 +186,60 @@
     });
   };
 
+
+  /* نص علوي مصنوع: الجسم الأساسي (بالفانلة بلون الجلد) + القطعة المقطوعة */
+  var SYNTH_BG = 'rgb(184,187,203)';
+  window.__SYNTH_UP__ = function (topId, outerId, cb) {
+    if (!topId) return cb(null);
+    load('./k2-body.webp', function (bi) {
+      if (!bi) return cb(null);
+      load('./k2-' + topId + '.webp', function (ti) {
+        if (!ti) return cb(null);
+        var W = 1024, H = 1536;
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        var x = c.getContext('2d');
+        x.fillStyle = SYNTH_BG; x.fillRect(0, 0, W, H);
+        x.drawImage(bi, 0, 0, W, H);
+        x.drawImage(ti, 0, 0, W, H);
+        var finish = function () {
+          var y0 = 45, y1 = 764, px = 255, pw = 515;
+          var p = document.createElement('canvas'); p.width = pw; p.height = y1 - y0;
+          p.getContext('2d').drawImage(c, px, y0, pw, y1 - y0, 0, 0, pw, y1 - y0);
+          cb(p);
+        };
+        if (outerId) {
+          load('./k2-' + outerId + '.webp', function (oi) {
+            if (oi) { try { x.drawImage(oi, 0, 0, W, H); } catch (e) {} }
+            finish();
+          });
+        } else finish();
+      });
+    });
+  };
+
   window.__DWC__ = function (ids, cb) {
     var upId = ids.outer && U[ids.outer] ? ids.outer : (ids.top && U[ids.top] ? ids.top : null);
     var loId = ids.bottom && L[ids.bottom] ? ids.bottom : null;
     var fb = function () { if (window.__K2__) return window.__K2__(ids, cb); return cb(''); };
-    if (!upId || !loId) return fb();
+    if (!loId) return fb();
+    if (!upId) {
+      /* مفيش صورة علوية ملبوسة: نصنعها من الجسم + القطعة المقطوعة، والنص السفلي يفضل من الصورة الملبوسة */
+      if (!window.__SYNTH_UP__) return fb();
+      var tId = (ids.top && K2TOP(ids.top)) ? ids.top : ((ids.outer && K2TOP(ids.outer)) ? ids.outer : null);
+      if (!tId) return fb();
+      var oId = (ids.outer && ids.outer !== tId && K2TOP(ids.outer)) ? ids.outer : null;
+      var skey = 'syn|' + tId + '|' + (oId || '') + '|' + loId;
+      if (outCache[skey]) return cb(outCache[skey]);
+      return window.__SYNTH_UP__(tId, oId, function (upc) {
+        if (!upc) return fb();
+        load(L[loId], function (li) {
+          if (!li) return fb();
+          var url = '';
+          try { url = compose(upc, li); } catch (e) { url = ''; }
+          if (url) { outCache[skey] = url; cb(url); } else fb();
+        });
+      });
+    }
     var key = upId + '|' + loId;
     if (outCache[key]) return cb(outCache[key]);
     load(U[upId], function (ui) {
