@@ -4,9 +4,11 @@
   function read() { try { return JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { return {}; } }
   function write(o) { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
   function sigOf(a) {
+    var f = a.querySelector(".figure[data-figure]") || a;
+    var parts = [f.getAttribute("data-top"), f.getAttribute("data-bottom"), f.getAttribute("data-outer") || "", f.getAttribute("data-shoes") || ""];
+    if (parts[0] || parts[1]) return parts.join("|");
     var b = a.querySelector("[data-sig]");
-    if (b) { var s = b.getAttribute("data-sig"); if (s) return s; }
-    return [a.getAttribute("data-top"), a.getAttribute("data-bottom"), a.getAttribute("data-outer"), a.getAttribute("data-shoes")].join("_");
+    return b ? (b.getAttribute("data-sig") || "") : "";
   }
   function style() {
     if (document.getElementById("note80style")) return;
