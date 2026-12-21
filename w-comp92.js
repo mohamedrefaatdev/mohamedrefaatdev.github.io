@@ -269,3 +269,72 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* توزيع التوليفات اللي ليها صورة على أيام الأسبوع: ١٢ تنسيقة مختلفة، من غير تكرار */
+(function () {
+  var DROPKEY = { 'p01|p10|n05|218193': 1 };
+  function itemsById() {
+    var m = {}, it = (window.__WDATA__ && window.__WDATA__.items) || [];
+    for (var i = 0; i < it.length; i++) m[it[i].id] = it[i];
+    return m;
+  }
+  function photoOf(x) {
+    if (!x) return '';
+    if (x.photo) return x.photo;
+    if (x.type === 'shoes') return './w-sh_' + x.id + '.jpg';
+    return '';
+  }
+  function curKey(card) {
+    var f = card.querySelector('.figure');
+    if (!f) return '';
+    return [f.getAttribute('data-top') || '', f.getAttribute('data-bottom') || '', f.getAttribute('data-outer') || '', f.getAttribute('data-shoes') || ''].join('|');
+  }
+  function rewrite(card, key, src, BY) {
+    var p = key.split('|');
+    var f = card.querySelector('.figure');
+    if (!f) return;
+    f.setAttribute('data-top', p[0]); f.setAttribute('data-bottom', p[1]);
+    f.setAttribute('data-outer', p[2]); f.setAttribute('data-shoes', p[3]);
+    f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+    var pieces = card.querySelector('.pieces');
+    if (pieces) {
+      var html = '';
+      [p[0], p[1], p[2], p[3]].forEach(function (id) {
+        if (!id || !BY[id]) return;
+        var ph = photoOf(BY[id]);
+        html += '<div class="piece"><div class="piece__ph">' + (ph ? '<img src="' + ph + '" alt="">' : '') + '</div><span class="piece__n">' + BY[id].name_ar + '</span></div>';
+      });
+      pieces.innerHTML = html;
+    }
+  }
+  function deal() {
+    var FULL = window.__FULL__ || {};
+    var keys = Object.keys(FULL).filter(function (k) { return !DROPKEY[k]; }).sort();
+    if (!keys.length) return;
+    var chip = document.querySelector('.fchip--day.is-on');
+    var d = chip ? parseInt(chip.getAttribute('data-day'), 10) : 0;
+    if (isNaN(d) || d < 0) d = 0;
+    var want = keys.slice(d * 3, d * 3 + 3);
+    var cards = document.querySelectorAll('.opt');
+    var BY = itemsById();
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (i >= want.length) { card.style.display = 'none'; continue; }
+      card.style.display = '';
+      var k = want[i];
+      if (curKey(card) === k && card.querySelector('img.fullfig')) continue;
+      rewrite(card, k, FULL[k], BY);
+    }
+  }
+  function boot() {
+    var raf = 0;
+    var o = new MutationObserver(function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; deal(); });
+    });
+    o.observe(document.body, { childList: true, subtree: true });
+    setInterval(deal, 700);
+    deal();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
