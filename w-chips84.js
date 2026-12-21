@@ -1,14 +1,14 @@
 /* clean shoe-only thumbnails for the shoe chips (no trouser/leg shots) */
 (function () {
   var M = {
-    "u_218189": "./w-sh_218189.jpg",
-    "u_218190": "./w-sh_218190.jpg",
-    "u_218191": "./w-sh_218191.jpg",
-    "u_218192": "./w-sh_218192.jpg",
-    "u_218193": "./w-sh_218193.jpg",
-    "u_n01": "./w-sh_n01.jpg",
-    "u_n02": "./w-sh_n02.jpg",
-    "u_n03": "./w-sh_n03.jpg"
+    "u_218189": "./w-sh_218189.jpg?v=2",
+    "u_218190": "./w-sh_218190.jpg?v=2",
+    "u_218191": "./w-sh_218191.jpg?v=2",
+    "u_218192": "./w-sh_218192.jpg?v=2",
+    "u_218193": "./w-sh_218193.jpg?v=2",
+    "u_n01": "./w-sh_n01.jpg?v=2",
+    "u_n02": "./w-sh_n02.jpg?v=2",
+    "u_n03": "./w-sh_n03.jpg?v=2"
   };
   var H = window.__HALF__ || (window.__HALF__ = {});
   for (var k in M) H[k] = M[k];
