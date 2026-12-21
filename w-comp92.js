@@ -104,6 +104,31 @@
     } else {
       var ids = [sel.top, sel.bottom, sel.outer, sel.shoes, sel.under].filter(Boolean);
       if (!ids.length) { box.removeAttribute('data-compsig'); hideNative(box); if (cap) cap.style.display = ''; return; }
+      /* الأول نحاول نركّب صورة من النص العلوي والنص السفلي */
+      var holder = document.createElement('div');
+      holder.setAttribute('data-dwstack', '1');
+      holder.style.cssText = 'background:#D4D4DC;border-radius:18px;overflow:hidden;min-height:140px';
+      wrap.appendChild(holder);
+      var drawEmpty = function () {
+        if (holder.parentNode) holder.remove();
+        buildEmpty(wrap, ids);
+      };
+      if (window.__DWC__) {
+        window.__DWC__({ top: sel.top, bottom: sel.bottom, outer: sel.outer, shoes: sel.shoes, under: sel.under }, function (url) {
+          if (!url) { drawEmpty(); return; }
+          holder.innerHTML = '<img src="' + url + '" alt="" style="display:block;width:100%;height:auto;border-radius:18px">';
+          var da = document.querySelector('.trydl');
+          if (da) da.innerHTML = '<a class="btn btn--ghost btn--sm" download="outfit.jpg" href="' + url + '" style="text-decoration:none;display:inline-block">نزّل صورة الطقم</a>';
+        });
+      } else { drawEmpty(); }
+    }
+    box.insertBefore(wrap, box.firstChild);
+    if (jacket) box.insertAdjacentHTML('beforeend', stateBlock(jacket));
+    hideNative(box);
+  }
+
+  function buildEmpty(wrap, ids) {
+    {
       var empty = document.createElement('div');
       empty.style.cssText = 'background:#F7F8FA;border:1px dashed #d5d9e0;border-radius:18px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:176px';
       empty.innerHTML = '<p style="font-size:13px;color:#6b7280;line-height:1.8;margin:0">لسه مفيش صورة للطقم ده على الموديل</p>';
@@ -121,9 +146,6 @@
       empty.appendChild(row);
       wrap.appendChild(empty);
     }
-    box.insertBefore(wrap, box.firstChild);
-    if (jacket) box.insertAdjacentHTML('beforeend', stateBlock(jacket));
-    hideNative(box);
   }
 
   function go() { paint(); }
