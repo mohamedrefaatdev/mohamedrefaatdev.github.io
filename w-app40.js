@@ -865,6 +865,7 @@
    ========================================================================== */
 
 (function () {
+  try { window.__RULES__ = { scoreOf: scoreOf, compatOK: compatOK, suggestColourOK: suggestColourOK, suggestRulesOK: suggestRulesOK, comboOK: comboOK, comboScore: comboScore }; } catch (e) {}
   "use strict";
   var D = window.DW;
   var DATA = JSON.parse(document.getElementById("wardrobe-data").textContent);
