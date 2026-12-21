@@ -5,6 +5,13 @@
   };
   var LBL = { open: 'مفتوح', half: 'نص مقفول', closed: 'مقفول' };
   var state = {};
+  /* قطع ليها صورة ملبوسة أو صورة منتج في الريبو بس مش متسجلة في بيانات القطعة */
+  var PHOTO_FALLBACK = {
+    'p04': './p04.webp?v=1',
+    '218195': './w-n_u_218195.jpg?v=1',
+    '218197': './w-n_l_218197.jpg?v=1',
+    '218198': './w-n_l_218198.jpg?v=1'
+  };
 
   function current() {
     var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
@@ -13,7 +20,7 @@
   }
   /* مطابقة تامة: كل خانة لازم تطابق الصورة، بما فيها القطعة الداخلية */
   var UNDER_KEYED = { '|218197|218195|218193|p27': './w-f6.jpg?v=1' };
-  var DROP_KEYS = { 'p01|p10|n05|218193': 1, 'p27|218197|218195|218193': 1 };
+  var DROP_KEYS = { 'p01|p10|n05|218193': 1, 'p27|218197|218195|218193': 1, 'n07|218197|218195|218193': 1 };
   function keyOf(s) { return [s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || ''].join('|'); }
   function fullFor(s) {
     var k = keyOf(s);
@@ -32,6 +39,7 @@
   function photoOf(it) {
     if (!it) return '';
     if (it.photo) return it.photo;
+    if (PHOTO_FALLBACK[it.id]) return PHOTO_FALLBACK[it.id];
     if (it.type === 'shoes') return './w-sh_' + it.id + '.jpg';
     return '';
   }
@@ -144,6 +152,7 @@
     for (var m = 0; m < ITEMS.length; m++) {
       if (!ITEMS[m].name_ar) continue;
       if (ITEMS[m].photo) NAME[ITEMS[m].name_ar] = ITEMS[m].photo;
+      else if (PHOTO_FALLBACK[ITEMS[m].id]) NAME[ITEMS[m].name_ar] = PHOTO_FALLBACK[ITEMS[m].id];
       else if (ITEMS[m].type === 'shoes') NAME[ITEMS[m].name_ar] = './w-sh_' + ITEMS[m].id + '.jpg';
     }
     var chips = document.querySelectorAll('img');
@@ -165,7 +174,7 @@
       var tid = tiles[t1].getAttribute('data-fitid');
       if (!tid) continue;
       var tit = BYID[tid];
-      var hasImg = !!(tit && (tit.photo || tit.type === 'shoes'));
+      var hasImg = !!(tit && (tit.photo || PHOTO_FALLBACK[tid] || tit.type === 'shoes'));
       tiles[t1].style.display = (tryOn && !hasImg) ? 'none' : '';
     }
     /* عنوان النهاردة يتبع عدد الكروت الظاهرة، والترقيم يتظبط */
@@ -224,14 +233,17 @@
       rowEl.insertBefore(nb, rowEl.firstChild);
     }
     /* «اللي ناقصك» بتترسم من نفس مصدر المشتريات: قايمة واحدة بشكلين */
-    if (window.__BUY__ && window.__BUY__.length) {
-      var all = document.querySelectorAll('*');
-      for (var q1 = 0; q1 < all.length; q1++) {
-        var e1 = all[q1];
-        if (e1.children.length) continue;
-        if (e1.textContent.trim().indexOf('اللي ناقصك') !== 0) continue;
-        var sec = e1.parentElement;
-        if (!sec || sec.getAttribute('data-buyview') === '1') break;
+    /* «اللي ناقصك» مكانه النهاردة بس — الهدوم تفضل قطع بس */
+    var buyLeaf = null, all = document.querySelectorAll('*');
+    for (var q1 = 0; q1 < all.length; q1++) {
+      var e1 = all[q1];
+      if (e1.children.length) continue;
+      if ((e1.textContent || '').trim().indexOf('اللي ناقصك') !== 0) continue;
+      buyLeaf = e1; break;
+    }
+    if (buyLeaf) {
+      var sec = buyLeaf.parentElement;
+      if (sec && sec.getAttribute('data-buyview') !== '1' && window.__BUY__ && window.__BUY__.length) {
         sec.setAttribute('data-buyview', '1');
         var kids = [].slice.call(sec.children);
         for (var k1 = 2; k1 < kids.length; k1++) sec.removeChild(kids[k1]);
@@ -244,7 +256,17 @@
             '</div><p style="font-size:13px;color:#4b5563;margin:6px 0 0;line-height:1.7">' + g.desc + '</p>';
           sec.appendChild(row);
         });
-        break;
+      }
+      var host = (sec && sec.closest) ? sec.closest('section.view') : null;
+      var todayV = document.getElementById('view-today');
+      if (host && host.id !== 'view-today') {
+        sec.style.display = 'none';
+        if (todayV && !todayV.querySelector('[data-buyview-moved]')) {
+          var cp = sec.cloneNode(true);
+          cp.setAttribute('data-buyview-moved', '1');
+          cp.style.display = '';
+          todayV.appendChild(cp);
+        }
       }
     }
     /* تاب الهدوم: من غير اقتراحات خالص */
@@ -284,15 +306,17 @@
 
 /* توزيع التوليفات اللي ليها صورة على أيام الأسبوع: ١٢ تنسيقة مختلفة، من غير تكرار */
 (function () {
-  var DROPKEY = { 'p01|p10|n05|218193': 1 };
+  var DROPKEY = { 'p01|p10|n05|218193': 1, 'n07|218197|218195|218193': 1 };
   function itemsById() {
     var m = {}, it = (window.__WDATA__ && window.__WDATA__.items) || [];
     for (var i = 0; i < it.length; i++) m[it[i].id] = it[i];
     return m;
   }
+  var FB2 = { 'p04': './p04.webp?v=1', '218195': './w-n_u_218195.jpg?v=1', '218197': './w-n_l_218197.jpg?v=1', '218198': './w-n_l_218198.jpg?v=1' };
   function photoOf(x) {
     if (!x) return '';
     if (x.photo) return x.photo;
+    if (FB2[x.id]) return FB2[x.id];
     if (x.type === 'shoes') return './w-sh_' + x.id + '.jpg';
     return '';
   }
@@ -355,4 +379,29 @@
     deal();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+/* حارس: الصفحة عمرها ما تفضل فاضية لو طلب الجو أو أي سكربت فشل */
+(function () {
+  window.__ERRS__ = window.__ERRS__ || [];
+  window.addEventListener('error', function (e) {
+    try { window.__ERRS__.push(String(e.message || '') + ' @ ' + String(e.filename || '')); } catch (_) {}
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.__ERRS__.push('rej ' + String(e.reason)); } catch (_) {}
+  });
+  function len() { var m = document.querySelector('main'); return m ? (m.innerText || '').trim().length : 0; }
+  function check() {
+    if (len() > 80) return;
+    setTimeout(function () {
+      if (len() > 80) return;
+      var n = 0;
+      try { n = +(sessionStorage.getItem('dw-guard') || 0); } catch (_) {}
+      if (n >= 1) return;
+      try { sessionStorage.setItem('dw-guard', String(n + 1)); } catch (_) {}
+      location.reload();
+    }, 1200);
+  }
+  if (document.readyState === 'complete') setTimeout(check, 2000);
+  else window.addEventListener('load', function () { setTimeout(check, 2000); });
 })();
