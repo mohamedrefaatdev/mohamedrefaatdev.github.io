@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v18';
+  window.__STACKV__ = 'v19';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -105,7 +105,7 @@
     }
     return lo < 0 ? null : [lo, hi];
   }
-  function compose(ui, li, upId, loId) {
+  function compose(ui, li, upId, loId, oImg) {
     var W = 1024, H = 1536;
     var body = imgCache['./k-body-tee.webp'];
     if (!body) return '';
@@ -167,6 +167,8 @@
     };
     if (!put(li, 'L:' + loId, 46, 26, 22, 22)) return '';
     if (!put(ui, 'U:' + upId, 0, 34, 18, 18)) return '';
+    /* الجاكيت المقطوع بيتحط فوق القطعة العلوية، في مكانه على الكانفس وبلا تحجيم */
+    if (oImg) { try { put(oImg, 'O:outer', 0, 0, 0, 0); } catch (e) {} }
     return out.toDataURL('image/jpeg', 0.9);
   }
 
@@ -251,6 +253,8 @@
 
   window.__DWC__ = function (ids, cb) {
     var upId = ids.outer && U[ids.outer] ? ids.outer : (ids.top && U[ids.top] ? ids.top : null);
+    /* جاكيت مقطوع (ملهوش صورة ملبوسة) بيتحط فوق الصورة العلوية، مش بيتشال من التركيب */
+    var oId = (ids.outer && !U[ids.outer]) ? ids.outer : null;
     var loId = null;
     if (ids.bottom) {
       if (L[ids.bottom]) loId = ids.bottom;
@@ -258,32 +262,45 @@
     }
     var fb = function () { if (window.__K2__) return window.__K2__(ids, cb); return cb(''); };
     if (!loId) return fb();
+    var withOuter = function (fn) {
+      if (!oId) return fn(null);
+      load('./k2-' + oId + '.webp', function (oi) { fn(oi); });
+    };
     if (!upId) {
       /* مفيش صورة ملبوسة للقطعة العلوية: نحط القطعة المقطوعة على الجسم في مكانها بالظبط */
       var tId2 = (ids.top && K2TOP(ids.top)) ? ids.top : ((ids.outer && K2TOP(ids.outer)) ? ids.outer : null);
       if (!tId2) return fb();
-      var skey2 = 'cut|' + tId2 + '|' + loId;
+      var ovId = (oId && oId !== tId2) ? oId : null;
+      var skey2 = 'cut|' + tId2 + '|' + loId + '|' + (ovId || '');
       if (outCache[skey2]) return cb(outCache[skey2]);
       return load(L[loId], function (li) {
       if (!li) return fb();
       return load('./k2-' + tId2 + '.webp', function (ci) {
         if (!ci) return fb();
-        var url2 = '';
-        try { url2 = compose(ci, li, tId2, loId); } catch (e) { url2 = ''; }
-        if (url2) { outCache[skey2] = url2; cb(url2); } else fb();
+        var drawCut = function (oi) {
+          var url2 = '';
+          try { url2 = compose(ci, li, tId2, loId, oi); } catch (e) { url2 = ''; }
+          if (url2) { outCache[skey2] = url2; cb(url2); } else fb();
+        };
+        if (ovId) return withOuter(drawCut);
+        drawCut(null);
       });
       });
     }
-    var key = upId + '|' + loId;
+    var key = upId + '|' + loId + '|' + (oId || '');
     if (outCache[key]) return cb(outCache[key]);
     load(U[upId], function (ui) {
       if (!ui) return fb();
       load(L[loId], function (li) {
         if (!li) return fb();
-        var url = '';
-        try { url = compose(ui, li, upId, loId); } catch (e) { url = ''; }
-        if (url) outCache[key] = url; else return fb();
-        cb(url);
+        var drawWorn = function (oi) {
+          var url = '';
+          try { url = compose(ui, li, upId, loId, oi); } catch (e) { url = ''; }
+          if (url) outCache[key] = url; else return fb();
+          cb(url);
+        };
+        if (oId) return withOuter(drawWorn);
+        drawWorn(null);
       });
     });
   };
