@@ -49,7 +49,7 @@
     var eL = extent(lx, Math.round(lc.height * loWaist), bgL, 34);
     if (eL) { wl = eL[1] - eL[0]; cl = (eL[0] + eL[1]) / 2; }
     var wu = 0, cu = 0;
-    var eU = extent(ux, Math.max(0, cut - 4), bgU, 34);
+    var eU = extent(ux, Math.round(ui.height * 0.86), bgU, 34);
     if (eU) { wu = eU[1] - eU[0]; cu = (eU[0] + eU[1]) / 2; }
     if (!wl || !wu) return '';
     var gains = [0, 1, 2].map(function (i) {
@@ -84,12 +84,12 @@
     var lmx = lm.getContext('2d');
     lmx.drawImage(lo, 0, 0);
     lmx.globalCompositeOperation = 'destination-in';
-    var lg = lmx.createLinearGradient(0, 0, 44, 0);
-    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,1)');
-    lmx.fillStyle = lg; lmx.fillRect(0, 0, 44, lh);
-    var lg2 = lmx.createLinearGradient(lw - 44, 0, lw, 0);
-    lg2.addColorStop(0, 'rgba(0,0,0,1)'); lg2.addColorStop(1, 'rgba(0,0,0,0)');
-    lmx.fillStyle = lg2; lmx.fillRect(lw - 44, 0, 44, lh);
+    var lg = lmx.createLinearGradient(0, 0, lw, 0);
+    lg.addColorStop(0, 'rgba(0,0,0,0)');
+    lg.addColorStop(44 / lw, 'rgba(0,0,0,1)');
+    lg.addColorStop(1 - 44 / lw, 'rgba(0,0,0,1)');
+    lg.addColorStop(1, 'rgba(0,0,0,0)');
+    lmx.fillStyle = lg; lmx.fillRect(0, 0, lw, lh);
     fx.drawImage(lm, lox2, loy);
     /* النص العلوي */
     var up = document.createElement('canvas'); up.width = uw; up.height = uh;
@@ -99,17 +99,17 @@
     var umx = um.getContext('2d');
     umx.drawImage(up, 0, 0);
     umx.globalCompositeOperation = 'destination-in';
-    umx.fillStyle = '#fff';
-    umx.fillRect(0, 0, uw, uh);
-    var g1 = umx.createLinearGradient(0, 0, 34, 0);
-    g1.addColorStop(0, 'rgba(0,0,0,0)'); g1.addColorStop(1, 'rgba(0,0,0,1)');
-    umx.fillStyle = g1; umx.fillRect(0, 0, 34, uh);
-    var g2 = umx.createLinearGradient(uw - 34, 0, uw, 0);
-    g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
-    umx.fillStyle = g2; umx.fillRect(uw - 34, 0, 34, uh);
-    var g3 = umx.createLinearGradient(0, uh - feather, 0, uh);
-    g3.addColorStop(0, 'rgba(0,0,0,1)'); g3.addColorStop(1, 'rgba(0,0,0,0)');
-    umx.fillStyle = g3; umx.fillRect(0, uh - feather, uw, feather);
+    var g1 = umx.createLinearGradient(0, 0, uw, 0);
+    g1.addColorStop(0, 'rgba(0,0,0,0)');
+    g1.addColorStop(34 / uw, 'rgba(0,0,0,1)');
+    g1.addColorStop(1 - 34 / uw, 'rgba(0,0,0,1)');
+    g1.addColorStop(1, 'rgba(0,0,0,0)');
+    umx.fillStyle = g1; umx.fillRect(0, 0, uw, uh);
+    var g3 = umx.createLinearGradient(0, 0, 0, uh);
+    g3.addColorStop(0, 'rgba(0,0,0,1)');
+    g3.addColorStop((uh - feather) / uh, 'rgba(0,0,0,1)');
+    g3.addColorStop(1, 'rgba(0,0,0,0)');
+    umx.fillStyle = g3; umx.fillRect(0, 0, uw, uh);
     fx.drawImage(um, Math.round(fw / 2 - cu * (uw / upc.width)), 0);
     /* الناتج النهائي 1024x1536 */
     var out = document.createElement('canvas'); out.width = W; out.height = H;
