@@ -1,6 +1,6 @@
 /* تركيب الصورة من نص علوي + نص سفلي (الصور الملبوسة) بدل الصندوق الفاضي */
 (function () {
-  window.__STACKV__ = 'v16';
+  window.__STACKV__ = 'v17';
   var U = {}, L = {};
   ['218195','218200','218205','218209','218211','218214','218215','218232','218233','n05','n07'].forEach(function (id) { U[id] = './w-n_u_' + id + '.jpg'; });
   ['218197','218198','n04','p08_218189','p08_218190','p08_218191','p08_218192','p08_218193','p08_n01','p08_n02','p08_n03'].forEach(function (id) { L[id] = './w-n_l_' + id + '.jpg'; });
@@ -129,7 +129,17 @@
       var t = FT[key];
       if (!t) { /* القطعة المقطوعة أصلًا متولدة على نفس الكانفس: ترسم في مكانها بلا تحويل */
         var k = 1024 / im.width;
-        ox.drawImage(im, 0, 0, im.width, im.height, 0, 0, Math.round(im.width * k), Math.round(im.height * k));
+        var dw2 = Math.round(im.width * k), dh2 = Math.round(im.height * k);
+        /* ملفات k2 فيها هالة مستطيلة خفيفة (ألفا 1-200 على صندوق القطعة نفسه) بتعمل راجل تاني فوق الجسم */
+        var cc = document.createElement('canvas'); cc.width = dw2; cc.height = dh2;
+        var cx2 = cc.getContext('2d');
+        cx2.drawImage(im, 0, 0, im.width, im.height, 0, 0, dw2, dh2);
+        try {
+          var idt = cx2.getImageData(0, 0, dw2, dh2), dd = idt.data;
+          for (var p = 3; p < dd.length; p += 4) { if (dd[p] < 200) dd[p] = 0; }
+          cx2.putImageData(idt, 0, 0);
+        } catch (e) {}
+        ox.drawImage(cc, 0, 0);
         return true;
       }
       var dw = Math.round(t[3] * t[0]), dh = Math.round(t[4] * t[0]);
