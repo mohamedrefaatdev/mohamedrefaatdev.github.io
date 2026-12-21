@@ -11,8 +11,19 @@
     for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
     return m;
   }
-  function keyOf(s) { return [s.top || '', s.bottom || '', s.outer || '', s.shoes || ''].join('|'); }
-  function fullFor(s) { var F = window.__FULL__ || {}; return F[keyOf(s)] || ''; }
+  /* مطابقة تامة: كل خانة لازم تطابق الصورة، بما فيها القطعة الداخلية */
+  var UNDER_KEYED = { '|218197|218195|218193|p27': './w-f6.jpg?v=1' };
+  var DROP_KEYS = { 'p01|p10|n05|218193': 1, '218232|n04||218193': 1, 'p27|218197|218195|218193': 1 };
+  function keyOf(s) { return [s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || ''].join('|'); }
+  function fullFor(s) {
+    var k = keyOf(s);
+    if (UNDER_KEYED[k]) return UNDER_KEYED[k];
+    if (s.under) return '';
+    var k4 = [s.top || '', s.bottom || '', s.outer || '', s.shoes || ''].join('|');
+    if (DROP_KEYS[k4]) return '';
+    var F = window.__FULL__ || {};
+    return F[k4] || '';
+  }
   function byId(id) {
     var it = (window.__WDATA__ && window.__WDATA__.items) || [];
     for (var i = 0; i < it.length; i++) if (it[i].id === id) return it[i];
@@ -50,7 +61,8 @@
     var box = document.getElementById('fitbox');
     if (!box) return;
     var sel = current();
-    var jacket = sel.outer && STATES[sel.outer] ? sel.outer : null;
+    var alone = !sel.top && !sel.bottom && !sel.under && !sel.shoes;
+    var jacket = (sel.outer && STATES[sel.outer] && alone) ? sel.outer : null;
     var k = jacket ? (state[jacket] || 'open') : '';
     var src = jacket ? STATES[jacket][k] : fullFor(sel);
     var sig = jacket ? ('st:' + jacket + ':' + k) : (src ? ('full:' + src) : ('row:' + keyOf(sel)));
@@ -62,6 +74,11 @@
     wrap.className = 'trycard';
     var cap = box.querySelector('.fit__cap');
     if (cap) cap.style.display = src ? '' : 'none';
+    var dl = document.querySelector('[data-dlfig]');
+    if (dl) {
+      if (src) { dl.disabled = false; dl.removeAttribute('data-gated'); dl.style.opacity = ''; dl.style.pointerEvents = ''; }
+      else { dl.disabled = true; dl.setAttribute('data-gated', '1'); dl.style.opacity = '.45'; dl.style.pointerEvents = 'none'; dl.removeAttribute('data-src'); }
+    }
     if (src) {
       var im = document.createElement('img');
       im.src = src; im.alt = '';
@@ -128,6 +145,37 @@
         var flat = NAME[chips[n].getAttribute('alt') || ''];
         if (flat) chips[n].setAttribute('src', flat);
       }
+    }
+    /* منتقي التجربة: يخفي القطع اللي ملهاش صورة ولا لاير */
+    var box = document.getElementById('fitbox');
+    var tryOn = false;
+    if (box) { var rb = box.getBoundingClientRect(); tryOn = rb.height > 0 && rb.width > 0; }
+    var BYID = {};
+    for (var b1 = 0; b1 < ITEMS.length; b1++) BYID[ITEMS[b1].id] = ITEMS[b1];
+    var tiles = document.querySelectorAll('.fitthumb[data-fitid]');
+    for (var t1 = 0; t1 < tiles.length; t1++) {
+      var tid = tiles[t1].getAttribute('data-fitid');
+      if (!tid) continue;
+      var tit = BYID[tid];
+      var hasImg = !!(tit && (tit.photo || tit.type === 'shoes'));
+      tiles[t1].style.display = (tryOn && !hasImg) ? 'none' : '';
+    }
+    /* عنوان النهاردة يتبع عدد الكروت الظاهرة، والترقيم يتظبط */
+    var shown = [];
+    var allOpts = document.querySelectorAll('.opt');
+    for (var o1 = 0; o1 < allOpts.length; o1++) if (getComputedStyle(allOpts[o1]).display !== 'none') shown.push(allOpts[o1]);
+    var heads = document.querySelectorAll('*');
+    for (var h1 = 0; h1 < heads.length; h1++) {
+      var el = heads[h1];
+      if (el.children.length) continue;
+      if (/^(تلات|اتنين|أربع|خمسة|\d+) اختيارات$/.test(el.textContent.trim())) {
+        el.textContent = shown.length === 1 ? 'اختيار واحد' : shown.length === 2 ? 'اختيارين' : shown.length + ' اختيارات';
+        break;
+      }
+    }
+    for (var r1 = 0; r1 < shown.length; r1++) {
+      var rk = shown[r1].querySelector('.opt__rank');
+      if (rk) rk.textContent = String(r1 + 1);
     }
     var sheets = document.querySelectorAll('.sheet');
     for (var q = 0; q < sheets.length; q++) {
