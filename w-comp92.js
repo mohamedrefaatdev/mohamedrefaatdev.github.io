@@ -1,16 +1,16 @@
-/* try-on composition: one base model + transparent garment layers, stacked in z-order */
+/* try-on composition: one base model plus transparent garment layers looked up by item id */
 (function () {
   var V = '?v=1';
-  var L = {
-    base: './k-base.webp' + V,
-    upper: { p01: './k-p01.webp' + V, p03: './k-p03.webp' + V, p04: './k-p04.webp' + V, p13: './k-p13.webp' + V, p14: './k-p14.webp' + V, p21: './k-p21.webp' + V, p23: './k-p23.webp' + V, p24: './k-p24.webp' + V, p25: './k-p25.webp' + V },
-    trouser: {},
-    shoe: {},
-    jacket: { p09: { open: './k-jk_p09.webp' + V } },
-    scarf: {},
-    watch: {}
+  var BASE = './k2-base.webp' + V;
+  var HAVE = {};
+  ('218200 218205 218209 218211 218214 218215 218232 218233 n01 n02 n03 n04 n05 n06 n07 p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p15 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27')
+    .split(' ').forEach(function (id) { HAVE[id] = './k2-' + id + '.webp' + V; });
+  var STATES = {
+    '218195': { open: './restored-218195-open.jpg?v=1', half: './restored-218195-half.jpg?v=1', closed: './restored-218195-closed.jpg?v=1' }
   };
-  window.__LAYERS__ = L;
+  var LBL = { open: 'مفتوح', half: 'نص مقفول', closed: 'مقفول' };
+  var state = {};
+  window.__LAYERS__ = HAVE;
   window.__COMP_ACTIVE__ = true;
 
   function current() {
@@ -19,34 +19,73 @@
     return m;
   }
   function stack(s) {
-    var out = [L.base], names = [];
-    if (s.shoe && L.shoe[s.shoe]) { out.push(L.shoe[s.shoe]); names.push('shoe'); }
-    if (s.bottom && L.trouser[s.bottom]) { out.push(L.trouser[s.bottom]); names.push('trouser'); }
-    if (s.under && L.upper[s.under]) { out.push(L.upper[s.under]); names.push('under'); }
-    if (s.top && L.upper[s.top]) { out.push(L.upper[s.top]); names.push('top'); }
-    if (s.outer && L.jacket[s.outer]) { out.push(L.jacket[s.outer].open || L.jacket[s.outer].closed); names.push('jacket'); }
-    return { layers: out, names: names };
+    var out = [BASE];
+    if (s.shoes && HAVE[s.shoes]) out.push(HAVE[s.shoes]);
+    if (s.bottom && HAVE[s.bottom]) out.push(HAVE[s.bottom]);
+    if (s.under && HAVE[s.under]) out.push(HAVE[s.under]);
+    if (s.top && HAVE[s.top]) out.push(HAVE[s.top]);
+    if (s.outer && HAVE[s.outer]) out.push(HAVE[s.outer]);
+    return out;
   }
+  function stateBlock(jacket) {
+    var cur = state[jacket] || 'open';
+    var html = '<div class="dw-states" style="margin:10px 0 0"><p class="dw-st-h" style="font-size:13px;font-weight:700;color:#173a6b;margin:0 0 8px">الجاكيت ده بيتقفل وبيتفتح — اختار الحالة:</p><div class="dw-st-row" style="display:flex;gap:8px">';
+    ['open', 'half', 'closed'].forEach(function (k) {
+      html += '<button type="button" class="dw-st' + (cur === k ? ' is-on' : '') + '" data-dw-st="' + k + '" style="flex:1;padding:9px 6px;border-radius:11px;border:1px solid #b9c9de;background:' + (cur === k ? '#1f5fbf' : '#fff') + ';color:' + (cur === k ? '#fff' : '#173a6b') + ';font:inherit;font-size:13px;cursor:pointer">' + LBL[k] + '</button>';
+    });
+    return html + '</div></div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-dw-st]') : null;
+    if (!b) return;
+    var s = current(); if (!s.outer) return;
+    state[s.outer] = b.getAttribute('data-dw-st');
+    var box = document.getElementById('fitbox'); if (box) box.removeAttribute('data-compsig');
+    paint();
+  }, true);
+
   function paint() {
     var box = document.getElementById('fitbox');
     if (!box) return;
-    var s = current(), st = stack(s);
-    var sig = st.layers.join('|');
+    var sel = current();
+    if (sel.outer && STATES[sel.outer]) {
+      var k = state[sel.outer] || 'open';
+      var src = STATES[sel.outer][k];
+      var sig0 = 'state:' + sel.outer + ':' + k;
+      if (box.getAttribute('data-compsig') !== sig0) {
+        box.setAttribute('data-compsig', sig0);
+        var oldc = box.querySelector('.compstack'); if (oldc) oldc.remove();
+        var fit0 = box.querySelector('.fit'); if (fit0) fit0.remove();
+        var ph0 = box.querySelector('.figph'); if (ph0) ph0.remove();
+        var fs0 = box.querySelector('img.fitsingle'); if (fs0) fs0.remove();
+        var oldRow = box.querySelector('.dw-states'); if (oldRow) oldRow.remove();
+        var wrap0 = document.createElement('div');
+        wrap0.className = 'compstack';
+        wrap0.style.cssText = 'width:100%;border-radius:18px;overflow:hidden;background:#D4D4DC';
+        var im0 = document.createElement('img');
+        im0.src = src; im0.alt = '';
+        im0.style.cssText = 'display:block;width:100%;height:auto';
+        wrap0.appendChild(im0);
+        box.insertBefore(wrap0, box.firstChild);
+        box.insertAdjacentHTML('beforeend', stateBlock(sel.outer));
+      }
+      return;
+    }
+    var st = stack(sel);
+    if (st.length < 2) return;                 /* nothing wearable chosen: leave the placeholder alone */
+    var sig = st.join('|');
     if (box.getAttribute('data-compsig') === sig && box.querySelector('.compstack')) return;
     box.setAttribute('data-compsig', sig);
-    var old = box.querySelector('.compstack');
-    if (old) old.remove();
+    var old = box.querySelector('.compstack'); if (old) old.remove();
     var wrap = document.createElement('div');
     wrap.className = 'compstack';
     wrap.style.cssText = 'position:relative;width:100%;border-radius:18px;overflow:hidden;background:#D4D4DC';
-    var first = true;
-    st.layers.forEach(function (src) {
+    st.forEach(function (src, i) {
       var im = document.createElement('img');
       im.src = src; im.alt = '';
-      im.style.cssText = first ? 'display:block;width:100%;height:auto' : 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain';
-      if (first) im.onload = function () { wrap.style.aspectRatio = this.naturalWidth + '/' + this.naturalHeight; };
+      im.style.cssText = i === 0 ? 'display:block;width:100%;height:auto' : 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain';
+      if (i === 0) im.onload = function () { wrap.style.aspectRatio = this.naturalWidth + '/' + this.naturalHeight; };
       wrap.appendChild(im);
-      first = false;
     });
     var fit = box.querySelector('.fit'); if (fit) fit.remove();
     var ph = box.querySelector('.figph'); if (ph) ph.remove();
