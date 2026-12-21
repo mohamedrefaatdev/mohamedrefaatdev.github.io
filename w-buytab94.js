@@ -46,7 +46,9 @@
       setTimeout(function () {
         var sec = sourceSection();
         var got = sec ? Array.prototype.slice.call(sec.querySelectorAll('a')).sort(function (a, b) { return num(b) - num(a); }) : [];
+        panel.setAttribute('data-busy','1');
         if (back) back.click();
+        setTimeout(function(){ panel.removeAttribute('data-busy'); }, 300);
         cb(got);
       }, 450);
     }
@@ -89,7 +91,7 @@
     Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
       if (b === btn) return;
       b.addEventListener('click', function () {
-        if (!panel) return;
+        if (!panel || panel.getAttribute('data-busy')) return;
         panel.style.display = 'none';
         Array.prototype.forEach.call(document.querySelectorAll('main > *'), function (el) {
           if (el !== panel) el.style.display = '';
