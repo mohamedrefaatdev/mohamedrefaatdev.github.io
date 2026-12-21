@@ -90,3 +90,65 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+
+/* ===== صور الجاكيت بالحالات فيها خط أسود 1px قبل الصورة (شريط خلفية 15 صف بعده الخط).
+   بنقصّه مرة واحدة ونكتب النسخة النظيفة في __ST__ نفسه، عشان كل حاجة بتقرأ من هناك تتفق:
+   من غير كده سكربت بيعرض الأصل وسكربت بيقص، فالصورة بتترعش. ===== */
+(function () {
+  var busy = false, done = false;
+  function cropOne(url) {
+    return new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight;
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          var d = x.getImageData(0, 0, w, Math.min(40, h)).data;
+          var cut = -1;
+          for (var y = 0; y < Math.min(40, h); y++) {
+            var dark = 0;
+            for (var px = 0; px < w; px++) {
+              var o = (y * w + px) * 4;
+              if (d[o] + d[o + 1] + d[o + 2] < 60) dark++;
+            }
+            if (dark > w * 0.7) { cut = y; break; }
+          }
+          if (cut < 0) return resolve(url);
+          var c2 = document.createElement('canvas'); c2.width = w; c2.height = h - cut - 1;
+          c2.getContext('2d').drawImage(c, 0, cut + 1, w, h - cut - 1, 0, 0, w, h - cut - 1);
+          resolve(c2.toDataURL('image/jpeg', 0.92));
+        } catch (e) { resolve(url); }
+      };
+      im.onerror = function () { resolve(url); };
+      im.src = url;
+    });
+  }
+  async function run() {
+    if (busy || done) return;
+    var ST = window.__ST__;
+    if (!ST) return;
+    busy = true;
+    try {
+      for (var id in ST) {
+        for (var st in ST[id]) {
+          if (typeof ST[id][st] === 'string' && ST[id][st].indexOf('data:image') === 0) {
+            ST[id][st] = await cropOne(ST[id][st]);
+          }
+        }
+      }
+      var img = document.querySelector('#fitbox .trycard img');
+      var on = document.querySelector('.fitthumb.is-on[data-fitpick="outer"]');
+      var oid = on ? on.getAttribute('data-fitid') : '';
+      if (img && oid && ST[oid]) {
+        var cur = 'closed';
+        var b = document.querySelector('#fitbox [data-dw-st].is-on');
+        if (b) cur = b.getAttribute('data-dw-st');
+        if (ST[oid][cur]) img.setAttribute('src', ST[oid][cur]);
+      }
+      done = true;
+    } catch (e) {}
+    busy = false;
+  }
+  setInterval(run, 400);
+})();
