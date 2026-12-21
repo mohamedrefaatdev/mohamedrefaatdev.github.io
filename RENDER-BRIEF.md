@@ -1,8 +1,22 @@
 # Render brief — the on-model renders
 
-Written 21 December 2026, from comparing the Dec 20 worn crops with the Dec 21 generation-5 renders.
+Written 21 December 2026, updated 4:27 PM with the render order, from comparing the Dec 20 worn crops with the Dec 21 generation-5 renders.
 Every rule below comes from something that actually went wrong in the 3:07–8:49 batch. Follow it in the
 midnight pass before anything is keyed.
+
+## 0. ORDER — tops first, then bottoms (4:27 PM, 21 December)
+The pasted top is what he rejected, not the bottom. His words at 4:27 PM: «في الصورة اليمين خلي بالك
+البنطلون مظبوط والكوتشي مظبوط، بس التيشيرت هو اللي مش مظبوط». So the bottom half built from a worn lower
+crop is accepted as-is; a top built from a cut-out is not.
+
+Render in this order and do not skip ahead:
+1. The six t-shirts: p01, p03, p21, p23, p24, p25.
+2. The two sweatshirts: p06, p07.
+3. The four bottoms with no worn lower crop: p10, p18, p19, p20.
+
+Eight edits before the first bottom. One render per piece, worn on him, in the Dec 20 crop framing
+(head to ankle for a bottom, head to hem for a top). Once those eight tops exist, every top in the
+wardrobe has a worn photo of itself and no combination needs a pasted top.
 
 ## 1. Garment reference: the Dec 20 worn crop, never the flat product shot
 - Reference each garment from `w-n_u_<id>.jpg` (upper body) or `w-n_l_<id>.jpg` (lower body). These already
