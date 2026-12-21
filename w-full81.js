@@ -13,7 +13,7 @@ window.__FULL__={"218211|p19||218193": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var src = F[k];
       if (!src) continue;
       if (f.getAttribute("data-fullfig") === k && f.querySelector("img.fullfig")) continue;
-      f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="width:100%;height:100%;object-fit:contain;display:block">';
+      f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="width:100%;height:auto;display:block">';
       f.setAttribute("data-fullfig", k);
     }
   }
