@@ -1,6 +1,6 @@
 /* «فوقه»: one kind of thumbnail — worn renders, not a mix of flat product shots and worn ones */
 (function () {
-  var M = { "p09.webp": "./w-wr_p09.jpg", "p12.webp": "./w-wr_p12.jpg", "n05.webp": "./w-wr_n05.jpg" };
+  var M = { "p09.webp": "./cmp_p09.jpg", "p12.webp": "./cmp_p12.jpg", "n05.webp": "./cmp_n05.jpg" };
   function fix() {
     var imgs = document.images;
     for (var i = 0; i < imgs.length; i++) {
