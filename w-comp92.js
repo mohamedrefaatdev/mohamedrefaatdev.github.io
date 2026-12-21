@@ -177,6 +177,31 @@
       var rk = shown[r1].querySelector('.opt__rank');
       if (rk) rk.textContent = String(r1 + 1);
     }
+    /* زرار التحميل: مقفول في حالة الصف */
+    var dlb = document.querySelector('[data-dlfig]');
+    var cardEl = document.querySelector('.trycard');
+    var rowState = !!(cardEl && !cardEl.querySelector('img'));
+    if (dlb) {
+      if (rowState) {
+        dlb.disabled = true;
+        dlb.setAttribute('data-gated', '1');
+        dlb.style.opacity = '.45';
+        dlb.style.pointerEvents = 'none';
+        dlb.removeAttribute('data-src');
+      } else {
+        dlb.disabled = false;
+        dlb.removeAttribute('data-gated');
+        dlb.style.opacity = '';
+        dlb.style.pointerEvents = '';
+      }
+    }
+    if (!window.__DL_GUARD__) {
+      window.__DL_GUARD__ = 1;
+      document.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-dlfig]') : null;
+        if (b && b.getAttribute('data-gated')) { ev.preventDefault(); ev.stopPropagation(); }
+      }, true);
+    }
     var sheets = document.querySelectorAll('.sheet');
     for (var q = 0; q < sheets.length; q++) {
       var im = sheets[q].querySelectorAll('img');
