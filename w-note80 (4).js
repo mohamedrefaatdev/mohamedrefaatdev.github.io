@@ -156,6 +156,7 @@
 /* ===== full body: state panel joined to the trousers/shoes crop, one flat backdrop ===== */
 (function () {
   var CACHE = {}, busy = {};
+
   var BK = { '218215': [178, 180, 192] };   /* per-piece backdrop where the garment is pale */
   function bgFor(oid) { return BK[oid] || [220, 218, 229]; }
   function sel(k) {
@@ -209,27 +210,24 @@
     try { window.__STP__ = JSON.parse(JSON.stringify(window.__ST__ || {})); } catch (e) {}
   }
   function build(oid, st, lo) {
-    var P = window.__STP__ || {}, base = P[oid] && P[oid][st];
+    var P = window.__STP__ || {};
+    var base = P[oid] && P[oid][st];
     if (!base || !lo) return;
     var k = oid + '|' + st + '|' + lo, col = bgFor(oid);
     if (CACHE[k] || busy[k]) return;
     busy[k] = 1;
     Promise.all([img(base), img(lo)]).then(function (a) {
-      var up = keyTo(a[0], 320, 244, col, 30);
-      var lo2 = keyTo(a[1], 320, 244, col, 10);
       var c = document.createElement('canvas'); c.width = 320; c.height = 488;
       var x = c.getContext('2d');
-      x.drawImage(up.c, 0, 0);
-      x.drawImage(lo2.c, 0, 244);
-      /* soft contact shadow under the shoes, drawn not photographed */
-      var sy = 244 + Math.min(243, lo2.maxY);
-      var cx = (lo2.minX + lo2.maxX) / 2, rw = Math.max(28, (lo2.maxX - lo2.minX) * 0.42);
-      var g = x.createRadialGradient(cx, sy, 2, cx, sy, rw);
-      g.addColorStop(0, 'rgba(40,38,50,0.20)');
-      g.addColorStop(0.55, 'rgba(40,38,50,0.09)');
-      g.addColorStop(1, 'rgba(40,38,50,0)');
-      x.save(); x.translate(cx, sy); x.scale(1, 0.22); x.translate(-cx, -sy);
-      x.fillStyle = g; x.beginPath(); x.arc(cx, sy, rw, 0, 6.2832); x.fill(); x.restore();
+      x.drawImage(a[0], 0, 0, 320, 244);          /* upper panel: already flat 220,218,229 */
+      x.drawImage(a[1], 0, 244, 320, 244);        /* lower crop: floor and shoe shadow stay */
+      /* feather the hip step: flat backdrop at the top edge, transparent by the band's bottom */
+      var band = 28;
+      var g = x.createLinearGradient(0, 244, 0, 244 + band);
+      g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',1)');
+      g.addColorStop(0.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.45)');
+      g.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
+      x.fillStyle = g; x.fillRect(0, 244, 320, band);
       CACHE[k] = c.toDataURL('image/jpeg', 0.92);
       if (!window.__ST__[oid]) window.__ST__[oid] = {};
       window.__ST__[oid][st] = CACHE[k];
@@ -242,4 +240,23 @@
     build(oid, b ? b.getAttribute('data-dw-st') : 'closed', lowerUrl());
   }
   setInterval(run, 500);
+})();
+
+/* ===== one state row in the DOM: three scripts each mount a .dw-states block ===== */
+(function () {
+  function dedupe() {
+    var rows = [].slice.call(document.querySelectorAll('.dw-st-row'));
+    if (rows.length < 2) return;
+    var vis = rows.filter(function (r) {
+      var b = r.getBoundingClientRect();
+      return b.height > 0 && b.width > 0;
+    });
+    if (vis.length !== 1) return;
+    var keep = vis[0];
+    rows.forEach(function (r) { if (r !== keep && r.parentNode) r.parentNode.removeChild(r); });
+    var boxes = [].slice.call(document.querySelectorAll('.dw-states'));
+    boxes.forEach(function (b) { if (!b.contains(keep) && b.parentNode) b.parentNode.removeChild(b); });
+  }
+  setInterval(dedupe, 700);
+  setTimeout(dedupe, 300);
 })();
