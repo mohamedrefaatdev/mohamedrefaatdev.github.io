@@ -6,7 +6,7 @@
     var d = document.createElement('div');
     d.className = 'fitpick__red';
     d.style.cssText = 'margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#fdecea;color:#8a2c22;font-size:12.5px;line-height:1.5;text-align:right';
-    d.textContent = 'اللي بإطاره أحمر مفيش له صورة مع اللي إنت لابسه.';
+    d.textContent = 'اللي بإطاره أحمر مفيش له صورة مطابقة — تقدر تختاره، وهتشوف أقرب صورة.';
     var note = p.querySelector('.fitpick__note');
     if (note && note.nextSibling) p.insertBefore(d, note.nextSibling); else p.insertBefore(d, p.firstChild);
   }
