@@ -121,6 +121,12 @@
  try {
    var shEl = document.querySelector('.fitthumb.is-on[data-fitpick="shoes"]');
    var shId = shEl ? (shEl.getAttribute('data-fitid') || '') : '';
+   /* الاختيار الحالي من البيكر يغلب مفاتيح تنسيقات اليوم */
+   function pickOn(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
+   var pTop = pickOn('top'), pOuter = pickOn('outer'), pBot = pickOn('bottom');
+   var upId2 = pOuter && (window.__WPANELS__ && window.__WPANELS__.pieces || {})[pOuter] ? pOuter : (pTop || upId);
+   var loId2 = pBot || loId;
+   upId = upId2; loId = loId2;
    var pc = (window.__WPANELS__ && window.__WPANELS__.pieces) || {};
    var pn = pc[upId];
    var pr = (window.__PAIRS__ || {})[loId + '_' + shId];
