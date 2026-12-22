@@ -60,6 +60,11 @@
     if (COMP[ck]) return COMP[ck];
     var kL = b ? (h['l_' + b + '_' + sh] ? 'l_' + b + '_' + sh : (h['l_' + b] ? 'l_' + b : null)) : null;
     if (kL && !PENDING[ck]) { PENDING[ck] = 1; compose(kU, kL, ck); }
-    return h[kU] || '';
+    /* while the composite is being built, keep whatever is already on screen:
+       one selection, one paint */
+    var box0 = document.getElementById('fitbox');
+    var im0 = box0 ? box0.querySelector('img.fitsingle') : null;
+    var shown0 = im0 ? (im0.getAttribute('src') || '') : '';
+    return shown0 || h[kU] || '';
   };
 })();
