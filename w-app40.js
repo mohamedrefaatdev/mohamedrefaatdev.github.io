@@ -1450,6 +1450,7 @@
     }
   }
   /* ---------- حذف القطع من الدولاب ---------- */
+  var HIDDEN_IDS = ["p22", "p23", "218211", "p27", "218195", "p09"];
   function applyRemoved() {
     if (!S.removed) S.removed = [];
     /* قطع الدولاب الأصلية + القطع اللي ضافها هو — الحذف بيشيل اللي هو عايزه بس */
@@ -1457,7 +1458,7 @@
     ITEMS = MASTER.concat(NEWITEMS || []).filter(function (i) {
       if (!i || !i.id || seen[i.id]) return false;
       seen[i.id] = 1;
-      return S.removed.indexOf(i.id) < 0;
+      return S.removed.indexOf(i.id) < 0 && HIDDEN_IDS.indexOf(i.id) < 0;
     });
     BY_ID = {};
     ITEMS.forEach(function (i) {
