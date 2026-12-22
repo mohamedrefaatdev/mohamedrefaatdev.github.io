@@ -1768,7 +1768,7 @@ var HALF = window.__HALF__;
     var L = layersOf(ids);
     if (!L.length) return null;
     var o = ids.outer, tp = ids.top, un = ids.under;
-    if (o) return pairImg(o, tp || un);
+    if (o) return pairImg(o, tp || un) || pairImg(o, tp) || pairImg(o, un) || soloImg(o);
     if (tp) return pairImg(tp, un) || soloImg(tp);
     return soloImg(un);
   }
