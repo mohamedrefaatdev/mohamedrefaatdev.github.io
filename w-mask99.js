@@ -29,7 +29,7 @@
     return cache[key];
   }
   window.__COMPOSE__ = compose;
-var HIDE = { '218195': 1, 'p09': 1, 'n06': 1, 'w01': 1, 'p22': 1, 'p23': 1, '218211': 1, 'p27': 1 };
+/* hidden pieces are filtered at the data level in w-app40.js (HIDDEN_IDS) */
   function sel() {
     var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
     for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
@@ -60,13 +60,10 @@ var HIDE = { '218195': 1, 'p09': 1, 'n06': 1, 'w01': 1, 'p22': 1, 'p23': 1, '218
     for (var j = 0; j < nat.length; j++) nat[j].style.display = 'none';
   }
   var n = document.querySelectorAll('[data-fitid]');
-  function hideChips() {
-    var q = document.querySelectorAll('[data-fitid]');
-    for (var i = 0; i < q.length; i++) if (HIDE[q[i].getAttribute('data-fitid')]) q[i].style.display = 'none';
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { hideChips(); });
-  else hideChips();
-  setInterval(function () { hideChips(); paint(); }, 700);
+
+
+
+  setInterval(paint, 700);
   document.addEventListener('click', function () { setTimeout(paint, 120); }, true);
   window.__MASK_COMPOSITOR__ = 5;
 })();
