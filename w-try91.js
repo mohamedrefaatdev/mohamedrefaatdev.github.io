@@ -49,14 +49,15 @@
   }
   /* a tap must always change the picture: if the resolved image is the one already shown,
      fall back to the tapped piece's own solo render */
-  var LASTID = null;
+  var LASTID = null, JUST = false;
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('.fitthumb[data-fitid]') : null;
-    if (b && b.getAttribute('data-fitid')) LASTID = b.getAttribute('data-fitid');
+    if (b && b.getAttribute('data-fitid')) { LASTID = b.getAttribute('data-fitid'); JUST = true; }
   }, true);
   function chosenSafe(s) {
+    if (!LASTID || !JUST) return chosen(s);
     var r = chosen(s);
-    if (!LASTID) return r;
+    JUST = false;
     var H = window.__HALF__ || {};
     var alt = H['u_' + LASTID] || H['l_' + LASTID] || null;
     if (!alt) return r;
