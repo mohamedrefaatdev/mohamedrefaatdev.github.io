@@ -725,6 +725,15 @@
       return pen;
     }
     var pool = [], near = [], hate = [];
+    function recentHit(id, thresh) {
+      if (!id || !thresh) return false;
+      var dd = pieceAgo[id];
+      return dd !== undefined && dd < thresh;
+    }
+    var THRESH = 0;
+    function buildPool(thresh) {
+    THRESH = thresh;
+    pool = []; near = []; hate = [];
     all.forEach(function (c) {
       var top = byId[c.t], bottom = byId[c.b];
       var outer = c.o ? byId[c.o] : null;
@@ -733,6 +742,7 @@
       if (c.o && !outer) return;
       if (c.h && !hidden) return;
       if (!ok(c.t) || !ok(c.b) || !ok(c.o) || !ok(c.s) || !ok(c.h)) return;
+      if (THRESH > 0 && (recentHit(c.t, THRESH) || recentHit(c.b, THRESH) || recentHit(c.o, THRESH) || recentHit(c.h, THRESH))) return;
       if (hasImg && !hasImg({ top: c.t, bottom: c.b, outer: c.o || null, hidden: c.h || null })) return;
       /* كروكس: للمستشفى بس من غير إجبار — ممنوع تمامًا في الجامعة وأي يوم تاني */
       if (opts.crocsOff && c.s && byId[c.s] && byId[c.s].style === 'crocs') return;
@@ -777,6 +787,11 @@
       else if (history[sig]) near.push(entry);
       else pool.push(entry);
     });
+    }
+    buildPool(3);
+    if (!pool.length && !near.length) buildPool(2);
+    if (!pool.length && !near.length) buildPool(1);
+    if (!pool.length && !near.length) buildPool(0);
 
     function sorter(a, b) { return b.score - a.score || (a.sig < b.sig ? -1 : 1); }
     pool.sort(sorter); near.sort(sorter); hate.sort(sorter);
