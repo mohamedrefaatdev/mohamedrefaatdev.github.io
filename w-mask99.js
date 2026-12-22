@@ -4,7 +4,7 @@
   var CW = 320, CH = 488, LT = 244, LH = 243, UH = 330, WALL = '#DCDAE5';
   var imgB = new Image(), imgU = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgL.onload = function () { ready++; };
-  imgB.src = './w-base488.png'; imgU.src = './atlas_uppers.png'; imgL.src = './atlas_lowers.png';
+  imgB.src = './w-base488.png'; imgU.src = './atlas_uppers2.png'; imgL.src = './atlas_lowers2.png';
   var cache = {};
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   function lowFor(b, s) {
@@ -22,7 +22,7 @@
     var c = document.createElement('canvas'); c.width = CW; c.height = CH;
     var g = c.getContext('2d');
     g.drawImage(imgB, 0, 0);
-    if (u.cuff) { g.fillStyle = WALL; g.fillRect(0, 100, 113, u.cuff - 100); g.fillRect(193, 100, CW - 193, u.cuff - 100); }
+    if (u.cuff) { g.fillStyle = WALL; g.fillRect(0, 60, 113, u.cuff - 60); g.fillRect(193, 60, CW - 193, u.cuff - 60); }
     g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
     g.drawImage(imgU, 0, u.y, CW, UH, 0, 0, CW, UH);
     cache[key] = c.toDataURL('image/png');
@@ -35,10 +35,16 @@
     for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
     return m;
   }
+  var DEF = { top: '218215', bottom: 'p08', outer: '', shoes: '218193' };
+  try { var st = JSON.parse(localStorage.getItem('wmask-last') || 'null'); if (st && st.top && st.bottom) DEF = st; } catch (e) {}
   function paint() {
     var box = document.getElementById('fitbox');
     if (!box) return;
-    var s = sel();
+    var s = sel(), picked = (s.top || s.outer || s.bottom || s.shoes);
+    if (!s.top && !s.outer) s.top = DEF.top;
+    if (!s.bottom) s.bottom = DEF.bottom;
+    if (!s.shoes) s.shoes = DEF.shoes;
+    if (picked) { try { localStorage.setItem('wmask-last', JSON.stringify({ top: s.top || '', bottom: s.bottom || '', outer: s.outer || '', shoes: s.shoes || '' })); } catch (e) {} }
     var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '');
     var mine = box.querySelector('.maskcard');
     if (!url) { if (mine) mine.remove(); box.removeAttribute('data-masksig'); return; }
@@ -62,5 +68,5 @@
   else hideChips();
   setInterval(function () { hideChips(); paint(); }, 700);
   document.addEventListener('click', function () { setTimeout(paint, 120); }, true);
-  window.__MASK_COMPOSITOR__ = 2;
+  window.__MASK_COMPOSITOR__ = 3;
 })();
