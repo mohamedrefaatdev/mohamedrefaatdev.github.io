@@ -307,7 +307,7 @@
       var firstTile = pk.querySelector('.fitthumb[data-fitpick]');
       if (!firstTile) continue;
       var slot = firstTile.getAttribute('data-fitpick');
-      if (slot !== 'bottom' && slot !== 'shoes') continue;
+      continue; /* fix 4: no skip button on the trouser or shoe rows */
       if (!protoNone) break;
       var nb = protoNone.cloneNode(true);
       nb.setAttribute('data-fitpick', slot);
