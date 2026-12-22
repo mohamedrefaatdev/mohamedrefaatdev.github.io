@@ -377,6 +377,12 @@
   function rewrite(card, key, src, BY, idx) {
     try { if (idx === 0 && String(src).indexOf('data:') !== 0 && typeof window.__PICKCARD__ === 'function') { var pcx = window.__PICKCARD__(); if (pcx) src = pcx; } } catch (e) {}
     var p = key.split('|');
+    var pcv0 = '';
+    try { pcv0 = (idx === 0 && typeof window.__PICKSRC__ === 'function') ? window.__PICKSRC__() : ''; } catch (e) {}
+    if (pcv0 && typeof window.__PICKSEL__ === 'function') {
+      var s0 = window.__PICKSEL__();
+      p = [s0.top || '', s0.bottom || '', s0.outer || '', s0.shoes || ''];
+    }
     var f = card.querySelector('.figure');
     if (!f) return;
     f.setAttribute('data-top', p[0]); f.setAttribute('data-bottom', p[1]);
@@ -506,7 +512,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c12';
+  window.__WC92V__ = 'c13';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -573,3 +579,17 @@
 window.__PICKSRC__ = function () {
   try { return window.__PICKCARD__ ? window.__PICKCARD__() : ''; } catch (e) { return ''; }
 };
+
+/* the picker's own selection, so labels and download can agree with the picture */
+window.__PICKSEL__ = function () {
+  return { under: pick('under'), top: pick('top'), outer: pick('outer'), bottom: pick('bottom'), shoes: pick('shoes') };
+};
+/* one owner for the download link under the card: it always saves the picture on the card */
+setInterval(function () {
+  var im = document.querySelector('.opt img.fullfig');
+  if (!im) return;
+  var s = im.getAttribute('src') || '';
+  if (!s) return;
+  var a = im.closest('.opt').querySelector('a[download]');
+  if (a && a.getAttribute('href') !== s) a.setAttribute('href', s);
+}, 400);
