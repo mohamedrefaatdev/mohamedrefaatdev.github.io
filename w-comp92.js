@@ -512,7 +512,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c14';
+  window.__WC92V__ = 'c15';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -590,10 +590,13 @@ window.__PICKSEL__ = function () {
 };
 /* one owner for the download link under the card: it always saves the picture on the card */
 setInterval(function () {
+  var src = '';
+  try { src = (typeof window.__PICKSRC__ === 'function') ? window.__PICKSRC__() : ''; } catch (e) { src = ''; }
+  if (!src) return;
+  var a = document.querySelector('.trydl a[download]');
+  if (a && a.getAttribute('href') !== src) a.setAttribute('href', src);
   var im = document.querySelector('.opt img.fullfig');
-  if (!im) return;
-  var s = im.getAttribute('src') || '';
-  if (!s) return;
-  var a = im.closest('.opt').querySelector('a[download]');
-  if (a && a.getAttribute('href') !== s) a.setAttribute('href', s);
+  var card = im && im.closest('.opt');
+  var a2 = card ? card.querySelector('a[download]') : null;
+  if (a2 && a2.getAttribute('href') !== src) a2.setAttribute('href', src);
 }, 400);
