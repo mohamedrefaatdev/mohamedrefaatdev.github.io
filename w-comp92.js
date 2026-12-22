@@ -412,7 +412,7 @@
       card.style.display = '';
       var k = want[i];
       if (curKey(card) === k && card.querySelector('img.fullfig')) continue;
-      rewrite(card, k, FULL[k], BY);
+      rewrite(card, k, (window.__PC__ && window.__PC__[k]) || FULL[k], BY);
     }
   }
   function boot() {
@@ -451,4 +451,41 @@
   }
   if (document.readyState === 'complete') setTimeout(check, 2000);
   else window.addEventListener('load', function () { setTimeout(check, 2000); });
+})();
+
+/* ===== بطاقات من البانلات: ٣٢٠×٤٨٨ بمقاس واحد، وإلا __FULL__ زي ما هو ===== */
+(function () {
+  function Ld(u){return new Promise(function(r){var i=new Image();i.onload=function(){r(i);};i.onerror=function(){r(null);};i.src=u;});}
+  var done={};
+  function poke(){
+    var f=document.querySelectorAll('.opt .figure');
+    for(var i=0;i<f.length;i++){ f[i].removeAttribute('data-top'); }
+  }
+  async function build(){
+    var P=(window.__WPANELS__&&window.__WPANELS__.pieces)||null;
+    if(!P) return;
+    window.__PC__=window.__PC__||{};
+    var keys=Object.keys(window.__FULL__||{}), added=0;
+    for(var n=0;n<keys.length;n++){
+      var k=keys[n]; if(done[k]||window.__PC__[k]) continue;
+      var p=k.split('|'), top=p[0], bot=p[1], outer=p[2], sh=p[3];
+      var upId=(P[top]&&P[top].up)?top:((P[outer]&&P[outer].up)?outer:'');
+      if(!upId||!bot){ done[k]=1; continue; }
+      var loUrl='./w-n_l_'+bot+(sh?'_'+sh:'')+'.jpg';
+      var a=await Ld(P[upId].up), b=await Ld(loUrl);
+      done[k]=1;
+      if(!a||!b) continue;
+      var c=document.createElement('canvas'); c.width=320; c.height=488;
+      var x=c.getContext('2d');
+      x.drawImage(a,0,0,320,244); x.drawImage(b,0,244,320,244);
+      var g=x.createLinearGradient(0,244,0,272);
+      g.addColorStop(0,'rgba(220,218,229,1)'); g.addColorStop(0.55,'rgba(220,218,229,0.45)'); g.addColorStop(1,'rgba(220,218,229,0)');
+      x.fillStyle=g; x.fillRect(0,244,320,28);
+      window.__PC__[k]=c.toDataURL('image/jpeg',0.92);
+      added++;
+    }
+    if(added) poke();
+  }
+  setInterval(build, 900);
+  if(document.readyState==='complete') build(); else window.addEventListener('load', build);
 })();
