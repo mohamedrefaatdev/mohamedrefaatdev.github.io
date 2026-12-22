@@ -499,7 +499,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c8';
+  window.__WC92V__ = 'c9';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -515,9 +515,13 @@
     return true;
   }
   window.__PICKCARD__ = function () {
-    var t = pick('top'), o = pick('outer'), b = pick('bottom'), sh = pick('shoes');
+    var u = pick('under'), t = pick('top'), o = pick('outer'), b = pick('bottom'), sh = pick('shoes');
     var pc = (window.__WPANELS__ && window.__WPANELS__.pieces) || {};
-    var upId = (pc[o] && pc[o].up) ? o : ((pc[t] && pc[t].up) ? t : '');
+    /* no layer may be dropped silently: a layered pick needs alpha assets we do not have yet,
+       so such a combination falls back whole instead of drawing a garment-less composite */
+    var picked = [u, t, o].filter(function (x) { return !!x; });
+    if (picked.length > 1) return '';
+    var upId = (pc[o] && pc[o].up) ? o : ((pc[t] && pc[t].up) ? t : ((pc[u] && pc[u].up) ? u : ''));
     if (!upId || !b || !sh) return '';
     var key = upId + '|' + b + '|' + sh;
     if (CACHE[key]) return CACHE[key];
