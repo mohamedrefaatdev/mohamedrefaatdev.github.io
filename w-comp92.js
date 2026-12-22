@@ -499,7 +499,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c7';
+  window.__WC92V__ = 'c8';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -542,11 +542,19 @@
   };
 })();
 
-/* extra upper panels (batch 1: 16 p-uppers) */
+/* extra upper panels (batch 1: 16 p-uppers) - load only after w-panels-01 has set __WPANELS__ */
 (function () {
-  if (document.querySelector('script[data-wp2]')) return;
-  var s = document.createElement('script');
-  s.src = './w-panels-02.js?v=1';
-  s.setAttribute('data-wp2', '1');
-  document.head.appendChild(s);
+  function load() {
+    if (document.querySelector('script[data-wp2]')) return;
+    var s = document.createElement('script');
+    s.src = './w-panels-02.js?v=1';
+    s.setAttribute('data-wp2', '1');
+    document.head.appendChild(s);
+  }
+  var tries = 0;
+  var t = setInterval(function () {
+    var P = window.__WPANELS__;
+    if (P && P.pieces && Object.keys(P.pieces).length >= 14) { clearInterval(t); load(); return; }
+    if (++tries > 80) clearInterval(t);
+  }, 250);
 })();
