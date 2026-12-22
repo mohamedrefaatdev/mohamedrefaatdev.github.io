@@ -381,7 +381,8 @@
     if (!f) return;
     f.setAttribute('data-top', p[0]); f.setAttribute('data-bottom', p[1]);
     f.setAttribute('data-outer', p[2]); f.setAttribute('data-shoes', p[3]);
-    f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+    /* the page's own paint() is the single writer of this image; it asks __PICKSRC__ first */
+    if (!card.classList.contains('opt')) f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
     var pieces = card.querySelector('.pieces');
     if (pieces) {
       var html = '';
@@ -505,7 +506,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c10';
+  window.__WC92V__ = 'c11';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
