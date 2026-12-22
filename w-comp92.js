@@ -63,7 +63,7 @@
   }, true);
 
   function hideNative(box) {
-    var f = box.querySelectorAll('.fit, .figph, .compstack, .fitsingle');
+    var f = box.querySelectorAll('.fit, .figph, .compstack, .trycard');
     for (var i = 0; i < f.length; i++) f[i].style.display = 'none';
   }
 
