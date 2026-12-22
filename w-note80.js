@@ -238,6 +238,8 @@
     Promise.all([img(base), img(lower)]).then(function (a) {
       var c = document.createElement('canvas'); c.width = 320; c.height = 488;
       var x = c.getContext('2d');
+      x.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      x.fillRect(0, 0, 320, 488);                /* clear first: no leftovers from an earlier draw */
       x.drawImage(a[0], 0, 0, 320, 244);          /* upper panel: already flat 220,218,229 */
       x.drawImage(a[1], 0, 253, 320, 235);        /* lower crop native 320x235, anchored to the bottom edge */
       if (mode === 'photo') {
