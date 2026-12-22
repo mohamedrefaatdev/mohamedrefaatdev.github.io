@@ -47,6 +47,26 @@
     if (h) return { src: h, kind: 'piece' };
     return { src: null, kind: 'none' };
   }
+  /* a tap must always change the picture: if the resolved image is the one already shown,
+     fall back to the tapped piece's own solo render */
+  var LASTID = null;
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.fitthumb[data-fitid]') : null;
+    if (b && b.getAttribute('data-fitid')) LASTID = b.getAttribute('data-fitid');
+  }, true);
+  function chosenSafe(s) {
+    var r = chosen(s);
+    if (!LASTID) return r;
+    var H = window.__HALF__ || {};
+    var alt = H['u_' + LASTID] || H['l_' + LASTID] || null;
+    if (!alt) return r;
+    var box = document.getElementById('fitbox');
+    var im = box ? box.querySelector('img.fitsingle') : null;
+    var shown = im ? (im.getAttribute('src') || '') : '';
+    if (r && r.src && r.src === shown && alt !== shown) return { src: alt, kind: 'piece' };
+    if (!r || !r.src) return { src: alt, kind: 'piece' };
+    return r;
+  }
   function row(j) {
     var st = state[j] || 'closed';
     var out = '<div class="dw-st-row">';
@@ -59,7 +79,7 @@
     if (window.__COMP_ACTIVE__) return;
     var box = document.getElementById('fitbox');
     if (!box) return;
-    var s = current(), c = chosen(s);
+    var s = current(), c = chosenSafe(s);
     var sig = [c.src, c.kind, c.jacket || '', c.state || ''].join('#');
     var keep = box.getAttribute('data-sig') === sig && box.querySelector('img.fitsingle') && (!c.jacket || box.querySelector('.dw-states'));
     if (keep) return;
