@@ -4,7 +4,7 @@
   var CW = 320, CH = 488, LT = 244, LH = 243, UH = 330, WALL = '#DCDAE5';
   var imgB = new Image(), imgU = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgL.onload = function () { ready++; };
-  imgB.src = './w-base488.png'; imgU.src = './atlas_uppers8.png'; imgL.src = './atlas_lowers2.png';
+  imgB.src = './w-base488.png'; imgU.src = './atlas_uppers9.png'; imgL.src = './atlas_lowers2.png';
   var cache = {};
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   function lowFor(b, s) {
