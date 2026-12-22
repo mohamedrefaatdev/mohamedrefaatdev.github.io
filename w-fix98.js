@@ -74,9 +74,6 @@ Object.assign(window.__HALF__,{"u_218215_218209": "data:image/jpeg;base64,/9j/4A
     before = onMap();
     var blocked = el.classList.contains('is-no') || el.classList.contains('is-blocked') || el.getAttribute('aria-disabled') === 'true';
     if (!blocked) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
     var id = el.getAttribute('data-fitid') || '';
     var cur = [], seen = {};
     for (var k in before) {
@@ -87,7 +84,7 @@ Object.assign(window.__HALF__,{"u_218215_218209": "data:image/jpeg;base64,/9j/4A
       cur.push('«' + nameOf(before[k]) + '»');
       if (cur.length >= 1) break;
     }
-    say('«' + nameOf(id) + '» مفيش صورة ليها مع ' + (cur.length ? cur[0] : 'اللي إنت لابسه') + '. اختيارك ما اتغيرش.');
+    say('«' + nameOf(id) + '» مفيش صورة مطابقة مع ' + (cur.length ? cur[0] : 'اللي إنت لابسه') + '. دي أقرب صورة.');
   }, true);
 
   document.addEventListener('click', function (ev) {
