@@ -210,6 +210,10 @@
     try { window.__STP__ = JSON.parse(JSON.stringify(window.__ST__ || {})); } catch (e) {}
   }
   function build(oid, st, lo) {
+    /* GUARD: draw a composite only when a rendered pair window exists for this lower.
+       Until then the card keeps the app's own figure - a card that is merely not-new
+       beats one with a grey rectangle and detached hands. */
+    if (!window.__PAIRS__ || !window.__PAIRS__[lo]) return;
     var P = window.__STP__ || {};
     var base = P[oid] && P[oid][st];
     if (!base || !lo) return;
