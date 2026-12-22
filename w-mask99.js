@@ -29,9 +29,14 @@
     var c = document.createElement('canvas'); c.width = CW; c.height = CH;
     var g = c.getContext('2d');
     g.drawImage(imgB, 0, 0);
-    if (maxCuff) { g.fillStyle = WALL; g.fillRect(0, 60, 113, maxCuff - 60); g.fillRect(193, 60, CW - 193, maxCuff - 60); }
+    for (k = 0; k < tiles.length; k++) {
+      var tc = document.createElement('canvas'); tc.width = CW; tc.height = UH;
+      var tg = tc.getContext('2d'); tg.drawImage(imgU, 0, tiles[k].y, CW, UH, 0, 0, CW, UH);
+      g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
+      tiles[k].c = tc;
+    }
     g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
-    for (k = 0; k < tiles.length; k++) g.drawImage(imgU, 0, tiles[k].y, CW, UH, 0, 0, CW, UH);
+    for (k = 0; k < tiles.length; k++) g.drawImage(tiles[k].c, 0, 0);
     cache[key] = c.toDataURL('image/png');
     return cache[key];
   }
