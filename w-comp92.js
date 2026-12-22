@@ -412,7 +412,9 @@
       if (i >= want.length) { card.style.display = 'none'; continue; }
       card.style.display = '';
       var k = want[i];
-      if (curKey(card) === k && card.querySelector('img.fullfig')) continue;
+      var pcv = (i === 0 && typeof window.__PICKCARD__ === 'function') ? window.__PICKCARD__() : '';
+      var curImg = card.querySelector('img.fullfig');
+      if (curKey(card) === k && curImg && (!pcv || curImg.getAttribute('src') === pcv)) continue;
       rewrite(card, k, (window.__PC__ && window.__PC__[k]) || FULL[k], BY, i);
     }
   }
@@ -495,7 +497,21 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
+  window.__WC92V__ = 'c4';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
+  function cornerOK(im) {
+    var w = im.naturalWidth, h = im.naturalHeight;
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+    var pts = [[0, 0], [w - 6, 0], [0, h - 6], [w - 6, h - 6]];
+    for (var i = 0; i < pts.length; i++) {
+      var d = cx.getImageData(pts[i][0], pts[i][1], 6, 6).data;
+      var s0 = 0, s1 = 0, s2 = 0, n = 0;
+      for (var q = 0; q < d.length; q += 4) { s0 += d[q]; s1 += d[q + 1]; s2 += d[q + 2]; n++; }
+      if (Math.abs(s0 / n - 220) > 6 || Math.abs(s1 / n - 218) > 6 || Math.abs(s2 / n - 229) > 6) return false;
+    }
+    return true;
+  }
   window.__PICKCARD__ = function () {
     var t = pick('top'), o = pick('outer'), b = pick('bottom'), sh = pick('shoes');
     var pc = (window.__WPANELS__ && window.__WPANELS__.pieces) || {};
@@ -511,11 +527,7 @@
       var a = await Ld(pc[upId].up), c = await Ld(pr);
       pending[key] = 0;
       if (!a || !c) return;
-      var t8 = document.createElement('canvas'); t8.width = 8; t8.height = 8;
-      var x8 = t8.getContext('2d'); x8.drawImage(a, 0, 0, 8, 8);
-      var d = x8.getImageData(0, 0, 8, 8).data, s0 = 0, s1 = 0, s2 = 0, n = 0;
-      for (var q = 0; q < d.length; q += 4) { s0 += d[q]; s1 += d[q + 1]; s2 += d[q + 2]; n++; }
-      if (Math.abs(s0 / n - 220) > 6 || Math.abs(s1 / n - 218) > 6 || Math.abs(s2 / n - 229) > 6) return;
+      if (!cornerOK(a) || !cornerOK(c)) { CACHE[key] = 'BAD'; return; }
       var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1536;
       var cx = cv.getContext('2d');
       cx.fillStyle = 'rgb(220,218,229)'; cx.fillRect(0, 0, 1024, 1536);
