@@ -153,16 +153,6 @@
  setInterval(run, 400);
 })();
 
-/* ===== rendered panels: one transform, upper above the hip, lower below ===== */
-(function () {
-  try {
-    var sc = document.createElement('script');
-    sc.src = './w-panels-01.js?v=1';
-    sc.async = true;
-    document.head.appendChild(sc);
-  } catch (e) {}
-})();
-
 /* ===== full body: state panel joined to the trousers/shoes crop, one flat backdrop ===== */
 (function () {
   var CACHE = {}, busy = {};
@@ -219,38 +209,25 @@
     if (window.__STP__) return;
     try { window.__STP__ = JSON.parse(JSON.stringify(window.__ST__ || {})); } catch (e) {}
   }
-  function panelsFor(oid) {
-    var P = window.__WPANELS__;
-    return (P && P.pieces && P.pieces[oid]) || 0;
-  }
   function build(oid, st, lo) {
-    var R = panelsFor(oid), S = window.__STP__ || {};
-    var base, lower, mode;
-    if (R && R.lower === 'render' && R.up && R.lo) {
-      base = R.up; lower = R.lo; mode = 'render';       /* both halves from one render, one scale */
-    } else {
-      base = S[oid] && S[oid][st]; lower = lo; mode = 'photo';
-      if (!base || !lower) return;
-    }
-    var k = mode === 'render' ? oid + '|render' : oid + '|' + st + '|' + lower, col = bgFor(oid);
+    var P = window.__STP__ || {};
+    var base = P[oid] && P[oid][st];
+    if (!base || !lo) return;
+    var k = oid + '|' + st + '|' + lo, col = bgFor(oid);
     if (CACHE[k] || busy[k]) return;
     busy[k] = 1;
-    Promise.all([img(base), img(lower)]).then(function (a) {
+    Promise.all([img(base), img(lo)]).then(function (a) {
       var c = document.createElement('canvas'); c.width = 320; c.height = 488;
       var x = c.getContext('2d');
-      x.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
-      x.fillRect(0, 0, 320, 488);                /* clear first: no leftovers from an earlier draw */
       x.drawImage(a[0], 0, 0, 320, 244);          /* upper panel: already flat 220,218,229 */
-      x.drawImage(a[1], 0, 253, 320, 235);        /* lower crop native 320x235, anchored to the bottom edge */
-      if (mode === 'photo') {
-        /* feather the hip step: flat backdrop at the top edge, transparent by the band's bottom */
-        var band = 9;
-        var g = x.createLinearGradient(0, 244, 0, 244 + band);
-        g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',1)');
-        g.addColorStop(0.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.45)');
-        g.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
-        x.fillStyle = g; x.fillRect(0, 244, 320, band);
-      }
+      x.drawImage(a[1], 0, 244, 320, 244);        /* lower crop: floor and shoe shadow stay */
+      /* feather the hip step: flat backdrop at the top edge, transparent by the band's bottom */
+      var band = 28;
+      var g = x.createLinearGradient(0, 244, 0, 244 + band);
+      g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',1)');
+      g.addColorStop(0.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.45)');
+      g.addColorStop(1, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)');
+      x.fillStyle = g; x.fillRect(0, 244, 320, band);
       CACHE[k] = c.toDataURL('image/jpeg', 0.92);
       if (!window.__ST__[oid]) window.__ST__[oid] = {};
       window.__ST__[oid][st] = CACHE[k];
