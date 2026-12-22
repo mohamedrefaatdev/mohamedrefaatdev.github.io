@@ -499,7 +499,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c6';
+  window.__WC92V__ = 'c7';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -540,4 +540,13 @@
     })();
     return '';
   };
+})();
+
+/* extra upper panels (batch 1: 16 p-uppers) */
+(function () {
+  if (document.querySelector('script[data-wp2]')) return;
+  var s = document.createElement('script');
+  s.src = './w-panels-02.js?v=1';
+  s.setAttribute('data-wp2', '1');
+  document.head.appendChild(s);
 })();
