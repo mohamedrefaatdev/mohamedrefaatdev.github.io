@@ -4,7 +4,7 @@
   var CW = 320, CH = 488, LT = 244, LH = 243, UH = 330, WALL = '#DCDAE5';
   var imgB = new Image(), imgU = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgL.onload = function () { ready++; };
-  imgB.src = './w-base488.png'; imgU.src = './atlas_uppers2.png'; imgL.src = './atlas_lowers2.png';
+  imgB.src = './w-base488.png'; imgU.src = './atlas_uppers8.png'; imgL.src = './atlas_lowers2.png';
   var cache = {};
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   function lowFor(b, s) {
@@ -29,7 +29,7 @@
     return cache[key];
   }
   window.__COMPOSE__ = compose;
-  var HIDE = { '218195': 1, 'p09': 1, 'n06': 1, 'w01': 1 };
+var HIDE = { '218195': 1, 'p09': 1, 'n06': 1, 'w01': 1, 'p22': 1, 'p23': 1, '218211': 1, 'p27': 1 };
   function sel() {
     var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
     for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
@@ -68,5 +68,5 @@
   else hideChips();
   setInterval(function () { hideChips(); paint(); }, 700);
   document.addEventListener('click', function () { setTimeout(paint, 120); }, true);
-  window.__MASK_COMPOSITOR__ = 4;
+  window.__MASK_COMPOSITOR__ = 5;
 })();
