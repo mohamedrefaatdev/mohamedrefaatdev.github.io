@@ -1,62 +1,66 @@
-/* compositor: draws base + lower half + upper layer on a canvas at runtime.
-   Nothing here is pre-rendered per outfit; the layers are the masks cut tonight. */
+/* compositor: draws base + lower half + upper layer on a canvas at runtime. */
 (function () {
-  var UP = [{"id":"218200","y":0,"cuff":259},{"id":"218205","y":330,"cuff":252},{"id":"218209","y":660,"cuff":258},{"id":"218211","y":990,"cuff":304},{"id":"218214","y":1320,"cuff":252},{"id":"218215","y":1650,"cuff":256},{"id":"218232","y":1980,"cuff":256},{"id":"218233","y":2310,"cuff":258},{"id":"n05","y":2640,"cuff":257},{"id":"n07","y":2970,"cuff":null},{"id":"p01","y":3300,"cuff":null},{"id":"p02","y":3630,"cuff":256},{"id":"p03","y":3960,"cuff":null},{"id":"p04","y":4290,"cuff":253},{"id":"p05","y":4620,"cuff":null},{"id":"p06","y":4950,"cuff":259},{"id":"p07","y":5280,"cuff":254},{"id":"p11","y":5610,"cuff":null},{"id":"p12","y":5940,"cuff":257},{"id":"p13","y":6270,"cuff":254},{"id":"p14","y":6600,"cuff":257},{"id":"p15","y":6930,"cuff":258},{"id":"p21","y":7260,"cuff":null},{"id":"p22","y":7590,"cuff":null},{"id":"p23","y":7920,"cuff":null},{"id":"p24","y":8250,"cuff":null},{"id":"p25","y":8580,"cuff":null},{"id":"p26","y":8910,"cuff":257},{"id":"p27","y":9240,"cuff":304}];
-  var LOW = [{"b":"218197","s":"","y":0},{"b":"218197","s":"218190","y":243},{"b":"218197","s":"218191","y":486},{"b":"218197","s":"218192","y":729},{"b":"218197","s":"218193","y":972},{"b":"218197","s":"n01","y":1215},{"b":"218197","s":"n02","y":1458},{"b":"218197","s":"n03","y":1701},{"b":"218198","s":"","y":1944},{"b":"218198","s":"218190","y":2187},{"b":"218198","s":"218191","y":2430},{"b":"218198","s":"218192","y":2673},{"b":"218198","s":"218193","y":2916},{"b":"218198","s":"n01","y":3159},{"b":"218198","s":"n02","y":3402},{"b":"218198","s":"n03","y":3645},{"b":"n04","s":"","y":3888},{"b":"n04","s":"218191","y":4131},{"b":"n04","s":"n01","y":4374},{"b":"n04","s":"n02","y":4617},{"b":"n04","s":"n03","y":4860},{"b":"p08","s":"218190","y":5103},{"b":"p08","s":"218191","y":5346},{"b":"p08","s":"218192","y":5589},{"b":"p08","s":"218193","y":5832},{"b":"p08","s":"n01","y":6075},{"b":"p08","s":"n02","y":6318},{"b":"p08","s":"n03","y":6561},{"b":"p10","s":"218190","y":6804},{"b":"p10","s":"218191","y":7047},{"b":"p10","s":"218192","y":7290},{"b":"p10","s":"218193","y":7533},{"b":"p10","s":"n01","y":7776},{"b":"p10","s":"n02","y":8019},{"b":"p10","s":"n03","y":8262},{"b":"p18","s":"218191","y":8505},{"b":"p18","s":"n01","y":8748},{"b":"p18","s":"n02","y":8991},{"b":"p18","s":"n03","y":9234},{"b":"p19","s":"218191","y":9477},{"b":"p19","s":"n01","y":9720},{"b":"p19","s":"n02","y":9963},{"b":"p19","s":"n03","y":10206},{"b":"p20","s":"218191","y":10449},{"b":"p20","s":"n01","y":10692},{"b":"p20","s":"n02","y":10935},{"b":"p20","s":"n03","y":11178}];
-  var CW = 320, CH = 488, LT = 244, LH = 243, UH = 330;
-  var WALL = '#DCDAE5';
-  var imgB = new Image(), imgU = new Image(), imgL = new Image();
-  var ready = 0;
+  var UP = [{"id":"218200","y":0,"cuff":259},{"id":"218205","y":330,"cuff":252},{"id":"218209","y":660,"cuff":258},{"id":"218211","y":990,"cuff":304},{"id":"218214","y":1320,"cuff":252},{"id":"218215","y":1650,"cuff":256},{"id":"218232","y":1980,"cuff":256},{"id":"218233","y":2310,"cuff":258},{"id":"n05","y":2640,"cuff":257},{"id":"n07","y":2970,"cuff":null},{"id":"p01","y":3300,"cuff":null},{"id":"p02","y":3630,"cuff":256},{"id":"p03","y":3960,"cuff":null},{"id":"p04","y":4290,"cuff":253},{"id":"p05","y":4620,"cuff":null},{"id":"p06","y":4950,"cuff":259},{"id":"p07","y":5280,"cuff":254},{"id":"p11","y":5610,"cuff":null},{"id":"p12","y":5940,"cuff":257},{"id":"p13","y":6270,"cuff":254},{"id":"p14","y":6600,"cuff":257},{"id":"p15","y":6930,"cuff":258},{"id":"p21","y":7260,"cuff":null},{"id":"p22","y":7590,"cuff":null},{"id":"p23","y":7920,"cuff":null},{"id":"p24","y":8250,"cuff":null},{"id":"p25","y":8580,"cuff":null},{"id":"p26","y":8910,"cuff":257},{"id":"p27","y":9240,"cuff":304}], LOW = [{"b":"218197","s":"","y":0},{"b":"218197","s":"218190","y":243},{"b":"218197","s":"218191","y":486},{"b":"218197","s":"218192","y":729},{"b":"218197","s":"218193","y":972},{"b":"218197","s":"n01","y":1215},{"b":"218197","s":"n02","y":1458},{"b":"218197","s":"n03","y":1701},{"b":"218198","s":"","y":1944},{"b":"218198","s":"218190","y":2187},{"b":"218198","s":"218191","y":2430},{"b":"218198","s":"218192","y":2673},{"b":"218198","s":"218193","y":2916},{"b":"218198","s":"n01","y":3159},{"b":"218198","s":"n02","y":3402},{"b":"218198","s":"n03","y":3645},{"b":"n04","s":"","y":3888},{"b":"n04","s":"218191","y":4131},{"b":"n04","s":"n01","y":4374},{"b":"n04","s":"n02","y":4617},{"b":"n04","s":"n03","y":4860},{"b":"p08","s":"218190","y":5103},{"b":"p08","s":"218191","y":5346},{"b":"p08","s":"218192","y":5589},{"b":"p08","s":"218193","y":5832},{"b":"p08","s":"n01","y":6075},{"b":"p08","s":"n02","y":6318},{"b":"p08","s":"n03","y":6561},{"b":"p10","s":"218190","y":6804},{"b":"p10","s":"218191","y":7047},{"b":"p10","s":"218192","y":7290},{"b":"p10","s":"218193","y":7533},{"b":"p10","s":"n01","y":7776},{"b":"p10","s":"n02","y":8019},{"b":"p10","s":"n03","y":8262},{"b":"p18","s":"218191","y":8505},{"b":"p18","s":"n01","y":8748},{"b":"p18","s":"n02","y":8991},{"b":"p18","s":"n03","y":9234},{"b":"p19","s":"218191","y":9477},{"b":"p19","s":"n01","y":9720},{"b":"p19","s":"n02","y":9963},{"b":"p19","s":"n03","y":10206},{"b":"p20","s":"218191","y":10449},{"b":"p20","s":"n01","y":10692},{"b":"p20","s":"n02","y":10935},{"b":"p20","s":"n03","y":11178}];
+  var CW = 320, CH = 488, LT = 244, LH = 243, UH = 330, WALL = '#DCDAE5';
+  var imgB = new Image(), imgU = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgL.onload = function () { ready++; };
   imgB.src = './w-base488.png'; imgU.src = './atlas_uppers.png'; imgL.src = './atlas_lowers.png';
   var cache = {};
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   function lowFor(b, s) {
-    var i, fallback = null;
-    for (i = 0; i < LOW.length; i++) if (LOW[i].b === b) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s) fallback = LOW[i]; }
-    return fallback;
+    var i, fb = null;
+    for (i = 0; i < LOW.length; i++) if (LOW[i].b === b) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s) fb = LOW[i]; }
+    return fb;
   }
   function compose(top, bottom, outer, shoes) {
     var upId = outer || top;
-    if (!upId || !bottom) return '';
+    if (!upId || !bottom || ready < 3) return '';
     var u = upFor(upId); if (!u) return '';
     var l = lowFor(bottom, shoes || ''); if (!l) return '';
     var key = upId + '|' + bottom + '|' + (shoes || '');
     if (cache[key]) return cache[key];
-    if (ready < 3) return '';
     var c = document.createElement('canvas'); c.width = CW; c.height = CH;
     var g = c.getContext('2d');
     g.drawImage(imgB, 0, 0);
     if (u.cuff) { g.fillStyle = WALL; g.fillRect(0, 100, 113, u.cuff - 100); g.fillRect(193, 100, CW - 193, u.cuff - 100); }
     g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
     g.drawImage(imgU, 0, u.y, CW, UH, 0, 0, CW, UH);
-    var url = c.toDataURL('image/png');
-    cache[key] = url;
-    return url;
+    cache[key] = c.toDataURL('image/png');
+    return cache[key];
   }
   window.__COMPOSE__ = compose;
-  var RE = /^[^|]*\|[^|]*\|[^|]*\|[^|]*$/;
-  var prev = window.__FULL__ || {};
-  window.__FULL__ = new Proxy(prev, {
-    get: function (t, k) {
-      if (typeof k !== 'string' || !RE.test(k)) return t[k];
-      if (t[k]) return t[k];
-      var p = k.split('|');
-      var url = '';
-      try { url = compose(p[0], p[1], p[2], p[3]); } catch (e) { url = ''; }
-      return url || '';
-    }
-  });
-  /* pieces with no layer of their own do not appear in the picker */
   var HIDE = { '218195': 1, 'p09': 1, 'n06': 1, 'w01': 1 };
-  function hide() {
-    var n = document.querySelectorAll('[data-fitid]');
-    for (var i = 0; i < n.length; i++) {
-      var id = n[i].getAttribute('data-fitid');
-      if (HIDE[id]) n[i].style.display = 'none';
-    }
+  function sel() {
+    var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
+    for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
+    return m;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide); else hide();
-  setInterval(hide, 1200);
-  window.__MASK_COMPOSITOR__ = 1;
+  function paint() {
+    var box = document.getElementById('fitbox');
+    if (!box) return;
+    var s = sel();
+    var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '');
+    var mine = box.querySelector('.maskcard');
+    if (!url) { if (mine) mine.remove(); box.removeAttribute('data-masksig'); return; }
+    if (box.getAttribute('data-masksig') === url && mine) return;
+    box.setAttribute('data-masksig', url);
+    if (!mine) {
+      mine = document.createElement('div');
+      mine.className = 'maskcard';
+      box.insertBefore(mine, box.firstChild);
+    }
+    mine.innerHTML = '<img alt="" style="display:block;width:100%;height:auto;border-radius:18px;background:#D4D4DC" src="' + url + '">';
+    var nat = box.querySelectorAll('.fitsingle, .fit, .compstack, .figph, .trycard');
+    for (var j = 0; j < nat.length; j++) nat[j].style.display = 'none';
+  }
+  var n = document.querySelectorAll('[data-fitid]');
+  function hideChips() {
+    var q = document.querySelectorAll('[data-fitid]');
+    for (var i = 0; i < q.length; i++) if (HIDE[q[i].getAttribute('data-fitid')]) q[i].style.display = 'none';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { hideChips(); });
+  else hideChips();
+  setInterval(function () { hideChips(); paint(); }, 700);
+  document.addEventListener('click', function () { setTimeout(paint, 120); }, true);
+  window.__MASK_COMPOSITOR__ = 2;
 })();
