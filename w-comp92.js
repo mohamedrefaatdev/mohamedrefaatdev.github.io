@@ -375,7 +375,7 @@
     return [f.getAttribute('data-top') || '', f.getAttribute('data-bottom') || '', f.getAttribute('data-outer') || '', f.getAttribute('data-shoes') || ''].join('|');
   }
   function rewrite(card, key, src, BY, idx) {
-    try { if (idx === 0 && typeof window.__PICKCARD__ === 'function') { var pcx = window.__PICKCARD__(); if (pcx) src = pcx; } } catch (e) {}
+    try { if (idx === 0 && String(src).indexOf('data:') !== 0 && typeof window.__PICKCARD__ === 'function') { var pcx = window.__PICKCARD__(); if (pcx) src = pcx; } } catch (e) {}
     var p = key.split('|');
     var f = card.querySelector('.figure');
     if (!f) return;
@@ -399,7 +399,9 @@
       if (/مع البنطلون|مع الجاكيت/.test(el.textContent)) el.style.display = 'none';
     }
   }
+  var busy = false;
   function deal() {
+    if (busy) return;
     var FULL = window.__FULL__ || {};
     var keys = Object.keys(FULL).filter(function (k) { return !DROPKEY[k]; }).sort();
     if (!keys.length) return;
@@ -415,9 +417,13 @@
       card.style.display = '';
       var k = want[i];
       var pcv = (i === 0 && typeof window.__PICKCARD__ === 'function') ? window.__PICKCARD__() : '';
+      var wantSrc = (i === 0 && pcv) ? pcv : ((window.__PC__ && window.__PC__[k]) || FULL[k]);
       var curImg = card.querySelector('img.fullfig');
-      if (curKey(card) === k && curImg && (!pcv || curImg.getAttribute('src') === pcv)) continue;
-      rewrite(card, k, (window.__PC__ && window.__PC__[k]) || FULL[k], BY, i);
+      if (curImg && curImg.getAttribute('src') === wantSrc) continue;
+      if (busy) return;
+      busy = true;
+      rewrite(card, k, wantSrc, BY, i);
+      busy = false;
     }
   }
   function boot() {
@@ -499,7 +505,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c9';
+  window.__WC92V__ = 'c10';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
