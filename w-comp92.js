@@ -24,6 +24,7 @@
   function keyOf(s) { return [s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || ''].join('|'); }
   function fullFor(s) {
     var k = keyOf(s);
+    if (window.__PAIRCARD__) { var pc = window.__PAIRCARD__(s); if (pc) return pc; }
     if (UNDER_KEYED[k]) return UNDER_KEYED[k];
     if (s.under) return '';
     var k4 = [s.top || '', s.bottom || '', s.outer || '', s.shoes || ''].join('|');
