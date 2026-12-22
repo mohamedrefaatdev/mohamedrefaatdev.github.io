@@ -158,11 +158,13 @@
     go();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.__PHOTO_FALLBACK__ = PHOTO_FALLBACK;
   window.__TRY_ACTIVE__ = true;
 })();
 
 /* إصلاحات المراجعة: كارت من غير صورة، صف حالة مكرر، إكسسوارات مش بتترسم، شيبس وصور القطع */
 (function () {
+  var PHOTO_FALLBACK = window.__PHOTO_FALLBACK__ || {};
 
   /* «اللي ناقصك» مكانه النهاردة بس — الهدوم تفضل قطع بس */
   function moveBuy() {
@@ -497,7 +499,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c4';
+  window.__WC92V__ = 'c6';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -520,7 +522,8 @@
     var key = upId + '|' + b + '|' + sh;
     if (CACHE[key]) return CACHE[key];
     if (pending[key]) return '';
-    var pr = (window.__PAIRS__ || {})[b + '_' + sh];
+    var PM = (window.__PAIRS__ && window.__PAIRS__.pairs) || window.__PAIRS__ || {};
+    var pr = PM[b + '_' + sh];
     if (!pr) return '';
     pending[key] = 1;
     (async function () {
