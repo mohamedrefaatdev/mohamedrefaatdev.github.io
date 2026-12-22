@@ -506,7 +506,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c11';
+  window.__WC92V__ = 'c12';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -569,3 +569,7 @@
     if (++tries > 80) clearInterval(t);
   }, 250);
 })();
+
+window.__PICKSRC__ = function () {
+  try { return window.__PICKCARD__ ? window.__PICKCARD__() : ''; } catch (e) { return ''; }
+};
