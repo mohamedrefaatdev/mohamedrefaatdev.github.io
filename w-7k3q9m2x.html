@@ -123,7 +123,7 @@ if(s==="en"){
   function paint(f) {
     if (!f.getAttribute("data-top") || !f.getAttribute("data-bottom")) return;
     var F = window.__FULL__ || {};
-    var src = F[keyOf(f)];
+    var src = (window.__PICKSRC__ && window.__PICKSRC__()) || F[keyOf(f)];
     if (!src) return;
     var cur = f.querySelector("img.fullfig");
     if (cur) { if (cur.getAttribute("src") !== src) cur.setAttribute("src", src); return; }
