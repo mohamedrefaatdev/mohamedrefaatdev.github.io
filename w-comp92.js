@@ -512,7 +512,7 @@
 (function () {
   function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
   var CACHE = {}, pending = {};
-  window.__WC92V__ = 'c13';
+  window.__WC92V__ = 'c14';
   function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
   function cornerOK(im) {
     var w = im.naturalWidth, h = im.naturalHeight;
@@ -582,7 +582,11 @@ window.__PICKSRC__ = function () {
 
 /* the picker's own selection, so labels and download can agree with the picture */
 window.__PICKSEL__ = function () {
-  return { under: pick('under'), top: pick('top'), outer: pick('outer'), bottom: pick('bottom'), shoes: pick('shoes') };
+  function g(k) {
+    var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]');
+    return e ? (e.getAttribute('data-fitid') || '') : '';
+  }
+  return { under: g('under'), top: g('top'), outer: g('outer'), bottom: g('bottom'), shoes: g('shoes') };
 };
 /* one owner for the download link under the card: it always saves the picture on the card */
 setInterval(function () {
