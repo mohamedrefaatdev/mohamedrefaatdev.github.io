@@ -4399,8 +4399,8 @@ var HALF = window.__HALF__;
     fitSel[slot] = id || null;
     /* اختيار جديد ممكن يخلّي طبقة تانية من غير صورة — بنشيلها بدل ما نعرض صورة ناقصة */
     var uB2 = underBlocked(fitList()), oB2 = outerBlocked(fitList()), dropped = false;
-    if (fitSel.under && uB2[fitSel.under]) { fitSel.under = null; dropped = true; }
-    if (fitSel.outer && oB2[fitSel.outer]) { fitSel.outer = null; dropped = true; }
+    var _okU = window.__COMPOSE__ ? window.__COMPOSE__(fitSel.top || '', fitSel.bottom || '', fitSel.outer || '', fitSel.shoes || '', fitSel.under) : ''; if (fitSel.under && uB2[fitSel.under] && !_okU) { fitSel.under = null; dropped = true; }
+    var _okO = window.__COMPOSE__ ? window.__COMPOSE__(fitSel.top || '', fitSel.bottom || '', fitSel.outer || '', fitSel.shoes || '', fitSel.under || '') : ''; if (fitSel.outer && oB2[fitSel.outer] && !_okO) { fitSel.outer = null; dropped = true; }
     if (dropped) toast(t("fitDropped"));
     var row = el.parentNode;
     if (row && row.querySelectorAll)
