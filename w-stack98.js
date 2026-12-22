@@ -117,6 +117,34 @@
    okBg = Math.abs(tr/tn - 220) <= 6 && Math.abs(tg/tn - 218) <= 6 && Math.abs(tb2/tn - 229) <= 6;
  } catch (e) { okBg = false; }
  if (!okBg) return '';
+ /* ===== كارت من بانل + نافذة زوج: الاتنين على 220,218,229، مفيش خياطة ولا فيدر ===== */
+ try {
+   var shEl = document.querySelector('.fitthumb.is-on[data-fitpick="shoes"]');
+   var shId = shEl ? (shEl.getAttribute('data-fitid') || '') : '';
+   var pc = (window.__WPANELS__ && window.__WPANELS__.pieces) || {};
+   var pn = pc[upId];
+   var pr = (window.__PAIRS__ || {})[loId + '_' + shId];
+   if (pn && pn.up && pr) {
+     var upImg = imgCache['P:' + upId], loImg = imgCache['Q:' + loId + '_' + shId];
+     if (!upImg) { var i1 = new Image(); i1.onload = function(){ imgCache['P:' + upId] = i1; }; i1.src = pn.up; }
+     if (!loImg) { var i2 = new Image(); i2.onload = function(){ imgCache['Q:' + loId + '_' + shId] = i2; }; i2.src = pr; }
+     if (upImg && loImg) {
+       var cc0 = document.createElement('canvas'); cc0.width = 8; cc0.height = 8;
+       var cx0 = cc0.getContext('2d'); cx0.drawImage(upImg, 0, 0, 8, 8);
+       var d0 = cx0.getImageData(0, 0, 8, 8).data, s0 = [0,0,0], n0 = 0;
+       for (var q0 = 0; q0 < d0.length; q0 += 4) { s0[0]+=d0[q0]; s0[1]+=d0[q0+1]; s0[2]+=d0[q0+2]; n0++; }
+       var ok0 = Math.abs(s0[0]/n0-220)<=6 && Math.abs(s0[1]/n0-218)<=6 && Math.abs(s0[2]/n0-229)<=6;
+       if (ok0) {
+         var oc = document.createElement('canvas'); oc.width = 1024; oc.height = 1536;
+         var ox2 = oc.getContext('2d');
+         ox2.fillStyle = 'rgb(220,218,229)'; ox2.fillRect(0, 0, 1024, 1536);
+         ox2.drawImage(upImg, 0, 0, 1024, 768);
+         ox2.drawImage(loImg, 0, 768, 1024, 768);
+         return oc.toDataURL('image/jpeg', 0.92);
+       }
+     }
+   }
+ } catch (e0) {}
  var W = 1024, H = 1536;
  var body = imgCache['./k-body-tee.webp'];
  if (!body) return '';
@@ -328,4 +356,14 @@
   }
   patch();
   var n=0, t=setInterval(function(){ if(patch()||++n>60) clearInterval(t); },250);
+})();
+
+/* ===== تحميل بانلات القطع ونوافذ الأزواج مرة واحدة ===== */
+(function () {
+  ['w-panels-01.js', 'w-pairs01.js'].forEach(function (f) {
+    var sc = document.createElement('script');
+    sc.src = './' + f + '?v=1';
+    sc.async = true;
+    document.head.appendChild(sc);
+  });
 })();
