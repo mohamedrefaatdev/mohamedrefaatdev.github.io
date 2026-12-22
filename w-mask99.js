@@ -8,9 +8,9 @@
   var cache = {};
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   function lowFor(b, s) {
-    var i, fb = null;
-    for (i = 0; i < LOW.length; i++) if (LOW[i].b === b) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s) fb = LOW[i]; }
-    return fb;
+    var i, fb = null, any = null;
+    for (i = 0; i < LOW.length; i++) if (LOW[i].b === b) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s) fb = LOW[i]; if (!any) any = LOW[i]; }
+    return fb || any;
   }
   function compose(top, bottom, outer, shoes) {
     var upId = outer || top;
