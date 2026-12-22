@@ -106,6 +106,17 @@
  return lo < 0 ? null : [lo, hi];
  }
  function compose(ui, li, upId, loId, oImg) {
+ /* GUARD: البانل يتركّب بس لو خلفيته 220,218,229. لو أغمق، الكارت يرجع لصورة
+    التطبيق نفسها - كارت مش جديد أفضل من كارت فيه مستطيل رمادي وإيدين مقطوعة. */
+ var okBg = false;
+ try {
+   var tb = document.createElement('canvas'); tb.width = 4; tb.height = 4;
+   var tbx = tb.getContext('2d'); tbx.drawImage(ui, 0, 0, 4, 4);
+   var td = tbx.getImageData(0, 0, 4, 4).data, tr = 0, tg = 0, tb2 = 0, tn = 0;
+   for (var tq = 0; tq < td.length; tq += 4) { tr += td[tq]; tg += td[tq+1]; tb2 += td[tq+2]; tn++; }
+   okBg = Math.abs(tr/tn - 220) <= 6 && Math.abs(tg/tn - 218) <= 6 && Math.abs(tb2/tn - 229) <= 6;
+ } catch (e) { okBg = false; }
+ if (!okBg) return '';
  var W = 1024, H = 1536;
  var body = imgCache['./k-body-tee.webp'];
  if (!body) return '';
