@@ -34,6 +34,7 @@
     return null;
   }
   function chosen(s) {
+    if (window.__PAIRCARD__) { var pc = window.__PAIRCARD__(s); if (pc) return { src: pc, kind: 'piece' }; }
     var j = jacketOf(s);
     if (j) {
       var ST = window.__ST__ || {};
