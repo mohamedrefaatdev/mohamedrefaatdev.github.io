@@ -1,7 +1,7 @@
 /* w-fix102: full-figure card composite for layered picks, resolved inside fullFor via __PAIRCARD__ */
 (function () {
   var COMP = window.__COMP__ = window.__COMP__ || {};
-  var PENDING = {};
+  var PENDING = {}, LASTSHOWN = "";
   var BG = [220, 218, 229], W = 320;
   function H() { return window.__HALF__ || {}; }
   function load(src) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = src; }); }
@@ -57,11 +57,12 @@
     if (!kU && t && u && h['u_' + t + '_' + u]) kU = 'u_' + t + '_' + u;
     if (!kU) return '';
     var ck = [t, b, o, sh].join('|');
-    if (COMP[ck]) return COMP[ck];
+    if (COMP[ck]) { LASTSHOWN = COMP[ck]; return COMP[ck]; }
     var kL = b ? (h['l_' + b + '_' + sh] ? 'l_' + b + '_' + sh : (h['l_' + b] ? 'l_' + b : null)) : null;
     if (kL && !PENDING[ck]) { PENDING[ck] = 1; compose(kU, kL, ck); }
     /* while the composite is being built, keep whatever is already on screen:
        one selection, one paint */
+    if (LASTSHOWN) return LASTSHOWN;
     var box0 = document.getElementById('fitbox');
     var im0 = box0 ? box0.querySelector('img.fitsingle') : null;
     var shown0 = im0 ? (im0.getAttribute('src') || '') : '';
