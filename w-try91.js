@@ -28,9 +28,9 @@
     var H = window.__HALF__ || {};
     if (s.outer) return H['u_' + s.outer + '_' + s.top] || H['u_' + s.outer + '_' + s.under] || H['u_' + s.outer] || null;
     if (s.top) return H['u_' + s.top + '_' + s.under] || H['u_' + s.top] || null;
+    if (s.under) return H['u_' + s.under] || null;
     if (s.bottom) return H['l_' + s.bottom + '_' + s.shoes] || H['l_' + s.bottom] || null;
     if (s.shoes) return H['l_' + s.shoes] || null;
-    if (s.under) return H['u_' + s.under] || null;
     return null;
   }
   function chosen(s) {
