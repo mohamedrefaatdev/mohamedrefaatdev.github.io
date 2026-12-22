@@ -2820,7 +2820,7 @@ var HALF = window.__HALF__;
       '<div class="page-head"><h1>' +
       esc(t("closet")) +
       "</h1><p>" +
-      ITEMS.length +
+      ITEMS.filter(function (i) { return !i.accessory; }).length +
       " " +
       esc(t("itemsCount")) +
       (ITEMS.filter(function (i) {
