@@ -372,7 +372,8 @@
     if (!f) return '';
     return [f.getAttribute('data-top') || '', f.getAttribute('data-bottom') || '', f.getAttribute('data-outer') || '', f.getAttribute('data-shoes') || ''].join('|');
   }
-  function rewrite(card, key, src, BY) {
+  function rewrite(card, key, src, BY, idx) {
+    try { if (idx === 0 && typeof window.__PICKCARD__ === 'function') { var pcx = window.__PICKCARD__(); if (pcx) src = pcx; } } catch (e) {}
     var p = key.split('|');
     var f = card.querySelector('.figure');
     if (!f) return;
@@ -412,7 +413,7 @@
       card.style.display = '';
       var k = want[i];
       if (curKey(card) === k && card.querySelector('img.fullfig')) continue;
-      rewrite(card, k, (window.__PC__ && window.__PC__[k]) || FULL[k], BY);
+      rewrite(card, k, (window.__PC__ && window.__PC__[k]) || FULL[k], BY, i);
     }
   }
   function boot() {
@@ -488,4 +489,40 @@
   }
   setInterval(build, 900);
   if(document.readyState==='complete') build(); else window.addEventListener('load', build);
+})();
+
+/* ===== الكارت الأول = اللي اختاره هو: بانل علوي + نافذة زوج، الاتنين 220,218,229 ===== */
+(function () {
+  function pick(k) { var e = document.querySelector('.fitthumb.is-on[data-fitpick="' + k + '"]'); return e ? (e.getAttribute('data-fitid') || '') : ''; }
+  var CACHE = {}, pending = {};
+  function Ld(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
+  window.__PICKCARD__ = function () {
+    var t = pick('top'), o = pick('outer'), b = pick('bottom'), sh = pick('shoes');
+    var pc = (window.__WPANELS__ && window.__WPANELS__.pieces) || {};
+    var upId = (pc[o] && pc[o].up) ? o : ((pc[t] && pc[t].up) ? t : '');
+    if (!upId || !b || !sh) return '';
+    var key = upId + '|' + b + '|' + sh;
+    if (CACHE[key]) return CACHE[key];
+    if (pending[key]) return '';
+    var pr = (window.__PAIRS__ || {})[b + '_' + sh];
+    if (!pr) return '';
+    pending[key] = 1;
+    (async function () {
+      var a = await Ld(pc[upId].up), c = await Ld(pr);
+      pending[key] = 0;
+      if (!a || !c) return;
+      var t8 = document.createElement('canvas'); t8.width = 8; t8.height = 8;
+      var x8 = t8.getContext('2d'); x8.drawImage(a, 0, 0, 8, 8);
+      var d = x8.getImageData(0, 0, 8, 8).data, s0 = 0, s1 = 0, s2 = 0, n = 0;
+      for (var q = 0; q < d.length; q += 4) { s0 += d[q]; s1 += d[q + 1]; s2 += d[q + 2]; n++; }
+      if (Math.abs(s0 / n - 220) > 6 || Math.abs(s1 / n - 218) > 6 || Math.abs(s2 / n - 229) > 6) return;
+      var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1536;
+      var cx = cv.getContext('2d');
+      cx.fillStyle = 'rgb(220,218,229)'; cx.fillRect(0, 0, 1024, 1536);
+      cx.drawImage(a, 0, 0, 1024, 768);
+      cx.drawImage(c, 0, 768, 1024, 768);
+      CACHE[key] = cv.toDataURL('image/jpeg', 0.92);
+    })();
+    return '';
+  };
 })();
