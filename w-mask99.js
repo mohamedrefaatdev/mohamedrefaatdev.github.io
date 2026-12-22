@@ -12,19 +12,26 @@
     for (i = 0; i < LOW.length; i++) if (LOW[i].b === b) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s) fb = LOW[i]; if (!any) any = LOW[i]; }
     return fb || any;
   }
-  function compose(top, bottom, outer, shoes) {
-    var upId = outer || top;
-    if (!upId || !bottom || ready < 3) return '';
-    var u = upFor(upId); if (!u) return '';
+  function compose(top, bottom, outer, shoes, under) {
+    if (!bottom || ready < 3) return '';
+    var ids = [], tiles = [], maxCuff = 0, k, t;
+    if (under) ids.push(under);
+    if (top) ids.push(top);
+    if (outer) ids.push(outer);
+    if (!ids.length) return '';
+    for (k = 0; k < ids.length; k++) { t = upFor(ids[k]); if (!t) return ''; tiles.push(t); if (t.cuff && t.cuff > maxCuff) maxCuff = t.cuff; }
+
+
+
     var l = lowFor(bottom, shoes || ''); if (!l) return '';
-    var key = upId + '|' + bottom + '|' + (shoes || '');
+    var key = ids.join('+') + '|' + bottom + '|' + (shoes || '');
     if (cache[key]) return cache[key];
     var c = document.createElement('canvas'); c.width = CW; c.height = CH;
     var g = c.getContext('2d');
     g.drawImage(imgB, 0, 0);
-    if (u.cuff) { g.fillStyle = WALL; g.fillRect(0, 60, 113, u.cuff - 60); g.fillRect(193, 60, CW - 193, u.cuff - 60); }
+    if (maxCuff) { g.fillStyle = WALL; g.fillRect(0, 60, 113, maxCuff - 60); g.fillRect(193, 60, CW - 193, maxCuff - 60); }
     g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
-    g.drawImage(imgU, 0, u.y, CW, UH, 0, 0, CW, UH);
+    for (k = 0; k < tiles.length; k++) g.drawImage(imgU, 0, tiles[k].y, CW, UH, 0, 0, CW, UH);
     cache[key] = c.toDataURL('image/png');
     return cache[key];
   }
@@ -45,7 +52,7 @@
     if (!s.bottom) s.bottom = DEF.bottom;
     if (!s.shoes) s.shoes = DEF.shoes;
     if (picked) { try { localStorage.setItem('wmask-last', JSON.stringify({ top: s.top || '', bottom: s.bottom || '', outer: s.outer || '', shoes: s.shoes || '' })); } catch (e) {} }
-    var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '');
+    var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || '');
     var mine = box.querySelector('.maskcard');
     if (!url) { if (mine) mine.remove(); box.removeAttribute('data-masksig'); return; }
     if (box.getAttribute('data-masksig') === url && mine) return;
