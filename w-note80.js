@@ -239,10 +239,10 @@
       var c = document.createElement('canvas'); c.width = 320; c.height = 488;
       var x = c.getContext('2d');
       x.drawImage(a[0], 0, 0, 320, 244);          /* upper panel: already flat 220,218,229 */
-      x.drawImage(a[1], 0, 244, 320, 244);        /* lower crop: floor and shoe shadow stay */
+      x.drawImage(a[1], 0, 253, 320, 235);        /* lower crop native 320x235, anchored to the bottom edge */
       if (mode === 'photo') {
         /* feather the hip step: flat backdrop at the top edge, transparent by the band's bottom */
-        var band = 28;
+        var band = 9;
         var g = x.createLinearGradient(0, 244, 0, 244 + band);
         g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',1)');
         g.addColorStop(0.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0.45)');
