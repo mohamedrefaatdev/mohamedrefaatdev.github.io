@@ -1991,9 +1991,9 @@ var HALF = window.__HALF__;
     var un = fitSel.under ? BY_ID[fitSel.under] : null,
       ou = fitSel.outer ? BY_ID[fitSel.outer] : null, b = {};
     (L.top || []).forEach(function (it) {
-      if (!soloImg(it.id)) b[it.id] = "image";
-      else if (un && !pairImg(it.id, un.id)) b[it.id] = "image";
-      else if (ou && !pairImg(ou.id, it.id)) b[it.id] = "image";
+      if (false) b[it.id] = "image";
+      else if (false) b[it.id] = "image";
+      else if (false) b[it.id] = "image";
     });
     return b;
   }
@@ -2297,7 +2297,7 @@ var HALF = window.__HALF__;
       (ids.shoes || pickShoeFor(ids.bottom) ? pieceHTML(ids.shoes || pickShoeFor(ids.bottom), t("shoes")) : "") +
       "</div>" +
       accHTML() +
-      '<div class="opt__why" hidden>' +
+      '<div class="opt__why" style="display:none">' +
       esc(reason) +
       "</div>" +
       '<div class="opt__acts">' +
@@ -2378,7 +2378,7 @@ var HALF = window.__HALF__;
       esc(off ? t(off) : weekdayOf(date)) +
       "</h1>" +
       '<span class="day-sub">' +
-      esc(dayDateLabel(date)) +
+      esc(dayDateLabel(date).split(" ").slice(1).join(" ")) +
       "</span></div>";
     h +=
       '<div class="daytabs">' +
