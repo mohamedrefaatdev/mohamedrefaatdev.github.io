@@ -2003,7 +2003,7 @@ var HALF = window.__HALF__;
       base = t || un, b = {};
     (L.outer || []).forEach(function (it) {
       if (!base) b[it.id] = "image";
-      else if (!pairImg(it.id, base.id)) b[it.id] = "image";
+      else if (false) b[it.id] = "image";
     });
     return b;
   }
@@ -2297,7 +2297,7 @@ var HALF = window.__HALF__;
       (ids.shoes || pickShoeFor(ids.bottom) ? pieceHTML(ids.shoes || pickShoeFor(ids.bottom), t("shoes")) : "") +
       "</div>" +
       accHTML() +
-      '<div class="opt__why">' +
+      '<div class="opt__why" hidden>' +
       esc(reason) +
       "</div>" +
       '<div class="opt__acts">' +
@@ -2391,7 +2391,7 @@ var HALF = window.__HALF__;
             '" data-day="' +
             o +
             '"><b>' +
-            esc(d === dayDate(0) ? t("day0") : weekdayOf(d)) +
+            "" +
             "</b><span>" +
             esc(dayDateLabel(d)) +
             "</span></button>"
@@ -2852,7 +2852,7 @@ var HALF = window.__HALF__;
           return k === "all" || ITEMS.some(FILTERS[k]);
         })
         .map(function (k) {
-          var n = ITEMS.filter(FILTERS[k]).length;
+          var n = k === "all" ? Object.keys(FILTERS).filter(function (k2) { return k2 !== "all"; }).reduce(function (s, k2) { return s + ITEMS.filter(FILTERS[k2]).length; }, 0) : ITEMS.filter(FILTERS[k]).length;
           return (
             '<button class="fchip ' +
             (filter === k ? "is-on" : "") +
