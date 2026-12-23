@@ -35,6 +35,20 @@
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
+    if (tiles.length > 1) {
+      var lo = tiles[tiles.length - 1];
+      var ex = document.createElement('canvas'); ex.width = CW; ex.height = UH;
+      var eg = ex.getContext('2d');
+      for (var ox = -2; ox <= 2; ox++) for (var oy = -2; oy <= 2; oy++) eg.drawImage(lo.c, ox, oy);
+      eg.drawImage(lo.c, 0, 0);
+      for (k = 0; k < tiles.length - 1; k++) {
+        var ug = tiles[k].c.getContext('2d');
+        ug.globalCompositeOperation = 'destination-out';
+        ug.drawImage(ex, 0, 0);
+        ug.globalCompositeOperation = 'source-over';
+      }
+      tiles[tiles.length - 1].c = ex;
+    }
     g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
     for (k = 0; k < tiles.length; k++) g.drawImage(tiles[k].c, 0, 0);
     cache[key] = c.toDataURL('image/png');
