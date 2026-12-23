@@ -3718,7 +3718,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
     $$(".tab").forEach(function (b) {
       b.classList.toggle("is-on", b.getAttribute("data-view") === name);
     });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); var _bn = document.querySelector(".brand__name"); if (_bn) { var _tb = document.querySelector(".tab.is-on"); if (_tb) { var _tx = (_tb.textContent || "").trim(); if (_tx) { _bn.textContent = _tx; _bn.setAttribute("data-en", _tx); } } }
     if (name === "closet") renderCloset();
     if (name === "wash") renderWash();
     if (name === "log") renderLog();
