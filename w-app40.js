@@ -2049,7 +2049,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
           '" src="' +
           thumbOf(it) +
           '" alt="" loading="lazy"></span><span class="fitthumb__n">' +
-          esc(pickLabel2(it, list, labelMode)) +
+          esc((function (a2, l2, m2) { var b2 = pickLabel2(a2, l2, m2); if (m2 === "color") { var dp = (l2 || []).filter(function (o3) { return o3.color === a2.color; }); if (dp.length > 1) return b2 + " · " + itShort(a2); } return b2; })(it, list, labelMode)) +
           "</span></button>"
         );
       })
@@ -2301,7 +2301,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
       esc(reason) +
       "</div>" +
       '<div class="opt__acts">' +
-      (date === dayDate(0)
+      (true
         ? '<button class="btn btn--primary btn--sm" data-wear="' +
           i +
           '">' +
@@ -2820,7 +2820,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
       '<div class="page-head"><h1>' +
       esc(t("closet")) +
       "</h1><p>" +
-      ITEMS.filter(function (i) { return !i.accessory; }).length +
+      ITEMS.length +
       " " +
       esc(t("itemsCount")) +
       (ITEMS.filter(function (i) {
@@ -2852,7 +2852,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
           return k === "all" || ITEMS.some(FILTERS[k]);
         })
         .map(function (k) {
-          var n = k === "all" ? Object.keys(FILTERS).filter(function (k2) { return k2 !== "all"; }).reduce(function (s, k2) { return s + ITEMS.filter(FILTERS[k2]).length; }, 0) : ITEMS.filter(FILTERS[k]).length;
+          var n = ITEMS.filter(FILTERS[k]).length;
           return (
             '<button class="fchip ' +
             (filter === k ? "is-on" : "") +
@@ -3157,7 +3157,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
       '<span class="tag tag--wash">' + esc(t("stateWash")) + ": " + nWash + "</span>" +
       "</div></div>";
     h +=
-      '<div class="card card--flat"><p class="muted">' +
+      '<div class="card card--flat" style="' + (nWash > 0 ? '' : 'display:none') + '"><p class="muted">' +
       esc(t("washResetHint")) +
       '</p><button class="btn btn--sm" data-washreset="1">' +
       esc(t("washReset")) +
@@ -3844,10 +3844,10 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
       var ids = [o.ids.top, o.ids.hidden, o.ids.bottom, o.ids.outer, o.ids.shoes].filter(
         Boolean,
       );
-      S.log[dayDate(0)] = {
+      S.log[res.date] = {
         ids: ids,
         sig: sigOf(o.ids),
-        occ: occFor(dayDate(0)).id,
+        occ: occFor(res.date).id,
       };
       S.history[sigOf(o.ids)] = cycleDate(dayOffset);
       ids.forEach(function (id) {
