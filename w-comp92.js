@@ -71,7 +71,7 @@
     var box = document.getElementById('fitbox');
     if (!box) return;
     var sel = current();
-    var alone = !sel.top && !sel.bottom && !sel.under && !sel.shoes;
+    var alone = (!sel.top || sel.top === 'p01') && !sel.bottom && !sel.under && !sel.shoes;
     var jacket = (sel.outer && STATES[sel.outer] && alone) ? sel.outer : null;
     var k = jacket ? (state[jacket] || 'open') : '';
     var src = jacket ? STATES[jacket][k] : fullFor(sel);
@@ -127,7 +127,7 @@
       } else { drawEmpty(); }
     }
     box.insertBefore(wrap, box.firstChild);
-    if (jacket) box.insertAdjacentHTML('beforeend', stateBlock(jacket));
+    if (jacket) { box.insertAdjacentHTML('beforeend', stateBlock(jacket)); var _rs = box.querySelectorAll('.dw-states'); for (var _rq = 0; _rq < _rs.length - 1; _rq++) _rs[_rq].remove(); }
     hideNative(box);
   }
 
