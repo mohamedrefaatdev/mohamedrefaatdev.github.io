@@ -110,7 +110,7 @@
     var like = nav.querySelector('button');
     if (like) btn.className = like.className;
     btn.innerHTML = (like && like.querySelector('svg')) ? like.querySelector('svg').outerHTML : '';
-    btn.appendChild(document.createTextNode('المشتريات'));
+    var bsp = document.createElement('span'); bsp.setAttribute('data-en', 'Purchases'); bsp.textContent = 'المشتريات'; btn.appendChild(bsp);
     nav.insertBefore(btn, nav.children[1] || null);
 
     var st = document.createElement('style');
