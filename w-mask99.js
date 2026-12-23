@@ -5,7 +5,7 @@
   var imgB = new Image(), imgU = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgL.onload = function () { ready++; };
   imgB.src = './w-base488.png'; imgU.src = './atlas_uppers10.png'; imgL.src = './atlas_lowers2.png';
-  var cache = {};
+  var cache = {}; function sealCanvas(tc) { var w = CW, h = UH, cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d'); var s = document.createElement('canvas'); s.width = w; s.height = h; var sg = s.getContext('2d'); sg.drawImage(tc, 0, 0); var d = sg.getImageData(0, 0, w, h).data; g.fillStyle = '#000'; for (var y = 0; y < h; y++) { if (d[(y * w + 160) * 4 + 3] !== 0) continue; var a = 160, b = 160; while (a > 0 && d[(y * w + a - 1) * 4 + 3] === 0) a--; while (b < w - 1 && d[(y * w + b + 1) * 4 + 3] === 0) b++; if (a > 0 && b < w - 1 && d[(y * w + a - 1) * 4 + 3] > 0 && d[(y * w + b + 1) * 4 + 3] > 0) g.fillRect(a, y, b - a + 1, 1); } return cv; }
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   var lowOkCache = null;
   function lowOk() {
@@ -101,7 +101,7 @@
       for (k = 0; k < tiles.length - 1; k++) {
         var cg = tiles[k].c.getContext('2d');
         cg.globalCompositeOperation = 'destination-in';
-        cg.drawImage(filledMask(outerTile, imgB), 0, 0);
+        cg.drawImage(filledMask(outerTile, sealCanvas(outerTile)), 0, 0);
         cg.globalCompositeOperation = 'source-over';
       }
     }
@@ -110,7 +110,7 @@
     cache[key] = c.toDataURL('image/png');
     return cache[key];
   }
-  window.__COMPOSE__ = compose; window.__SHOES_OK__ = function (b) { var okl = lowOk() || {}, out = []; for (var i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b === b && e.s && (!okl[i] || okl[i].ok)) out.push(e.s); } return out; };
+  window.__COMPOSE__ = compose; window.__SHOES_OK__ = function (b) { var okl = lowOk() || {}, out = []; for (var i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b === b && e.s && (!okl[i] || okl[i].ok)) out.push(e.s); } return out; }; setTimeout(function () { var e2 = document.querySelector('.fitthumb.is-on[data-fitpick="bottom"]'); if (e2) e2.click(); }, 400);
 /* hidden pieces are filtered at the data level in w-app40.js (HIDDEN_IDS) */
   function sel() {
     var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
