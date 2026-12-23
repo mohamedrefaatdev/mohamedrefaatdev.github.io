@@ -421,7 +421,7 @@
     var BY = itemsById();
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
-      if (i >= want.length) { card.style.display = 'none'; continue; }
+      if (i >= want.length) { if (!card.classList.contains('opt--4')) card.style.display = 'none'; continue; }
       card.style.display = '';
       var k = want[i];
       var pcv = (i === 0 && typeof window.__PICKCARD__ === 'function') ? window.__PICKCARD__() : '';
