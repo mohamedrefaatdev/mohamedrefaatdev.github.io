@@ -5,7 +5,7 @@
   var imgB = new Image(), imgU = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgL.onload = function () { ready++; };
   imgB.src = './w-base488.png'; imgU.src = './atlas_uppers10.png'; imgL.src = './atlas_lowers2.png';
-  var cache = {}; function sealCanvas(tc) { var w = CW, h = UH, cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d'); var s = document.createElement('canvas'); s.width = w; s.height = h; var sg = s.getContext('2d'); sg.drawImage(tc, 0, 0); var d = sg.getImageData(0, 0, w, h).data; g.fillStyle = '#000'; for (var y = 0; y < h; y++) { if (d[(y * w + 160) * 4 + 3] !== 0) continue; var a = 160, b = 160; while (a > 0 && d[(y * w + a - 1) * 4 + 3] === 0) a--; while (b < w - 1 && d[(y * w + b + 1) * 4 + 3] === 0) b++; if (a > 0 && b < w - 1 && d[(y * w + a - 1) * 4 + 3] > 0 && d[(y * w + b + 1) * 4 + 3] > 0) g.fillRect(a, y, b - a + 1, 1); } return cv; }
+  var cache = {}; function growTile(cv, r) { var w = cv.width, h = cv.height, g = cv.getContext('2d'); var id = g.getImageData(0, 0, w, h), d = id.data; var m = new Uint8Array(w * h); for (var i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] > 0 ? 1 : 0; var cur = m; for (var s = 0; s < r; s++) { var nx = new Uint8Array(w * h); for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var idx = y * w + x; if (cur[idx]) { nx[idx] = 1; continue; } var best = -1; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var yy = y + dy, xx = x + dx; if (yy >= 0 && yy < h && xx >= 0 && xx < w && cur[yy * w + xx]) best = yy * w + xx; } if (best >= 0) { nx[idx] = 1; d[idx * 4] = d[best * 4]; d[idx * 4 + 1] = d[best * 4 + 1]; d[idx * 4 + 2] = d[best * 4 + 2]; d[idx * 4 + 3] = 255; } } cur = nx; } g.putImageData(id, 0, 0); return cv; }
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
   var lowOkCache = null;
   function lowOk() {
@@ -61,7 +61,7 @@
   }
   function compose(top, bottom, outer, shoes, under, noAuto) {
     if (!bottom || ready < 3) return '';
-    if (outer && !top && !noAuto) top = 'p01';
+    if (outer && !top) top = 'p01';
     var ids = [], tiles = [], maxCuff = 0, k, t;
     if (under) ids.push(under);
     if (top) ids.push(top);
@@ -79,7 +79,7 @@
     g.drawImage(imgB, 0, 0);
     for (k = 0; k < tiles.length; k++) {
       var tc = document.createElement('canvas'); tc.width = CW; tc.height = UH;
-      var tg = tc.getContext('2d'); tg.drawImage(imgU, 0, tiles[k].y, CW, UH, 0, 0, CW, UH);
+      var tg = tc.getContext('2d'); tg.drawImage(imgU, 0, tiles[k].y, CW, UH, 0, 0, CW, UH); if (tiles[k].id === 'p01') growTile(tc, 3);
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
