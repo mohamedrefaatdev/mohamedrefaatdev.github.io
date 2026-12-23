@@ -32,6 +32,33 @@
     var okl = lowOk() || {}; var best = null, bestBg = 1e9; for (i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b !== b) continue; var stt = okl[i]; if (stt && !stt.ok) continue; if (e.s === s) return e; if (e.s) { var sc2 = stt ? stt.bg : 0; if (sc2 < bestBg) { bestBg = sc2; best = e; } } if (!e.s && !fb) fb = e; }
     return best || fb;
   }
+  function filledMask(tileCanvas) {
+    var w = CW, h = UH;
+    var t2 = document.createElement('canvas'); t2.width = w; t2.height = h;
+    var g2 = t2.getContext('2d');
+    g2.drawImage(tileCanvas, 0, 0);
+    var id = g2.getImageData(0, 0, w, h), d = id.data;
+    var outside = new Uint8Array(w * h), stack = [];
+    for (var x = 0; x < w; x++) { stack.push(x); stack.push((h - 1) * w + x); }
+    for (var y = 0; y < h; y++) { stack.push(y * w); stack.push(y * w + w - 1); }
+    while (stack.length) {
+      var i = stack.pop();
+      if (outside[i] || d[i * 4 + 3] > 0) continue;
+      outside[i] = 1;
+      var cx = i % w, cy = (i - cx) / w;
+      if (cx > 0) stack.push(i - 1);
+      if (cx < w - 1) stack.push(i + 1);
+      if (cy > 0) stack.push(i - w);
+      if (cy < h - 1) stack.push(i + w);
+    }
+    for (var j = 0; j < w * h; j++) {
+      var a = d[j * 4 + 3];
+      d[j * 4] = 0; d[j * 4 + 1] = 0; d[j * 4 + 2] = 0;
+      d[j * 4 + 3] = (a > 0 || !outside[j]) ? 255 : 0;
+    }
+    g2.putImageData(id, 0, 0);
+    return t2;
+  }
   function compose(top, bottom, outer, shoes, under) {
     if (!bottom || ready < 3) return '';
     if (outer && !top) top = 'p01';
@@ -74,7 +101,7 @@
       for (k = 0; k < tiles.length - 1; k++) {
         var cg = tiles[k].c.getContext('2d');
         cg.globalCompositeOperation = 'destination-in';
-        cg.drawImage(tiles[tiles.length - 1].c, 0, 0);
+        cg.drawImage(filledMask(tiles[tiles.length - 1].c), 0, 0);
         cg.globalCompositeOperation = 'source-over';
       }
     }
