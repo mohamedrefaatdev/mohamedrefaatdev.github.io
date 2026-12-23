@@ -105,7 +105,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
         cg.globalCompositeOperation = 'source-over';
       }
     }
-    var _ex = lowExact(bottom, shoes || ''); if (!_ex && shoes && lowFileImgs[shoes]) { g.drawImage(lowFileImgs[shoes], 0, LT, CW, LH); } else if (shoes === '218191') { var _lc = document.createElement('canvas'); _lc.width = CW; _lc.height = LH; var _lg = _lc.getContext('2d'); _lg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); keyBg(_lc, 34); g.drawImage(_lc, 0, LT); } else { g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH); }
+    var _ex = lowExact(bottom, shoes || ''); if (!_ex && shoes && lowFileImgs[shoes]) { var _fc = document.createElement('canvas'); _fc.width = CW; _fc.height = LH; var _fg = _fc.getContext('2d'); _fg.drawImage(lowFileImgs[shoes], 0, 0, CW, LH); keyBg(_fc, 44); g.drawImage(_fc, 0, LT); } else if (shoes === '218191') { var _lc = document.createElement('canvas'); _lc.width = CW; _lc.height = LH; var _lg = _lc.getContext('2d'); _lg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); keyBg(_lc, 34); g.drawImage(_lc, 0, LT); } else { g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH); }
     for (k = 0; k < tiles.length; k++) g.drawImage(tiles[k].c, 0, 0);
     cache[key] = c.toDataURL('image/png');
     return cache[key];
