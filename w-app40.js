@@ -4389,7 +4389,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
     }
     var el = ev.target.closest ? ev.target.closest("[data-fitpick]") : null;
     if (!el) return;
-    if (el.classList && el.classList.contains("is-blocked")) {
+    if (el.classList && (el.classList.contains("is-blocked") || el.classList.contains("is-no"))) {
       toast(t(el.getAttribute("data-blocked") === "image" ? "fitBlockedImage" : "fitBlockedColour"));
       return;
     }
