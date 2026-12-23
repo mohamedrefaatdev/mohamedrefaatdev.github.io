@@ -77,21 +77,7 @@
         cg.globalCompositeOperation = 'source-over';
       }
     }
-    var lw = document.createElement('canvas'); lw.width = CW; lw.height = LH;
-    var lwg = lw.getContext('2d');
-    lwg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH);
-    try {
-      var FB = 8, imd = lwg.getImageData(0, 0, CW, FB), dd = imd.data;
-      for (var yy = 0; yy < FB; yy++) {
-        var ff = (yy + 1) / (FB + 1);
-        for (var xx = 0; xx < CW; xx++) {
-          var oo = (yy * CW + xx) * 4;
-          if (Math.abs(dd[oo] - 220) + Math.abs(dd[oo + 1] - 218) + Math.abs(dd[oo + 2] - 229) < 30) dd[oo + 3] = Math.round(dd[oo + 3] * ff);
-        }
-      }
-      lwg.putImageData(imd, 0, 0);
-    } catch (e) {}
-    g.drawImage(lw, 0, LT);
+    g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
     for (k = 0; k < tiles.length; k++) g.drawImage(tiles[k].c, 0, 0);
     cache[key] = c.toDataURL('image/png');
     return cache[key];
