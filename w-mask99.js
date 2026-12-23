@@ -7,10 +7,30 @@
   imgB.src = './w-base488.png'; imgU.src = './atlas_uppers10.png'; imgL.src = './atlas_lowers2.png';
   var cache = {};
   function upFor(id) { for (var i = 0; i < UP.length; i++) if (UP[i].id === id) return UP[i]; return null; }
+  var lowOkCache = null;
+  function lowOk() {
+    if (lowOkCache) return lowOkCache;
+    if (!imgL.complete || !imgL.naturalWidth) return null;
+    var cv = document.createElement('canvas'); cv.width = CW; cv.height = LH;
+    var cx = cv.getContext('2d');
+    var m = {};
+    for (var i = 0; i < LOW.length; i++) {
+      cx.clearRect(0, 0, CW, LH);
+      cx.drawImage(imgL, 0, LOW[i].y, CW, LH, 0, 0, CW, LH);
+      var d = cx.getImageData(0, 0, CW, LH).data;
+      var n = 0;
+      for (var p = 0; p < d.length; p += 64) {
+        if (Math.abs(d[p] - 220) + Math.abs(d[p + 1] - 218) + Math.abs(d[p + 2] - 229) > 25) n++;
+      }
+      m[i] = n > 40;
+    }
+    lowOkCache = m;
+    return m;
+  }
   function lowFor(b, s) {
     var i, fb = null, any = null;
-    for (i = 0; i < LOW.length; i++) if (LOW[i].b === b) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s) fb = LOW[i]; if (!any) any = LOW[i]; }
-    return fb || any;
+    var okl = lowOk() || {}; for (i = 0; i < LOW.length; i++) if (LOW[i].b === b && (okl[i] === undefined ? true : okl[i])) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s && !fb) fb = LOW[i]; if (!any && LOW[i].s) any = LOW[i]; }
+    return any || fb;
   }
   function compose(top, bottom, outer, shoes, under) {
     if (!bottom || ready < 3) return '';
