@@ -59,9 +59,9 @@
     g2.putImageData(id, 0, 0);
     return t2;
   }
-  function compose(top, bottom, outer, shoes, under) {
+  function compose(top, bottom, outer, shoes, under, noAuto) {
     if (!bottom || ready < 3) return '';
-    if (outer && !top) top = 'p01';
+    if (outer && !top && !noAuto) top = 'p01';
     var ids = [], tiles = [], maxCuff = 0, k, t;
     if (under) ids.push(under);
     if (top) ids.push(top);
@@ -127,7 +127,7 @@
     if (!s.bottom) s.bottom = DEF.bottom;
     if (!s.shoes) s.shoes = DEF.shoes;
     if (picked) { try { localStorage.setItem('wmask-last', JSON.stringify({ top: s.top || '', bottom: s.bottom || '', outer: s.outer || '', shoes: s.shoes || '' })); } catch (e) {} }
-    var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || '');
+    var _tn = document.querySelector('.fitthumb.is-on[data-fitpick="top"]'); var _noAuto = !!(_tn && _tn.classList.contains('fitthumb--none')); var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || '', _noAuto);
     var mine = box.querySelector('.maskcard');
     if (!url) { if (mine) mine.remove(); box.removeAttribute('data-masksig'); return; }
     if (box.getAttribute('data-masksig') === url && mine) return;
