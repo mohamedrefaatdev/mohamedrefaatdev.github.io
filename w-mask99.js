@@ -18,19 +18,19 @@
       cx.clearRect(0, 0, CW, LH);
       cx.drawImage(imgL, 0, LOW[i].y, CW, LH, 0, 0, CW, LH);
       var d = cx.getImageData(0, 0, CW, LH).data;
-      var n = 0;
+      var n = 0, bgS = 0, bgN = 0;
       for (var p = 0; p < d.length; p += 64) {
-        if (Math.abs(d[p] - 220) + Math.abs(d[p + 1] - 218) + Math.abs(d[p + 2] - 229) > 25) n++;
+        var qx = (p / 4) % CW, qy = Math.floor((p / 4) / CW); if (qy < 6 || qy > LH - 7 || qx < 6 || qx > CW - 7) { bgS += Math.abs(d[p] - 220) + Math.abs(d[p + 1] - 218) + Math.abs(d[p + 2] - 229); bgN++; } if (Math.abs(d[p] - 220) + Math.abs(d[p + 1] - 218) + Math.abs(d[p + 2] - 229) > 25) n++;
       }
-      m[i] = n > 40;
+      m[i] = { ok: n > 40, bg: bgN ? bgS / bgN : 999 };
     }
     lowOkCache = m;
     return m;
   }
   function lowFor(b, s) {
     var i, fb = null, any = null;
-    var okl = lowOk() || {}; for (i = 0; i < LOW.length; i++) if (LOW[i].b === b && (okl[i] === undefined ? true : okl[i])) { if (LOW[i].s === s) return LOW[i]; if (!LOW[i].s && !fb) fb = LOW[i]; if (!any && LOW[i].s) any = LOW[i]; }
-    return any || fb;
+    var okl = lowOk() || {}; var best = null, bestBg = 1e9; for (i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b !== b) continue; var stt = okl[i]; if (stt && !stt.ok) continue; if (e.s === s) return e; if (e.s) { var sc2 = stt ? stt.bg : 0; if (sc2 < bestBg) { bestBg = sc2; best = e; } } if (!e.s && !fb) fb = e; }
+    return best || fb;
   }
   function compose(top, bottom, outer, shoes, under) {
     if (!bottom || ready < 3) return '';
