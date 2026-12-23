@@ -34,6 +34,7 @@
   }
   function compose(top, bottom, outer, shoes, under) {
     if (!bottom || ready < 3) return '';
+    if (outer && !top) top = 'p01';
     var ids = [], tiles = [], maxCuff = 0, k, t;
     if (under) ids.push(under);
     if (top) ids.push(top);
