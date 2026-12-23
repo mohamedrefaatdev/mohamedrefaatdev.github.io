@@ -4413,7 +4413,7 @@ var HALF = window.__HALF__;
     if (fb) fb.innerHTML = fitHTML(fitSel) + ruleNote(fitSel);
     /* لو غيّرت القطعة العلوية، صف «الطبقة اللي فوق» بيتعاد بناؤه:
        البلوفر بياخد سويت شيرت/هودي فوقه، وغيره لأ */
-    if (slot === "top" || slot === "under" || slot === "outer") {
+    if (slot === "top" || slot === "under" || slot === "outer" || slot === "bottom") {
       var pk = document.querySelector(".fitpicks");
       if (pk) {
         var L2 = fitList();
