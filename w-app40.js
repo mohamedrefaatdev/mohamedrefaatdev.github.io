@@ -2049,7 +2049,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
           '" src="' +
           thumbOf(it) +
           '" alt="" loading="lazy"></span><span class="fitthumb__n">' +
-          esc((function (a2, l2, m2) { var b2 = pickLabel2(a2, l2, m2); if (m2 === "color") { var dp = (l2 || []).filter(function (o3) { return o3.color === a2.color; }); if (dp.length > 1) return b2 + " · " + itShort(a2); } return b2; })(it, list, labelMode)) +
+          esc((function (a2, l2, m2) { var b2 = pickLabel2(a2, l2, m2); if (m2 === "color") { var dp = (l2 || []).filter(function (o3) { return o3.color === a2.color; }); if (dp.length > 1) { var lab = b2 + " · " + itShort(a2); var st = dp.filter(function (o3) { return itShort(o3) === itShort(a2); }); if (st.length > 1) { var ix = 0; for (var q = 0; q < st.length; q++) if (st[q].id === a2.id) { ix = q + 1; break; } lab += " " + ix; } return lab; } } return b2; })(it, list, labelMode)) +
           "</span></button>"
         );
       })
