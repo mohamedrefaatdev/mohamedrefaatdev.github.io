@@ -1975,7 +1975,7 @@ var HALF = window.__HALF__;
     else if (isHalfSleeve(_tsel) || _tsel.type === "sweatshirt" || _tsel.type === "hoodie")
       unders = ITEMS.filter(function (i) { return isPull(i); });
     if (fitSel.under && !unders.some(function (i) { return i.id === fitSel.under; })) fitSel.under = null;
-    if (!fitSel.bottom && bots[0]) fitSel.bottom = bots[0].id;
+    if (!fitSel.bottom && bots[0]) fitSel.bottom = bots[0].id; var _okS = (window.__SHOES_OK__ && fitSel.bottom) ? window.__SHOES_OK__(fitSel.bottom) : null; if (_okS && _okS.length && _okS.length <= 6) { sho = sho.filter(function (i) { return _okS.indexOf(i.id) >= 0; }); if (fitSel.shoes && _okS.indexOf(fitSel.shoes) < 0) fitSel.shoes = null; }
     return { under: unders, top: tops, bottom: bots, outer: outs, shoes: sho };
   }
   /* التجربة حرة: مفيش أي منع لوني. المنع الوحيد إن التركيبة ملهاش صورة */
