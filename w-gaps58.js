@@ -99,7 +99,7 @@
     wrap.appendChild(h);
 
     var sub = document.createElement('p');
-    sub.textContent = 'قطع لو دخلت الدولاب هتفتح تنسيقات جديدة. دوس على أي واحدة تشوف صورها.';
+    sub.textContent = 'قطع لو دخلت الدولاب هتفتح تنسيقات جديدة.';
     sub.style.cssText = 'margin:0 0 12px;font-size:12.5px;color:#6b7269;line-height:1.7';
     wrap.appendChild(sub);
 
