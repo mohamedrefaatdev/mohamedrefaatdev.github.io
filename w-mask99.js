@@ -83,7 +83,7 @@
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
-    if (tiles.length > 1 && !outer) {
+    if (tiles.length > 1) {
       var lo = tiles[tiles.length - 1];
       var ex = document.createElement('canvas'); ex.width = CW; ex.height = UH;
       var eg = ex.getContext('2d');
@@ -97,7 +97,7 @@
       }
       tiles[tiles.length - 1].c = ex;
     }
-    if (outer && tiles.length > 1) {
+    if (false && outer && tiles.length > 1) {
       for (k = 0; k < tiles.length - 1; k++) {
         var cg = tiles[k].c.getContext('2d');
         cg.globalCompositeOperation = 'destination-in';
