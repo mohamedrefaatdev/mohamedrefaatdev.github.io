@@ -2,7 +2,7 @@
    لأن مفيش صور حالة غير للجاكيت 218195، والكارت مش بيتغير بالزرار. بنشيل أي صف حالات. */
 (function () {
   function strip() {
-    var rows = document.querySelectorAll('[data-stackrow], .dw-states');
+    var rows = document.querySelectorAll('[data-stackrow], .dw-states, #dw-states, .dw-st-row');
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
       if (r && r.parentNode) r.parentNode.removeChild(r);
