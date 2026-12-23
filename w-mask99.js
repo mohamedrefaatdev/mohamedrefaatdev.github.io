@@ -32,11 +32,11 @@
     var okl = lowOk() || {}; var best = null, bestBg = 1e9; for (i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b !== b) continue; var stt = okl[i]; if (stt && !stt.ok) continue; if (e.s === s) return e; if (e.s) { var sc2 = stt ? stt.bg : 0; if (sc2 < bestBg) { bestBg = sc2; best = e; } } if (!e.s && !fb) fb = e; }
     return best || fb;
   }
-  function filledMask(tileCanvas) {
+  function filledMask(tileCanvas, extra) {
     var w = CW, h = UH;
     var t2 = document.createElement('canvas'); t2.width = w; t2.height = h;
     var g2 = t2.getContext('2d');
-    g2.drawImage(tileCanvas, 0, 0);
+    g2.drawImage(tileCanvas, 0, 0); if (extra) g2.drawImage(extra, 0, 0);
     var id = g2.getImageData(0, 0, w, h), d = id.data;
     var outside = new Uint8Array(w * h), stack = [];
     for (var x = 0; x < w; x++) { stack.push(x); stack.push((h - 1) * w + x); }
@@ -83,7 +83,7 @@
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
-    if (tiles.length > 1) {
+    var outerTile = tiles[tiles.length - 1].c; if (tiles.length > 1) {
       var lo = tiles[tiles.length - 1];
       var ex = document.createElement('canvas'); ex.width = CW; ex.height = UH;
       var eg = ex.getContext('2d');
@@ -97,11 +97,11 @@
       }
       tiles[tiles.length - 1].c = ex;
     }
-    if (false && outer && tiles.length > 1) {
+    if (outer && tiles.length > 1) {
       for (k = 0; k < tiles.length - 1; k++) {
         var cg = tiles[k].c.getContext('2d');
         cg.globalCompositeOperation = 'destination-in';
-        cg.drawImage(filledMask(tiles[tiles.length - 1].c), 0, 0);
+        cg.drawImage(filledMask(outerTile, imgB), 0, 0);
         cg.globalCompositeOperation = 'source-over';
       }
     }
@@ -110,7 +110,7 @@
     cache[key] = c.toDataURL('image/png');
     return cache[key];
   }
-  window.__COMPOSE__ = compose;
+  window.__COMPOSE__ = compose; window.__SHOES_OK__ = function (b) { var okl = lowOk() || {}, out = []; for (var i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b === b && e.s && (!okl[i] || okl[i].ok)) out.push(e.s); } return out; };
 /* hidden pieces are filtered at the data level in w-app40.js (HIDDEN_IDS) */
   function sel() {
     var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
