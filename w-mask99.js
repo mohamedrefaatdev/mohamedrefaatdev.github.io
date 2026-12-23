@@ -79,7 +79,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
     g.drawImage(imgB, 0, 0);
     for (k = 0; k < tiles.length; k++) {
       var tc = document.createElement('canvas'); tc.width = CW; tc.height = UH;
-if (tiles[k].id === 'p01') { growTile(tc, 3); growTop(tc, 2, 160); }
+      var tg = tc.getContext('2d'); tg.drawImage(imgU, 0, tiles[k].y, CW, UH, 0, 0, CW, UH); if (tiles[k].id === 'p01') growTile(tc, 3);
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
