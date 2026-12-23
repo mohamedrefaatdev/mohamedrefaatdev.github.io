@@ -105,7 +105,7 @@ function sealCanvas(tc) { var w = CW, h = UH, cv = document.createElement('canva
         cg.globalCompositeOperation = 'source-over';
       }
     }
-    g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH);
+    if (shoes === '218191') { var _lc = document.createElement('canvas'); _lc.width = CW; _lc.height = LH; var _lg = _lc.getContext('2d'); _lg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); keyBg(_lc, 34); g.drawImage(_lc, 0, LT); } else { g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH); }
     for (k = 0; k < tiles.length; k++) g.drawImage(tiles[k].c, 0, 0);
     cache[key] = c.toDataURL('image/png');
     return cache[key];
