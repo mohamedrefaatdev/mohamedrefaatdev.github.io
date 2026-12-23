@@ -1772,7 +1772,7 @@
   function mockOf(it) {
     return (it && (it.mock || cleanOf(it) || it.url || it.photo)) || "";
   }
-var HALF = window.__HALF__;
+var HALF = window.__HALF__; function pickLabel(it, list, mode) { var base = mode === "color" ? D.name("color", it.color, lang) : itShort(it); if (mode === "color") return base; var same = (list || []).filter(function (o) { return itShort(o) === base; }); if (same.length < 2) return base; var k = 0; for (var i = 0; i < same.length; i++) if (same[i].id === it.id) { k = i + 1; break; } return base + " " + k; } document.addEventListener('error', function (ev) { var t = ev.target; if (t && t.tagName === 'IMG' && !t.getAttribute('data-missing')) { t.setAttribute('data-missing', '1'); t.alt = 'صورة ناقصة'; t.style.background = 'repeating-linear-gradient(45deg,#f2f2f2,#f2f2f2 5px,#dcdcdc 5px,#dcdcdc 10px)'; t.style.minHeight = '40px'; } }, true);
   function isPull(it) { return !!(it && (it.type === "pullover" || it.type === "sweater")); }
   function isHalfSleeve(it) { return !!(it && it.sleeve === "short"); }
   function layersOf(ids) { return [ids.under, ids.top, ids.outer].filter(Boolean); }
@@ -2049,7 +2049,7 @@ var HALF = window.__HALF__;
           '" src="' +
           thumbOf(it) +
           '" alt="" loading="lazy"></span><span class="fitthumb__n">' +
-          esc(labelMode === "color" ? D.name("color", it.color, lang) : itShort(it)) +
+          esc(pickLabel(it, list, labelMode)) +
           "</span></button>"
         );
       })
