@@ -1982,8 +1982,8 @@ var HALF = window.__HALF__;
   function underBlocked(L) {
     var t = fitSel.top ? BY_ID[fitSel.top] : null, b = {};
     (L.under || []).forEach(function (it) {
-      if (t && !pairImg(t.id, it.id)) b[it.id] = "image";
-      else if (!t && !soloImg(it.id)) b[it.id] = "image";
+      if (false) b[it.id] = "image";
+      else if (false) b[it.id] = "image";
     });
     return b;
   }
