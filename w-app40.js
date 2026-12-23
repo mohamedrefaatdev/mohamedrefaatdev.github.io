@@ -1450,7 +1450,7 @@
     }
   }
   /* ---------- حذف القطع من الدولاب ---------- */
-  var HIDDEN_IDS = [];
+  var HIDDEN_IDS = []; var NO_RENDER = { p22: 1, p23: 1, "218211": 1, p27: 1 };
   function applyRemoved() {
     if (!S.removed) S.removed = [];
     /* قطع الدولاب الأصلية + القطع اللي ضافها هو — الحذف بيشيل اللي هو عايزه بس */
@@ -2029,7 +2029,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
     row += list
       .map(function (it) {
         var on = it.id === cur,
-          bl = !!(blocked && blocked[it.id]);
+          bl = !!(blocked && blocked[it.id]) || !!NO_RENDER[it.id];
         return (
           '<button type="button" class="fitthumb' +
           (on ? " is-on" : "") +
@@ -2041,7 +2041,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
           '" aria-pressed="' +
           (on ? "true" : "false") +
           '"' +
-          (bl ? ' aria-disabled="true" data-blocked="' + blocked[it.id] + '"' : "") +
+          (bl ? ' aria-disabled="true" data-blocked="' + (blocked && blocked[it.id] ? blocked[it.id] : "image") + '"' : "") +
           ' title="' +
           esc(itLabel(it)) +
           '"><span class="fitthumb__ph"><img class="' +
