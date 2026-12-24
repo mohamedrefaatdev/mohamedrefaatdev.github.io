@@ -385,9 +385,9 @@
     f.setAttribute('data-outer', p[2]); f.setAttribute('data-shoes', p[3]);
     /* the page's own paint() is the single writer of this image; it asks __PICKSRC__ first */
     var _composed = String(src).indexOf('data:image') === 0;
-    var _fit = _composed ? 'object-fit:contain;background:#DCDAE5' : 'object-fit:cover';
+    var _fit = _composed ? 'width:100%;aspect-ratio:2/3;object-fit:contain;background:#DCDAE5' : 'width:100%;height:auto;object-fit:contain';
     /* كارت متعمل من الطبقات: إحنا اللي بنحط صورته، لأن paint بتاعة الصفحة مبتعرفهاش */
-    if (_composed || !card.classList.contains('opt')) f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;' + _fit + ';border-radius:18px">';
+    if (_composed || !card.classList.contains('opt')) f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;' + _fit + ';border-radius:18px">';
     var pieces = card.querySelector('.pieces');
     if (pieces) {
       var html = '';
