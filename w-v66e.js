@@ -2,7 +2,60 @@
 (function () {
   var UP = [{"id":"218200","y":0,"cuff":259},{"id":"218205","y":330,"cuff":252},{"id":"218209","y":660,"cuff":258},{"id":"218211","y":990,"cuff":304},{"id":"218214","y":1320,"cuff":252},{"id":"218215","y":1650,"cuff":256},{"id":"218232","y":1980,"cuff":256},{"id":"218233","y":2310,"cuff":258},{"id":"n05","y":2640,"cuff":257},{"id":"n07","y":2970,"cuff":157},{"id":"p01","y":3300,"cuff":154},{"id":"p02","y":3630,"cuff":256},{"id":"p03","y":3960,"cuff":159},{"id":"p04","y":4290,"cuff":253},{"id":"p05","y":4620,"cuff":155},{"id":"p06","y":4950,"cuff":259},{"id":"p07","y":5280,"cuff":254},{"id":"p11","y":5610,"cuff":154},{"id":"p12","y":5940,"cuff":257},{"id":"p13","y":6270,"cuff":254},{"id":"p14","y":6600,"cuff":257},{"id":"p15","y":6930,"cuff":258},{"id":"p21","y":7260,"cuff":156},{"id":"p22","y":7590,"cuff":157},{"id":"p23","y":7920,"cuff":150},{"id":"p24","y":8250,"cuff":158},{"id":"p25","y":8580,"cuff":156},{"id":"p26","y":8910,"cuff":257},{"id":"p27","y":9240,"cuff":304},{"id":"218195","y":9570,"cuff":249},{"id":"p09","y":9900,"cuff":293}], LOW = [{"b":"218197","s":"","y":0},{"b":"218197","s":"218190","y":320},{"b":"218197","s":"218191","y":640},{"b":"218197","s":"218192","y":960},{"b":"218197","s":"218193","y":1280},{"b":"218197","s":"n01","y":1600},{"b":"218197","s":"n02","y":1920},{"b":"218197","s":"n03","y":2240},{"b":"218198","s":"","y":2560},{"b":"218198","s":"218190","y":2880},{"b":"218198","s":"218191","y":3200},{"b":"218198","s":"218192","y":3520},{"b":"218198","s":"218193","y":3840},{"b":"218198","s":"n01","y":4160},{"b":"218198","s":"n02","y":4480},{"b":"218198","s":"n03","y":4800},{"b":"n04","s":"","y":5120},{"b":"n04","s":"218191","y":5440},{"b":"n04","s":"n01","y":5760},{"b":"n04","s":"n02","y":6080},{"b":"n04","s":"n03","y":6400},{"b":"p08","s":"218190","y":6720},{"b":"p08","s":"218191","y":7040},{"b":"p08","s":"218192","y":7360},{"b":"p08","s":"218193","y":7680},{"b":"p08","s":"n01","y":8000},{"b":"p08","s":"n02","y":8320},{"b":"p08","s":"n03","y":8640},{"b":"p10","s":"218190","y":8960},{"b":"p10","s":"218191","y":9280},{"b":"p10","s":"218192","y":9600},{"b":"p10","s":"218193","y":9920},{"b":"p10","s":"n01","y":10240},{"b":"p10","s":"n02","y":10560},{"b":"p10","s":"n03","y":10880},{"b":"p18","s":"218191","y":11200},{"b":"p18","s":"n01","y":11520},{"b":"p18","s":"n02","y":11840},{"b":"p18","s":"n03","y":12160},{"b":"p19","s":"218191","y":12480},{"b":"p19","s":"n01","y":12800},{"b":"p19","s":"n02","y":13120},{"b":"p19","s":"n03","y":13440},{"b":"p20","s":"218191","y":13760},{"b":"p20","s":"n01","y":14080},{"b":"p20","s":"n02","y":14400},{"b":"p20","s":"n03","y":14720}];
   var CW = 320, CH = 620, LT = 244, LH = 320, UH = 330, WALL = '#DCDAE5';
-  var imgB = new Image(), imgU = new Image(), imgU2 = new Image(), imgJC = new Image(), imgL = new Image(), ready = 0;
+  /* test: pullover under a short-sleeve top - sleeve hem row measured from each top's own tile */
+  var SHORT_HEM = { p01: 197, p05: 188, p11: 192, p21: 196, p22: 196, p23: 205, p24: 200, p25: 190, n07: 205 };
+  var PULLS = { p26: 1, p27: 1, '218214': 1, '218205': 1, '218200': 1 };
+  /* test: neckline row measured from each top's tile (last row of neck skin in the centre columns) */
+  var NECK_ROW = { p01: 121, p05: 125, p11: 117, p21: 119, p22: 126, p23: 126, p24: 122, p25: 122, n07: 116, p02: 114 };
+  function openCollar(tc, neckRow, underCanvas) {
+    var band = 26;
+    var y0 = Math.max(0, neckRow - band), hh = neckRow - y0;
+    if (hh <= 0) return;
+    var g2 = tc.getContext('2d');
+    var id = g2.getImageData(0, y0, CW, hh), d = id.data;
+    var u = underCanvas.getContext('2d').getImageData(0, y0, CW, hh).data;
+    var m = new Uint8Array(CW * hh), m2 = new Uint8Array(CW * hh);
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      var ur = u[i], ug = u[i + 1], ub = u[i + 2], ua = u[i + 3];
+      if (ua < 200) continue;
+      if (ub > ur + 8) continue;                       /* wall behind the pullover */
+      var uSkin = ur > 110 && ur > ug && ug >= ub && (ur - ub) > 20;
+      if (uSkin) continue;                             /* pullover's own neck skin */
+      m[i / 4] = 1;
+    }
+    for (var y = 0; y < hh; y++) for (var x = 0; x < CW; x++) {
+      if (!m[y * CW + x]) continue;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var yy = y + dy, xx = x + dx;
+        if (yy < 0 || yy >= hh || xx < 0 || xx >= CW) continue;
+        m2[yy * CW + xx] = 1;
+      }
+    }
+    for (var j = 0; j < CW * hh; j++) if (m2[j]) d[j * 4 + 3] = 0;
+    g2.putImageData(id, 0, y0);
+  }
+  function openArmBand(tc, hem) {
+    var g2 = tc.getContext('2d');
+    var h = UH - hem;
+    var id = g2.getImageData(0, hem, CW, h), d = id.data;
+    var m = new Uint8Array(CW * h), m2 = new Uint8Array(CW * h);
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      var r = d[i], gg = d[i + 1], b = d[i + 2];
+      if (r > 110 && r > gg && gg >= b && (r - b) > 20) m[i / 4] = 1;
+    }
+    for (var y = 0; y < h; y++) for (var x = 0; x < CW; x++) {
+      if (!m[y * CW + x]) continue;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+        var yy = y + dy, xx = x + dx;
+        if (yy < 0 || yy >= h || xx < 0 || xx >= CW) continue;
+        m2[yy * CW + xx] = 1;
+      }
+    }
+    for (var j = 0; j < CW * h; j++) if (m2[j]) d[j * 4 + 3] = 0;
+    g2.putImageData(id, 0, hem);
+  }  var imgB = new Image(), imgU = new Image(), imgU2 = new Image(), imgJC = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgU2.onload = imgJC.onload = imgL.onload = function () { ready++; };
   function pngBack(im, png) { im.onerror = function () { im.onerror = null; im.src = png; }; }
   imgB.src = './w-base488.png';
@@ -132,6 +185,11 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
           if (_dd[_o] < 70 && _dd[_o + 1] < 70 && _dd[_o + 2] < 75) _dd[_o + 3] = 0;
         }
         tg.putImageData(_kd, 0, _J);
+      }
+      if (under && PULLS[under] && top && tiles[k].id === top && !useJC) {
+        var _underTile = null; for (var _q = 0; _q < tiles.length; _q++) if (tiles[_q].id === under) _underTile = tiles[_q].c;
+        if (SHORT_HEM[top] !== undefined) openArmBand(tc, SHORT_HEM[top]);
+        if (_underTile && SHORT_HEM[top] !== undefined && NECK_ROW[top] !== undefined) openCollar(tc, NECK_ROW[top], _underTile);
       }
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
