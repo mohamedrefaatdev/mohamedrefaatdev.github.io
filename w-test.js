@@ -187,16 +187,15 @@ for (var _y2 = 0; _y2 < _H2; _y2++) for (var _x2 = 0; _x2 < CW; _x2++) { var _q2
       function _isk(r, g2, b2, a) { return a > 140 && r > 90 && (r - b2) > 18 && r >= g2 - 2 && g2 >= b2 - 2; }
       for (var _y9 = _wb; _y9 < _Hh; _y9++) for (var _x9 = 0; _x9 < _W; _x9++) { var _p9 = (_y9 * _W + _x9) * 4;
         if (_dd[_p9 + 3] > 0 && _isk(_dd[_p9], _dd[_p9 + 1], _dd[_p9 + 2], _dd[_p9 + 3])) { _kd[_y9 * _W + _x9] = 1; _sk2++; } }
-      for (var _y9 = _wb; _y9 < _Hh; _y9++) for (var _x9 = 0; _x9 < _W; _x9++) { if (!_kd[_y9 * _W + _x9]) continue;
-        var _l9 = -1, _r9 = -1, _k9;
-        for (_k9 = _x9 - 1; _k9 >= 0; _k9--) { if (!_kd[_y9 * _W + _k9] && _dd[(_y9 * _W + _k9) * 4 + 3] > 0) { _l9 = _k9; break; } }
-        for (_k9 = _x9 + 1; _k9 < _W; _k9++) { if (!_kd[_y9 * _W + _k9] && _dd[(_y9 * _W + _k9) * 4 + 3] > 0) { _r9 = _k9; break; } }
-        var _q9 = (_y9 * _W + _x9) * 4;
-        if (_l9 >= 0 && _r9 >= 0) { var _t9 = (_x9 - _l9) / (_r9 - _l9), _c9;
-          for (_c9 = 0; _c9 < 3; _c9++) _dd[_q9 + _c9] = _dd[(_y9 * _W + _l9) * 4 + _c9] * (1 - _t9) + _dd[(_y9 * _W + _r9) * 4 + _c9] * _t9; }
-        else if (_l9 >= 0) { for (_c9 = 0; _c9 < 3; _c9++) _dd[_q9 + _c9] = _dd[(_y9 * _W + _l9) * 4 + _c9]; }
-        else if (_r9 >= 0) { for (_c9 = 0; _c9 < 3; _c9++) _dd[_q9 + _c9] = _dd[(_y9 * _W + _r9) * 4 + _c9]; }
-        else { _dd[_q9 + 3] = 0; } }
+      for (var _pass = 0; _pass < 24; _pass++) { var _chg = 0;
+        for (var _y9 = _wb; _y9 < _Hh; _y9++) for (var _x9 = 0; _x9 < _W; _x9++) { var _ii = _y9 * _W + _x9;
+          if (!_kd[_ii]) continue; var _n = 0, _s0 = 0, _s1 = 0, _s2 = 0;
+          for (var _d8 = 0; _d8 < 4; _d8++) { var _yy = _y9 + (_d8 === 0 ? -1 : _d8 === 1 ? 1 : 0), _xx = _x9 + (_d8 === 2 ? -1 : _d8 === 3 ? 1 : 0);
+            if (_yy < _wb || _yy >= _Hh || _xx < 0 || _xx >= _W) continue; var _jj = _yy * _W + _xx; if (_kd[_jj]) continue;
+            var _pj = _jj * 4; if (_dd[_pj + 3] < 8) continue; _s0 += _dd[_pj]; _s1 += _dd[_pj + 1]; _s2 += _dd[_pj + 2]; _n++; }
+          if (!_n) continue; var _pi = _ii * 4;
+          _dd[_pi] = _s0 / _n; _dd[_pi + 1] = _s1 / _n; _dd[_pi + 2] = _s2 / _n; _dd[_pi + 3] = 255; _kd[_ii] = 0; _chg++; }
+        if (!_chg) break; }
       _pg.putImageData(_pid, 0, 0); window.__LOWKEY__ = _sk2; })();
     var _ly = Math.max(0, _lty - _wb);
     window.__WBV__ = _wb;
