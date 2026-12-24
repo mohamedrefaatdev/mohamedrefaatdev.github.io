@@ -121,6 +121,46 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
     }
     g.putImageData(reg, 0, JY);
   }
+  /* test: waist seam tone correction - only on backdrop pixels, flood from the tile edges */
+  var SEAM_ROWS = 20, SEAM_R = 26, SEAM_G = 21, SEAM_B = 19;
+  function seamTone(cv, lty) {
+    var g2 = cv.getContext('2d');
+    var H2 = Math.min(LH, 90);
+    var id = g2.getImageData(0, 0, CW, H2), d = id.data;
+    var first = Math.max(0, Math.min(H2 - 1, Math.round(UH - (lty || 0))));
+    
+    var yEnd = Math.min(H2, first + SEAM_ROWS);
+    var n = CW * (yEnd - first);
+    var back = new Uint8Array(n), stack = [];
+    function idx(x, y) { return (y - first) * CW + x; }
+    function push(x, y) {
+      if (x < 0 || y < first || y >= yEnd || x >= CW) return;
+      var i2 = idx(x, y);
+      if (back[i2]) return;
+      var p = (y * CW + x) * 4;
+      if (d[p + 3] < 250) return;
+      var r = d[p], gg = d[p + 1], b = d[p + 2];
+      var ref = d[(y * CW + 4) * 4], refg = d[(y * CW + 4) * 4 + 1], refb = d[(y * CW + 4) * 4 + 2];
+      if (Math.abs(r - ref) + Math.abs(gg - refg) + Math.abs(b - refb) > 40) return;
+      back[i2] = 1; stack.push([x, y]);
+    }
+    for (var yy = first; yy < yEnd; yy++) { push(0, yy); push(CW - 1, yy); }
+    while (stack.length) {
+      var q = stack.pop(), qx = q[0], qy = q[1];
+      push(qx - 1, qy); push(qx + 1, qy); push(qx, qy - 1); push(qx, qy + 1);
+    }
+    for (var yy2 = first; yy2 < yEnd; yy2++) {
+      var f = 1 - (yy2 - first) / SEAM_ROWS;
+      for (var xx = 0; xx < CW; xx++) {
+        if (!back[idx(xx, yy2)]) continue;
+        var p2 = (yy2 * CW + xx) * 4;
+        d[p2] = Math.max(0, d[p2] - SEAM_R * f);
+        d[p2 + 1] = Math.max(0, d[p2 + 1] - SEAM_G * f);
+        d[p2 + 2] = Math.max(0, d[p2 + 2] - SEAM_B * f);
+      }
+    }
+    g2.putImageData(id, 0, 0);
+  }
   function compose(top, bottom, outer, shoes, under, noAuto) {
     if (!bottom || ready < 3) return '';
     if (outer && !top && !under) top = 'p01'; var jr = -1, jimg = null; if (outer) { if (JSTATE === 'o' || JSTATE === 'h') { var _a = jAtlas(outer, JSTATE); var _tS = top || under; var _ti = TOPS.indexOf(_tS); if (_a && _a.complete && _a.naturalWidth && _ti >= 0) { jimg = _a; jr = _ti * 330; } } if (jr < 0 && JCROW.hasOwnProperty(outer)) { jimg = imgJC; jr = JCROW[outer]; } } var useJC = (jr >= 0 && jimg && jimg.complete && jimg.naturalWidth > 0);
@@ -194,6 +234,7 @@ var _ex = lowExact(bottom, shoes || '');
     else if (bottom === 'p08' && shoes === '218191' && p08Tile.complete && p08Tile.naturalWidth) { _lvg.drawImage(p08Tile, 0, 0, CW, LH); }
     else if (shoes === '218191') { _lvg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); keyBg(_lcv, 34); }
     else { _lvg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); }
+    seamTone(_lcv, _lty);
     g.drawImage(_lcv, 0, _lty);
     var _H2 = Math.min(110, LH), _wb = 0;
     var _lid = _lvg.getImageData(0, 0, CW, _H2), _ld = _lid.data;
