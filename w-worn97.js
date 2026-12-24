@@ -201,7 +201,6 @@
     host.innerHTML = h;
   }
 
-  /* ---------- keep worn pieces out of the suggestions ---------- */
   function cardIds(opt) {
     var f = opt.querySelector(".figure[data-figure]") || opt.querySelector(".figure");
     if (!f) return [];
@@ -209,36 +208,228 @@
       .map(function (a) { return f.getAttribute(a); })
       .filter(function (v) { return v && v !== "-"; });
   }
-  function paintSuggestions() {
-    var view = document.getElementById("view-today");
-    if (!view) return;
-    var opts = view.querySelectorAll(".opt"), n = 0, total = 0;
-    for (var i = 0; i < opts.length; i++) {
-      var ids = cardIds(opts[i]);
-      if (!ids.length) continue;
-      total++;
-      var hit = ids.some(isOut);
-      if (hit) {
-        n++;
-        if (opts[i].getAttribute("data-w97") !== "1") opts[i].setAttribute("data-w97", "1");
-      } else if (opts[i].getAttribute("data-w97") === "1") {
-        opts[i].removeAttribute("data-w97");
+  /* ---------- the suggestion pool: worn pieces are dropped, cards backfill ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function cycleToday() {
+    /* the app's own four-day cycle: Saturday first */
+    var off = { 6: 0, 0: -1, 1: -2, 2: -3, 3: 3, 4: 2, 5: 1 }[new Date().getDay()];
+    var start = new Date();
+    start.setDate(start.getDate() + (off === undefined ? 0 : off));
+    var t = ymd(new Date());
+    for (var k = 0; k < 4; k++) {
+      var d = new Date(start.getTime());
+      d.setDate(d.getDate() + k);
+      if (ymd(d) === t) return ymd(d);
+    }
+    return ymd(start);
+  }
+  function occOf(s, d) {
+    if (s.planDay && s.planDay[d] && s.planDay[d].occ) return s.planDay[d].occ;
+    try { return new Date(d + "T00:00:00").getDay() === 6 ? "hospital" : "day"; } catch (e) { return "day"; }
+  }
+  function sigOf(ids) {
+    return (ids.top || "") + "|" + (ids.bottom || "") + "|" + (ids.outer || "-") +
+      (ids.under ? "|" + ids.under : "") + (ids.hidden ? "|" + ids.hidden : "");
+  }
+  function currentView() {
+    var on = document.querySelector(".tab.is-on");
+    return on ? on.getAttribute("data-view") : "";
+  }
+  function reloadKeepView() {
+    try {
+      sessionStorage.setItem("w97view", currentView());
+      sessionStorage.setItem("w97y", String(window.scrollY || 0));
+    } catch (e) {}
+    location.reload();
+  }
+  function restoreView() {
+    try {
+      var v = sessionStorage.getItem("w97view");
+      var y = parseInt(sessionStorage.getItem("w97y") || "0", 10);
+      sessionStorage.removeItem("w97view");
+      sessionStorage.removeItem("w97y");
+      if (v) { var b = document.querySelector('.tab[data-view="' + v + '"]'); if (b) b.click(); }
+      if (y) setTimeout(function () { window.scrollTo(0, y); }, 500);
+    } catch (e) {}
+  }
+  /* write the app's own state and reload, so its memory and the log agree with what he tapped */
+  function markIds(list) {
+    var ids = list.filter(Boolean);
+    if (!ids.length) return;
+    var s = read(APPKEY);
+    s.log = s.log || {}; s.history = s.history || {}; s.blocked = s.blocked || {};
+    var d = cycleToday();
+    var by = itemsById();
+    var o = { top: "", bottom: "", outer: "", under: "", hidden: "" };
+    if (ids[0]) o.top = ids[0];
+    if (ids[1]) o.bottom = ids[1];
+    if (ids[2]) o.outer = ids[2];
+    if (ids[3]) o.shoes = ids[3];
+    s.log[d] = { ids: ids.slice(), sig: sigOf(o), occ: occOf(s, d) };
+    s.history[sigOf(o)] = d;
+    for (var i = 0; i < ids.length; i++) {
+      s.blocked[ids[i]] = s.blocked[ids[i]] || {};
+      s.blocked[ids[i]].dirty = true;
+      if (by[ids[i]] && by[ids[i]].needsIron) s.blocked[ids[i]].iron = true;
+    }
+    write(APPKEY, s);
+    var m = read(MYKEY), t = todayKey(), cur = m[t] || [];
+    for (var j = 0; j < ids.length; j++) if (cur.indexOf(ids[j]) < 0) cur.push(ids[j]);
+    m[t] = cur;
+    write(MYKEY, m);
+    reloadKeepView();
+  }
+  function wornSet() {
+    var b = blocked(), o = {};
+    Object.keys(b).forEach(function (id) {
+      var f = b[id];
+      if (f && (f.dirty || f.wash || f.iron)) o[id] = 1;
+    });
+    return o;
+  }
+  /* every outfit the page can actually draw, best first: pre-rendered photos first,
+     then outfits the page can compose, so a worn piece never leaves a gap */
+  function candidatePool() {
+    var R = window.__RULES__ || {}, by = itemsById();
+    var out = [], seen = {};
+    function ok(top, bottom, outer, shoe) {
+      var t = by[top], b = by[bottom], o = outer ? by[outer] : null, sh = shoe ? by[shoe] : null;
+      if (!t || !b) return false;
+      try {
+        if (R.comboOK && !R.comboOK(t, b, o)) return false;
+        if (R.compatOK && !R.compatOK(t, b, sh)) return false;
+        if (R.outfitRuleOK && !R.outfitRuleOK([t.color, b.color, o ? o.color : null])) return false;
+        if (R.outfitColourOK && !R.outfitColourOK([t.color, b.color, o ? o.color : null, sh ? sh.color : null])) return false;
+        if (R.suggestColourOK && !R.suggestColourOK(t, b, o, sh)) return false;
+      } catch (e) {}
+      return true;
+    }
+    var F = window.__FULL__ || {};
+    Object.keys(F).forEach(function (k) {
+      var p = k.split("|");
+      if (!ok(p[0], p[1], p[2], p[3])) return;
+      var key = [p[0], p[1], p[2] || "", p[3] || ""].join("|");
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({
+        key: key, src: F[k],
+        ids: { top: p[0], bottom: p[1], outer: p[2] || "", shoes: p[3] || "" },
+        top: by[p[0]], bottom: by[p[1]], outer: p[2] ? by[p[2]] : null, shoe: p[3] ? by[p[3]] : null,
+        score: R.comboScore ? (R.comboScore(by[p[0]], by[p[1]], p[2] ? by[p[2]] : null, p[3] ? by[p[3]] : null) || 0) : 0
+      });
+    });
+    out.sort(function (a, b) { return b.score - a.score || (a.key < b.key ? -1 : 1); });
+    return out;
+  }
+  /* composed outfits, built only when the pre-rendered ones cannot cover a gap */
+  function composePool(worn, used, want) {
+    var R = window.__RULES__ || {}, items = (window.__WDATA__ && window.__WDATA__.items) || [];
+    var tops = items.filter(function (i) { return ["tshirt", "shirt", "polo", "pullover", "sweatshirt", "hoodie"].indexOf(i.type) >= 0; });
+    var bots = items.filter(function (i) { return i.type === "trousers"; });
+    var shoes = items.filter(function (i) { return i.type === "shoes"; });
+    var out = [], tries = 0;
+    for (var b = 0; b < bots.length && out.length < want; b++) {
+      if (worn[bots[b].id] || used[bots[b].id]) continue;
+      for (var t = 0; t < tops.length && out.length < want; t++) {
+        if (worn[tops[t].id] || used[tops[t].id]) continue;
+        for (var s = 0; s < shoes.length && out.length < want; s++) {
+          if (worn[shoes[s].id] || used[shoes[s].id]) continue;
+          if (++tries > 160) return out;
+          var top = tops[t], bot = bots[b], sh = shoes[s];
+          try {
+            if (R.comboOK && !R.comboOK(top, bot, null)) continue;
+            if (R.compatOK && !R.compatOK(top, bot, sh)) continue;
+            if (R.outfitRuleOK && !R.outfitRuleOK([top.color, bot.color, null])) continue;
+            if (R.outfitColourOK && !R.outfitColourOK([top.color, bot.color, null, sh.color])) continue;
+            if (R.suggestColourOK && !R.suggestColourOK(top, bot, null, sh)) continue;
+            if (R.suggestRulesOK && !R.suggestRulesOK(top, bot, null, sh)) continue;
+          } catch (e) {}
+          var src = "";
+          try { src = window.__COMPOSE__ ? window.__COMPOSE__(top.id, bot.id, "", sh.id, "") : ""; } catch (e) { src = ""; }
+          if (!src || src.indexOf("data:image") !== 0) continue;
+          out.push({
+            key: [top.id, bot.id, "", sh.id].join("|"), src: src,
+            ids: { top: top.id, bottom: bot.id, outer: "", shoes: sh.id },
+            top: top, bottom: bot, outer: null, shoe: sh,
+            score: R.comboScore ? (R.comboScore(top, bot, null, sh) || 0) : 0
+          });
+        }
       }
     }
-    var note = view.querySelector(".w97__excl");
-    if (!n) { if (note && note.parentNode) note.parentNode.removeChild(note); return; }
-    if (!note) {
-      note = document.createElement("p");
-      note.className = "note w97__excl";
-      var optsBox = view.querySelector(".opts");
-      if (optsBox && optsBox.parentNode) optsBox.parentNode.insertBefore(note, optsBox.nextSibling);
-      else view.appendChild(note);
+    return out;
+  }
+  function pieceMarkup(cand) {
+    var by = itemsById();
+    function one(id, label) {
+      var it = by[id];
+      if (!it) return "";
+      var src = it.url || it.photo || it.mock || "";
+      var col = it.color ? (it.color_ar || it.color) : "";
+      return '<div class="piece"><div class="piece__ph"><img src="' + esc(src) + '" alt="' + esc(it.name_ar || "") + '"></div>' +
+        '<div class="piece__lbl">' + esc(label) + "<b>" + esc(col) + "</b></div></div>";
     }
-    note.textContent = n === total
-      ? L("كل الاقتراحات فيها قطع محتاجة غسيل. دوس «اتغسلت» على القطعة ترجع للاقتراحات.",
-          "Every suggestion uses a piece that needs a wash. Tap Washed on the piece to bring it back.")
-      : L("استبعدنا " + n + " اقتراح فيها قطع محتاجة غسيل. هترجع لما تدوس «اتغسلت».",
-          n + " suggestions hidden: they use pieces that need a wash. They come back once you tap Washed.");
+    var h = one(cand.ids.top, L("فوق", "Top")) + one(cand.ids.bottom, L("تحت", "Bottom"));
+    if (cand.ids.outer) {
+      var ot = by[cand.ids.outer];
+      var lab = ot && (ot.type === "sweatshirt" || ot.type === "hoodie") ? L("هودي/سويت", "Sweatshirt") : L("فوقيه", "Outer");
+      h += one(cand.ids.outer, lab);
+    }
+    if (cand.ids.shoes) h += one(cand.ids.shoes, L("كوتشي", "Shoes"));
+    return h;
+  }
+  function replaceCard(card, cand) {
+    var f = card.querySelector(".figure");
+    if (!f) return;
+    f.setAttribute("data-top", cand.ids.top);
+    f.setAttribute("data-bottom", cand.ids.bottom);
+    f.setAttribute("data-outer", cand.ids.outer || "");
+    f.setAttribute("data-shoes", cand.ids.shoes || "");
+    f.innerHTML = '<img class="fullfig" alt="" src="' + esc(cand.src) +
+      '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+    var pieces = card.querySelector(".pieces");
+    if (pieces) pieces.innerHTML = pieceMarkup(cand);
+    var sig = [cand.ids.top, cand.ids.bottom, cand.ids.outer || "-"].join("|");
+    var btns = card.querySelectorAll("[data-like],[data-dislike]");
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute("data-sig", sig);
+    card.setAttribute("data-w97ids", [cand.ids.top, cand.ids.bottom, cand.ids.outer, cand.ids.shoes].filter(Boolean).join(","));
+    card.removeAttribute("data-w97");
+    card.style.display = "";
+  }
+  function paintToday() {
+    var view = document.getElementById("view-today");
+    if (!view) return;
+    var cards = [].slice.call(view.querySelectorAll(".opt"));
+    if (!cards.length) return;
+    var worn = wornSet(), used = {}, need = [];
+    for (var i = 0; i < cards.length; i++) {
+      var ids = cardIds(cards[i]);
+      if (!ids.length) continue;
+      var bad = false;
+      for (var j = 0; j < ids.length; j++) if (worn[ids[j]]) bad = true;
+      if (bad) need.push(cards[i]);
+      else for (var k = 0; k < ids.length; k++) used[ids[k]] = 1;
+    }
+    if (!need.length) return;
+    function usable(c) {
+      var list = [c.ids.top, c.ids.bottom, c.ids.outer, c.ids.shoes].filter(Boolean);
+      for (var m = 0; m < list.length; m++) if (worn[list[m]] || used[list[m]]) return false;
+      return true;
+    }
+    var pool = candidatePool().filter(usable);
+    if (pool.length < need.length) pool = pool.concat(composePool(worn, used, need.length + 2).filter(usable));
+    for (var q = 0; q < need.length; q++) {
+      var cand = null;
+      for (var w = 0; w < pool.length; w++) { if (usable(pool[w])) { cand = pool[w]; break; } }
+      if (!cand) {
+        var fresh = composePool(worn, used, 3).filter(usable);
+        cand = fresh[0] || null;
+        if (cand) pool = pool.concat(fresh);
+      }
+      if (!cand) { need[q].setAttribute("data-w97", "1"); continue; }
+      [cand.ids.top, cand.ids.bottom, cand.ids.outer, cand.ids.shoes].forEach(function (id) { if (id) used[id] = 1; });
+      replaceCard(need[q], cand);
+    }
   }
 
   /* ---------- needs-wash marker on the pieces in the closet ---------- */
@@ -293,13 +484,22 @@
     paintCard();
     paintTiles();
     paintSheet();
-    paintSuggestions();
+    paintToday();
   }
 
   /* ---------- events ---------- */
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+    var wear = t.closest("[data-wear]");
+    if (wear && wear.closest("#view-today")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var card = wear.closest(".opt");
+      var ids = card ? cardIds(card) : [];
+      if (ids.length) markIds(ids);
+      return;
+    }
     var tile = t.closest("[data-w97tilewash]");
     if (tile) {
       ev.preventDefault();
@@ -337,6 +537,7 @@
   var raf = 0;
   function boot() {
     style();
+    restoreView();
     refresh();
     try {
       new MutationObserver(function () {
@@ -348,6 +549,7 @@
     setTimeout(refresh, 1800);
     setTimeout(refresh, 3500);
   }
+  try { window.__W97__ = { pool: candidatePool, paint: paintToday, worn: wornSet, mark: markIds, cards: cardIds }; } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
