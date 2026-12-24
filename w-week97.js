@@ -23,11 +23,14 @@
   function photoOf(id) { var it = itemsById()[id]; return it ? (it.photo || it.url || it.mock || "") : ""; }
 
   /* ---------- week: Saturday first ---------- */
+  /* نفس بداية الأسبوع اللي تابات الأيام ماشية عليها (SAT_OFFSET في الصفحة):
+     السبت/الأحد/الاثنين/الثلاثاء = سبت نفس الأسبوع، والأربع/الخميس/الجمعة = السبت الجاي.
+     قبل كده كان بياخد سبت الأسبوع الميلادي، فكان بيعرض أسبوع خلص والتابات على الأسبوع اللي جاي. */
+  var SAT_OFFSET = { 6: 0, 0: -1, 1: -2, 2: -3, 3: 3, 4: 2, 5: 1 };
   function weekStart() {
     var d = new Date(); d.setHours(0, 0, 0, 0);
-    var dow = d.getDay();               /* 0 Sun .. 6 Sat */
-    var back = (dow + 1) % 7;           /* Sat -> 0, Sun -> 1, ... Fri -> 6 */
-    d.setDate(d.getDate() - back);
+    var off = SAT_OFFSET[d.getDay()];
+    d.setDate(d.getDate() + (off === undefined ? 0 : off));
     return d;
   }
   function weekDays() {
