@@ -124,6 +124,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
   /* test: waist seam tone correction - only on backdrop pixels, flood from the tile edges */
   var SEAM_ROWS = 20, SEAM_R = 26, SEAM_G = 21, SEAM_B = 19;
   function seamTone(cv) {
+    window.__SEAMCALLS__ = (window.__SEAMCALLS__||0) + 1;
     var g2 = cv.getContext('2d');
     var H2 = Math.min(LH, 70);
     var id = g2.getImageData(0, 0, CW, H2), d = id.data;
@@ -131,6 +132,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
     for (var y = 0; y < H2 && first < 0; y++) {
       for (var x = 0; x < CW; x++) { if (d[(y * CW + x) * 4 + 3] > 250) { first = y; break; } }
     }
+    window.__SEAMFIRST__ = first;
     if (first < 0) return;
     var yEnd = Math.min(H2, first + SEAM_ROWS);
     var n = CW * (yEnd - first);
@@ -162,6 +164,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
         d[p2 + 2] = Math.max(0, d[p2 + 2] - SEAM_B * f);
       }
     }
+    window.__SEAMPAINT__ = back.reduce ? back.reduce(function(a,b){return a+b;},0) : -1;
     g2.putImageData(id, 0, 0);
   }
   function compose(top, bottom, outer, shoes, under, noAuto) {
