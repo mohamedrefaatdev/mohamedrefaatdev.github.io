@@ -551,6 +551,7 @@
     if (WEEKPLAN && WEEKKEY === key0) return WEEKPLAN;
     var all = [];
     keys.forEach(function (k) { all.push({ k: k, q: keyScore(k), ids: k.split("|"), studio: true }); });
+    try { window.__WEEKPOOL__ = keys.length; } catch (e) {}
     var usedSigs = {}, days = [];
     /* الطبقة الفوقية عندنا في ٣ صور كاملة بس: بنوزعها على أبرد الأيام، يوم واحد لكل يوم،
        واليوم اللي ملهاش نصيب مابيتعرضش عليه طقم بجاكيت عشان مفيش تكرار في نفس الأسبوع */
@@ -573,14 +574,13 @@
       }).filter(function (r) { return r.fit > -90; })
         .sort(function (a, b) { return (a.tier - b.tier) || ((b.x.q + b.fit * 2) - (a.x.q + a.fit * 2)) || (a.x.k < b.x.k ? -1 : 1); });
       var pick = [], dayTB = {}, dayTop = {}, usedOuter = 0;
-      for (var pz = 0; pz < 3 && pick.length < 3; pz++) {
+      for (var pz = 0; pz < 2 && pick.length < 3; pz++) {
         for (var i = 0; i < ranked.length && pick.length < 3; i++) {
           var r = ranked[i], x = r.x;
           /* الطقم = العلوي + البنطلون + الطبقة الفوقية + الجزمة: الصورة الكاملة بجزمة تانية طقم تاني */
           var sig = x.ids[0] + '|' + x.ids[1] + '|' + (x.ids[2] || '') + '|' + (x.ids[3] || '');
-          if (pz < 2 && usedSigs[sig]) continue;      /* الأول: طقم ما اتلبسش الأسبوع ده */
-          if (pz < 2 && dayTop[x.ids[0]]) continue;   /* وبعدين: نفس القطعة العلوية مسموحة لو مفيش بديل */
-          if (pz === 2 && dayTop[x.ids[0]]) continue; /* التكرار آخر حل، ومش بنفس القطعة العلوية في نفس اليوم */
+          if (usedSigs[sig]) continue;                /* مفيش طقم بيتكرر في نفس الأسبوع، نهائي */
+          if (pz === 0 && dayTop[x.ids[0]]) continue; /* الأول: قطع علوية مختلفة في نفس اليوم */
           if (x.ids[2] && usedOuter >= budget) continue;
           var tb = x.ids[0] + '|' + x.ids[1];
           if (dayTB[tb]) continue;
