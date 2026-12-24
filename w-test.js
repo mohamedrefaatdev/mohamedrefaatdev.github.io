@@ -183,6 +183,21 @@ for (var _y2 = 0; _y2 < _H2; _y2++) for (var _x2 = 0; _x2 < CW; _x2++) { var _q2
         for (var _dy = -1; _dy <= 1; _dy++) for (var _dx = -1; _dx <= 1; _dx++) { var _yy0 = _y0 + _dy, _xx0 = _x0 + _dx; if (_yy0 < 0 || _yy0 >= _H2 || _xx0 < 0 || _xx0 >= CW) continue; _s0 += _a0[_yy0 * CW + _xx0]; _n0++; }
         _pid[(_y0 * CW + _x0) * 4 + 3] = Math.round(_s0 / _n0); } })();
     _pg.putImageData(_pid, 0, 0);
+    (function(){ var _W = CW, _Hh = _H2, _dd = _pd, _kd = new Uint8Array(_W * _Hh), _sk2 = 0;
+      function _isk(r, g2, b2, a) { return a > 140 && r > 90 && (r - b2) > 18 && r >= g2 - 2 && g2 >= b2 - 2; }
+      for (var _y9 = _wb; _y9 < _Hh; _y9++) for (var _x9 = 0; _x9 < _W; _x9++) { var _p9 = (_y9 * _W + _x9) * 4;
+        if (_dd[_p9 + 3] > 0 && _isk(_dd[_p9], _dd[_p9 + 1], _dd[_p9 + 2], _dd[_p9 + 3])) { _kd[_y9 * _W + _x9] = 1; _sk2++; } }
+      for (var _y9 = _wb; _y9 < _Hh; _y9++) for (var _x9 = 0; _x9 < _W; _x9++) { if (!_kd[_y9 * _W + _x9]) continue;
+        var _l9 = -1, _r9 = -1, _k9;
+        for (_k9 = _x9 - 1; _k9 >= 0; _k9--) { if (!_kd[_y9 * _W + _k9] && _dd[(_y9 * _W + _k9) * 4 + 3] > 0) { _l9 = _k9; break; } }
+        for (_k9 = _x9 + 1; _k9 < _W; _k9++) { if (!_kd[_y9 * _W + _k9] && _dd[(_y9 * _W + _k9) * 4 + 3] > 0) { _r9 = _k9; break; } }
+        var _q9 = (_y9 * _W + _x9) * 4;
+        if (_l9 >= 0 && _r9 >= 0) { var _t9 = (_x9 - _l9) / (_r9 - _l9), _c9;
+          for (_c9 = 0; _c9 < 3; _c9++) _dd[_q9 + _c9] = _dd[(_y9 * _W + _l9) * 4 + _c9] * (1 - _t9) + _dd[(_y9 * _W + _r9) * 4 + _c9] * _t9; }
+        else if (_l9 >= 0) { for (_c9 = 0; _c9 < 3; _c9++) _dd[_q9 + _c9] = _dd[(_y9 * _W + _l9) * 4 + _c9]; }
+        else if (_r9 >= 0) { for (_c9 = 0; _c9 < 3; _c9++) _dd[_q9 + _c9] = _dd[(_y9 * _W + _r9) * 4 + _c9]; }
+        else { _dd[_q9 + 3] = 0; } }
+      _pg.putImageData(_pid, 0, 0); window.__LOWKEY__ = _sk2; })();
     var _ly = Math.max(0, _lty - _wb);
     window.__WBV__ = _wb;
     var _JY = Math.max(1, Math.min(_Jm, CH - 41));
