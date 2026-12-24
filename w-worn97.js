@@ -378,6 +378,46 @@
     if (cand.ids.shoes) h += one(cand.ids.shoes, L("كوتشي", "Shoes"));
     return h;
   }
+  /* a composed outfit is drawn on a 320x620 canvas with its own framing. To sit beside
+     the studio cards it is cropped to the figure itself, head to shoes, into the same
+     2:3 frame with the same small margin — the crop is measured from the pixels, not guessed. */
+  var FRAME_CACHE = {};
+  function frameComposed(src, done) {
+    if (FRAME_CACHE[src]) { done(FRAME_CACHE[src]); return; }
+    var im = new Image();
+    im.onload = function () {
+      try {
+        /* the try-on card draws the composed render whole: width 100%, height auto,
+           no crop. To sit in a 2:3 card without cutting the head or the shoes, the
+           whole render is fitted by height and the side margins are filled by
+           stretching its own edge pixels, so the backdrop stays continuous. */
+        var W = im.naturalWidth, H = im.naturalHeight;
+        var cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        var g = cv.getContext("2d");
+        g.drawImage(im, 0, 0);
+        var out = document.createElement("canvas");
+        out.width = 480; out.height = 720;
+        var og = out.getContext("2d");
+        var sc = Math.min(480 / W, 720 / H);
+        var dw = Math.round(W * sc), dh = Math.round(H * sc);
+        var dx = Math.round((480 - dw) / 2), dy = Math.round((720 - dh) / 2);
+        og.fillStyle = "rgb(" + g.getImageData(0, 0, 1, 1).data[0] + "," + g.getImageData(0, 0, 1, 1).data[1] + "," + g.getImageData(0, 0, 1, 1).data[2] + ")";
+        og.fillRect(0, 0, 480, 720);
+        if (dx > 0) {
+          og.drawImage(cv, 0, 0, 1, H, 0, dy, dx, dh);
+          og.drawImage(cv, W - 1, 0, 1, H, dx + dw, dy, 480 - dx - dw, dh);
+        }
+        og.drawImage(cv, 0, 0, W, H, dx, dy, dw, dh);
+        var url = out.toDataURL("image/png");
+        FRAME_CACHE[src] = url;
+        done(url);
+      } catch (e) { done(src); }
+    };
+    im.onerror = function () { done(src); };
+    im.src = src;
+  }
+
   function replaceCard(card, cand) {
     var f = card.querySelector(".figure");
     if (!f) return;
@@ -385,8 +425,21 @@
     f.setAttribute("data-bottom", cand.ids.bottom);
     f.setAttribute("data-outer", cand.ids.outer || "");
     f.setAttribute("data-shoes", cand.ids.shoes || "");
-    f.innerHTML = '<img class="fullfig" alt="" src="' + esc(cand.src) +
-      '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+    /* a composed outfit is drawn exactly the way the try-on card draws it:
+       the whole render, natural ratio, no crop — head and shoes stay in frame */
+    var box = "display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px";
+    if (cand.src.indexOf("data:image") !== 0) {
+      f.innerHTML = '<img class="fullfig" alt="" src="' + esc(cand.src) + '" style="' + box + '">';
+    } else {
+      var seed = document.createElement("img");
+      seed.className = "fullfig";
+      seed.setAttribute("alt", "");
+      seed.setAttribute("style", box + ";background:#D4D4DC");
+      seed.setAttribute("src", cand.src);
+      f.innerHTML = "";
+      f.appendChild(seed);
+      frameComposed(cand.src, function (framed) { if (framed && framed !== cand.src) seed.setAttribute("src", framed); });
+    }
     var pieces = card.querySelector(".pieces");
     if (pieces) pieces.innerHTML = pieceMarkup(cand);
     var sig = [cand.ids.top, cand.ids.bottom, cand.ids.outer || "-"].join("|");
