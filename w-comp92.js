@@ -376,14 +376,9 @@
     return [f.getAttribute('data-top') || '', f.getAttribute('data-bottom') || '', f.getAttribute('data-outer') || '', f.getAttribute('data-shoes') || ''].join('|');
   }
   function rewrite(card, key, src, BY, idx) {
-    try { if (idx === 0 && String(src).indexOf('data:') !== 0 && typeof window.__PICKCARD__ === 'function') { var pcx = window.__PICKCARD__(); if (pcx) src = pcx; } } catch (e) {}
+    /* الكارت بيعرض الطقم اللي الخطة اختارته هو بالظبط: صورته وقطعه وسببه من نفس المفتاح،
+       مفيش أي تدخّل من اللي مختاره في الهدوم عشان الصورة ماتختلفش مع القطع المكتوبة تحتها */
     var p = key.split('|');
-    var pcv0 = '';
-    try { pcv0 = (idx === 0 && typeof window.__PICKSRC__ === 'function') ? window.__PICKSRC__() : ''; } catch (e) {}
-    if (pcv0 && typeof window.__PICKSEL__ === 'function') {
-      var s0 = window.__PICKSEL__();
-      p = [s0.top || '', s0.bottom || '', s0.outer || '', s0.shoes || ''];
-    }
     var f = card.querySelector('.figure');
     if (!f) return;
     f.setAttribute('data-top', p[0]); f.setAttribute('data-bottom', p[1]);
@@ -578,12 +573,14 @@
       }).filter(function (r) { return r.fit > -90; })
         .sort(function (a, b) { return (a.tier - b.tier) || ((b.x.q + b.fit * 2) - (a.x.q + a.fit * 2)) || (a.x.k < b.x.k ? -1 : 1); });
       var pick = [], dayTB = {}, dayTop = {}, usedOuter = 0;
-      for (var pz = 0; pz < 2 && pick.length < 3; pz++) {
+      for (var pz = 0; pz < 3 && pick.length < 3; pz++) {
         for (var i = 0; i < ranked.length && pick.length < 3; i++) {
           var r = ranked[i], x = r.x;
-          var sig = x.ids[0] + '|' + x.ids[1] + '|' + (x.ids[2] || '');
-          if (pz === 0 && usedSigs[sig]) continue;
-          if (pz === 0 && dayTop[x.ids[0]]) continue;
+          /* الطقم = العلوي + البنطلون + الطبقة الفوقية + الجزمة: الصورة الكاملة بجزمة تانية طقم تاني */
+          var sig = x.ids[0] + '|' + x.ids[1] + '|' + (x.ids[2] || '') + '|' + (x.ids[3] || '');
+          if (pz < 2 && usedSigs[sig]) continue;      /* الأول: طقم ما اتلبسش الأسبوع ده */
+          if (pz < 2 && dayTop[x.ids[0]]) continue;   /* وبعدين: نفس القطعة العلوية مسموحة لو مفيش بديل */
+          if (pz === 2 && dayTop[x.ids[0]]) continue; /* التكرار آخر حل، ومش بنفس القطعة العلوية في نفس اليوم */
           if (x.ids[2] && usedOuter >= budget) continue;
           var tb = x.ids[0] + '|' + x.ids[1];
           if (dayTB[tb]) continue;
@@ -618,8 +615,7 @@
       if (i >= want.length) { if (!card.classList.contains('opt--4')) card.style.display = 'none'; continue; }
       card.style.display = '';
       var k = want[i].k;
-      var pcv = (i === 0 && typeof window.__PICKCARD__ === 'function') ? window.__PICKCARD__() : '';
-      var wantSrc = want[i].src || ((i === 0 && pcv) ? pcv : ((window.__PC__ && window.__PC__[k]) || FULL[k]));
+      var wantSrc = want[i].src || ((window.__PC__ && window.__PC__[k]) || FULL[k]);
       var curImg = card.querySelector('img.fullfig');
       if (curImg && curImg.getAttribute('src') === wantSrc) continue;
       if (busy) return;
