@@ -5,36 +5,7 @@
   /* test: pullover under a short-sleeve top - sleeve hem row measured from each top's own tile */
   var SHORT_HEM = { p01: 197, p05: 188, p11: 192, p21: 196, p22: 196, p23: 205, p24: 200, p25: 190, n07: 205 };
   var PULLS = { p26: 1, p27: 1, '218214': 1, '218205': 1, '218200': 1 };
-  /* test: neckline row measured from each top's tile (last row of neck skin in the centre columns) */
-  var NECK_ROW = { p01: 121, p05: 125, p11: 117, p21: 119, p22: 126, p23: 126, p24: 122, p25: 122, n07: 116, p02: 114 };
-  function openCollar(tc, neckRow, underCanvas) {
-    var band = 26;
-    var y0 = Math.max(0, neckRow - band), hh = neckRow - y0;
-    if (hh <= 0) return;
-    var g2 = tc.getContext('2d');
-    var id = g2.getImageData(0, y0, CW, hh), d = id.data;
-    var u = underCanvas.getContext('2d').getImageData(0, y0, CW, hh).data;
-    var m = new Uint8Array(CW * hh), m2 = new Uint8Array(CW * hh);
-    for (var i = 0; i < d.length; i += 4) {
-      if (d[i + 3] === 0) continue;
-      var ur = u[i], ug = u[i + 1], ub = u[i + 2], ua = u[i + 3];
-      if (ua < 200) continue;
-      if (ub > ur + 8) continue;                       /* wall behind the pullover */
-      var uSkin = ur > 110 && ur > ug && ug >= ub && (ur - ub) > 20;
-      if (uSkin) continue;                             /* pullover's own neck skin */
-      m[i / 4] = 1;
-    }
-    for (var y = 0; y < hh; y++) for (var x = 0; x < CW; x++) {
-      if (!m[y * CW + x]) continue;
-      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-        var yy = y + dy, xx = x + dx;
-        if (yy < 0 || yy >= hh || xx < 0 || xx >= CW) continue;
-        m2[yy * CW + xx] = 1;
-      }
-    }
-    for (var j = 0; j < CW * hh; j++) if (m2[j]) d[j * 4 + 3] = 0;
-    g2.putImageData(id, 0, y0);
-  }
+
   function openArmBand(tc, hem) {
     var g2 = tc.getContext('2d');
     var h = UH - hem;
@@ -189,7 +160,6 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
       if (under && PULLS[under] && top && tiles[k].id === top && !useJC) {
         var _underTile = null; for (var _q = 0; _q < tiles.length; _q++) if (tiles[_q].id === under) _underTile = tiles[_q].c;
         if (SHORT_HEM[top] !== undefined) openArmBand(tc, SHORT_HEM[top]);
-        if (_underTile && SHORT_HEM[top] !== undefined && NECK_ROW[top] !== undefined) openCollar(tc, NECK_ROW[top], _underTile);
       }
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
