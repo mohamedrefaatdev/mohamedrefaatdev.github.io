@@ -254,10 +254,10 @@ for (var _y2 = 0; _y2 < _H2; _y2++) for (var _x2 = 0; _x2 < CW; _x2++) { var _q2
       var _tk = 1.119, _tdx = -4, _tc = document.createElement('canvas'); _tc.width = CW; _tc.height = CH;
       var _tx = _tc.getContext('2d');
       _tx.translate(160 + _tdx, 330); _tx.scale(_tk, _tk); _tx.translate(-160, -330);
-      _tx.drawImage(window.__P01__, 0, 330, CW, 135, 0, 330, CW, 135);
-      var _td = _tx.getImageData(0, 330, CW, CH - 330), _tp = _td.data, _W = CW, _H = CH - 330, _cut = 0;
+      _tx.drawImage(window.__P01__, 0, 0, CW, 135, 0, 330, CW, 135);
+      var _td = _tx.getImageData(0, 330, CW, CH - 330), _tp = _td.data, _W = CW, _H = CH - 330, _cut = 0, _seen = 0;
       for (var _i = 0; _i < _tp.length; _i += 4) {
-        if (_tp[_i + 3] < 8) continue;
+        if (_tp[_i + 3] < 8) continue; _seen++;
         var _x = (_i / 4) % _W; if (_x >= 160) continue;
         if (0.3 * _tp[_i] + 0.6 * _tp[_i + 1] + 0.1 * _tp[_i + 2] > 110) continue;
         var _y = Math.floor((_i / 4) / _W), _edge = false;
@@ -268,7 +268,7 @@ for (var _y2 = 0; _y2 < _H2; _y2++) for (var _x2 = 0; _x2 < CW; _x2++) { var _q2
         if (_edge) { _tp[_i + 3] = 0; _cut++; } }
       _tx.putImageData(_td, 0, 330);
       g.drawImage(_tc, 0, 0);
-      window.__P01OK__ = [_tk, _tdx, _cut]; }
+      window.__P01OK__ = [_tk, _tdx, _cut, _seen]; }
     cache[key] = c.toDataURL('image/png');
     return cache[key];
   }
