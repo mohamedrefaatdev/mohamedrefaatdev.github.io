@@ -408,10 +408,38 @@
     }
   }
   var busy = false;
+  /* ---------- كل كارت لازم يبقى طقم قواعد الصفحة بتقبله ودرجته «كويس» على الأقل ---------- */
+  var GOOD_MIN = 32;
+  var KEYSCORE = {};
+  function keyScore(k) {
+    if (KEYSCORE[k] != null) return KEYSCORE[k];
+    var R = window.DW || window.__RULES__, BY = itemsById();
+    if (!R || !R.comboScore) return -1;
+    var p = k.split('|');
+    var t = BY[p[0]], b = BY[p[1]], o = p[2] ? BY[p[2]] : null, s = p[3] ? BY[p[3]] : null;
+    if (!t || !b) { KEYSCORE[k] = -1; return -1; }
+    var sc = -1;
+    try {
+      if (R.comboOK && !R.comboOK(t, b, o)) sc = -1;
+      else if (R.compatOK && !R.compatOK(t, b, s)) sc = -1;
+      else if (R.suggestColourOK && !R.suggestColourOK(t, b, o, s)) sc = -1;
+      else if (R.suggestRulesOK && !R.suggestRulesOK(t, b, o, s)) sc = -1;
+      else { var v = R.comboScore(t, b, o, s); sc = (v == null ? -1 : v); }
+    } catch (e) { sc = -1; }
+    KEYSCORE[k] = sc;
+    return sc;
+  }
+  function validKeys() {
+    var FULL = window.__FULL__ || {};
+    var all = Object.keys(FULL).filter(function (k) { return !DROPKEY[k]; });
+    var ok = all.filter(function (k) { return keyScore(k) >= GOOD_MIN; });
+    ok.sort(function (a, b) { return keyScore(b) - keyScore(a) || (a < b ? -1 : 1); });
+    return ok.length ? ok : all.slice().sort();
+  }
   function deal() {
     if (busy) return;
     var FULL = window.__FULL__ || {};
-    var keys = Object.keys(FULL).filter(function (k) { return !DROPKEY[k]; }).sort();
+    var keys = validKeys();
     if (!keys.length) return;
     var chip = document.querySelector('.fchip--day.is-on');
     var d = chip ? parseInt(chip.getAttribute('data-day'), 10) : 0;
