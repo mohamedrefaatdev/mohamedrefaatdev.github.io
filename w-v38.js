@@ -61,8 +61,8 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
   }
   var JSTATE = 'c'; var JCROW = { p09: 0, p12: 330, '218215': 660, '218195': 990 };
   var TOPS = ['p22','p23','218211','p27','p01','p02','p03','p04','p05','p06','p07','p11','p13','p14','p15','p21','p24','p25','p26','218232','218233','218214','218205','218200','218209','n05','n07'];
-  var jAtl = {};
-  function jAtlas(o, st) { var id = o + st; if (!jAtl[id]) { var im = new Image(); im.src = './atlas_j' + st + '_' + o + '.png'; jAtl[id] = im; } return jAtl[id]; }
+  var jAtl = {}, jFail = {};
+  function jAtlas(o, st) { var id = o + st; var im = jAtl[id]; if (im && im.complete && !im.naturalWidth) { if (!jFail[id]) jFail[id] = Date.now(); if (Date.now() - jFail[id] < 15000) return im; delete jAtl[id]; im = null; } if (!im) { im = new Image(); im.onload = function () { delete jFail[id]; }; im.onerror = function () { jFail[id] = Date.now(); }; im.src = './atlas_j' + st + '_' + o + '.png'; jAtl[id] = im; } return jAtl[id]; }
   function compose(top, bottom, outer, shoes, under, noAuto) {
     if (!bottom || ready < 3) return '';
     if (outer && !top) top = 'p01'; var jr = -1, jimg = null; if (outer) { if (JSTATE === 'o' || JSTATE === 'h') { var _a = jAtlas(outer, JSTATE); var _ti = TOPS.indexOf(top); if (_a && _a.complete && _a.naturalWidth && _ti >= 0) { jimg = _a; jr = _ti * 330; } } if (jr < 0 && JCROW.hasOwnProperty(outer)) { jimg = imgJC; jr = JCROW[outer]; } } var useJC = (jr >= 0 && jimg && jimg.complete && jimg.naturalWidth > 0);
