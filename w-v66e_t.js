@@ -8,23 +8,31 @@
   /* test: neckline row measured from each top's tile (last row of neck skin in the centre columns) */
   var NECK_ROW = { p01: 121, p05: 125, p11: 117, p21: 119, p22: 126, p23: 126, p24: 122, p25: 122, n07: 116, p02: 114 };
   function openCollar(tc, neckRow, underCanvas) {
-    var band = 24;
+    var band = 26;
     var y0 = Math.max(0, neckRow - band), hh = neckRow - y0;
     if (hh <= 0) return;
     var g2 = tc.getContext('2d');
     var id = g2.getImageData(0, y0, CW, hh), d = id.data;
     var u = underCanvas.getContext('2d').getImageData(0, y0, CW, hh).data;
+    var m = new Uint8Array(CW * hh), m2 = new Uint8Array(CW * hh);
     for (var i = 0; i < d.length; i += 4) {
       if (d[i + 3] === 0) continue;
-      var r = d[i], gg = d[i + 1], b = d[i + 2];
-      var isSkin = r > 110 && r > gg && gg >= b && (r - b) > 20;
-      if (!isSkin) continue;
       var ur = u[i], ug = u[i + 1], ub = u[i + 2], ua = u[i + 3];
       if (ua < 200) continue;
-      var isWall = ub > ur + 8;
+      if (ub > ur + 8) continue;                       /* wall behind the pullover */
       var uSkin = ur > 110 && ur > ug && ug >= ub && (ur - ub) > 20;
-      if (!isWall && !uSkin) d[i + 3] = 0;   /* pullover fabric where the top shows neck skin */
+      if (uSkin) continue;                             /* pullover's own neck skin */
+      m[i / 4] = 1;
     }
+    for (var y = 0; y < hh; y++) for (var x = 0; x < CW; x++) {
+      if (!m[y * CW + x]) continue;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var yy = y + dy, xx = x + dx;
+        if (yy < 0 || yy >= hh || xx < 0 || xx >= CW) continue;
+        m2[yy * CW + xx] = 1;
+      }
+    }
+    for (var j = 0; j < CW * hh; j++) if (m2[j]) d[j * 4 + 3] = 0;
     g2.putImageData(id, 0, y0);
   }
   function openArmBand(tc, hem) {
