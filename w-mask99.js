@@ -59,6 +59,128 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
     g2.putImageData(id, 0, 0);
     return t2;
   }
+  var JSTATE = 'c'; var JCROW = { p09: 0, p12: 330, '218215': 660, '218195': 990 };
+  var TOPS = ['p22','p23','218211','p27','p01','p02','p03','p04','p05','p06','p07','p11','p13','p14','p15','p21','p24','p25','p26','218232','218233','218214','218205','218200','218209','n05','n07'];
+  var jAtl = {};
+  function jAtlas(o, st) { var id = o + st; if (!jAtl[id]) { var im = new Image(); im.src = './atlas_j' + st + '_' + o + '.png'; jAtl[id] = im; } return jAtl[id]; }
+  function compose(top, bottom, outer, shoes, under, noAuto) {
+    if (!bottom || ready < 3) return '';
+    if (outer && !top) top = 'p01'; var jr = -1, jimg = null; if (outer) { if (JSTATE === 'o' || JSTATE === 'h') { var _a = jAtlas(outer, JSTATE); var _ti = TOPS.indexOf(top); if (_a && _a.complete && _a.naturalWidth && _ti >= 0) { jimg = _a; jr = _ti * 330; } } if (jr < 0 && JCROW.hasOwnProperty(outer)) { jimg = imgJC; jr = JCROW[outer]; } } var useJC = (jr >= 0 && jimg && jimg.complete && jimg.naturalWidth > 0);
+    var ids = [], tiles = [], maxCuff = 0, k, t;
+    if (under) ids.push(under);
+    if (top) ids.push(top);
+    if (outer && !useJC) ids.push(outer);
+    if (!ids.length) return '';
+    for (k = 0; k < ids.length; k++) { t = upFor(ids[k]); if (!t) return ''; tiles.push(t); if (t.cuff && t.cuff > maxCuff) maxCuff = t.cuff; }
+
+
+
+    var l = lowFor(bottom, shoes || ''); if (!l) return '';
+    var key = (useJC ? 'J' + JSTATE + outer + ':' : '') + ids.join('+') + '|' + bottom + '|' + (shoes || '');
+    if (cache[key]) return cache[key];
+    var c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    var g = c.getContext('2d');
+    g.drawImage(imgB, 0, 0);
+    for (k = 0; k < tiles.length; k++) {
+      var tc = document.createElement('canvas'); tc.width = CW; tc.height = UH;
+      var tg = tc.getContext('2d'); tg.drawImage(useJC ? (k === ids.length - 1 ? jimg : imgU2) : (outer ? imgU : imgU2), 0, (useJC && k === ids.length - 1) ? jr : tiles[k].y, CW, UH, 0, 0, CW, UH); if (!useJC && tiles[k].id === 'p01') growTile(tc, 3); if (!useJC && (tiles[k].id === 'p22' || tiles[k].id === 'p23' || tiles[k].id === '218211' || tiles[k].id === 'p27')) sealHoles(tc);
+      g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
+      tiles[k].c = tc;
+    }
+    var outerTile = tiles[tiles.length - 1].c; if (!useJC && tiles.length > 1) {
+      var lo = tiles[tiles.length - 1];
+      var ex = document.createElement('canvas'); ex.width = CW; ex.height = UH;
+      var eg = ex.getContext('2d');
+      for (var ox = -2; ox <= 2; ox++) for (var oy = -2; oy <= 2; oy++) eg.drawImage(lo.c, ox, oy);
+      eg.drawImage(lo.c, 0, 0);
+      for (k = 0; k < tiles.length - 1; k++) {
+        var ug = tiles[k].c.getContext('2d');
+        ug.globalCompositeOperation = 'destination-out';
+        ug.drawImage(ex, 0, 0);
+        ug.globalCompositeOperation = 'source-over';
+      }
+      tiles[tiles.length - 1].c = ex;
+    }
+    if (!useJC && outer && tiles.length > 1) {
+      for (k = 0; k < tiles.length - 1; k++) {
+        var cg = tiles[k].c.getContext('2d');
+        cg.globalCompositeOperation = 'destination-in';
+        cg.drawImage(filledMask(outerTile, sealCanvas(outerTile)), 0, 0);
+        cg.globalCompositeOperation = 'source-over';
+      }
+    }
+    var _ex = lowExact(bottom, shoes || ''); if (!_ex && shoes && lowFileImgs[shoes]) { var _fc = document.createElement('canvas'); _fc.width = CW; _fc.height = LH; var _fg = _fc.getContext('2d'); _fg.drawImage(lowFileImgs[shoes], 0, 0, CW, LH); keyBg(_fc, 44); g.drawImage(_fc, 0, LT); } else if (shoes === '218191') { var _lc = document.createElement('canvas'); _lc.width = CW; _lc.height = LH; var _lg = _lc.getContext('2d'); _lg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); keyBg(_lc, 34); g.drawImage(_lc, 0, LT); } else { g.drawImage(imgL, 0, l.y, CW, LH, 0, LT, CW, LH); }
+    for (k = 0; k < tiles.length; k++) g.drawImage(tiles[k].c, 0, 0);
+    cache[key] = c.toDataURL('image/png');
+    return cache[key];
+  }
+  window.__COMPOSE__ = compose; window.__SHOES_OK__ = function (b) { var okl = lowOk() || {}, out = []; for (var i = 0; i < LOW.length; i++) { var e = LOW[i]; if (e.b === b && e.s && (!okl[i] || okl[i].ok)) out.push(e.s); } return out; }; setTimeout(function () { var e2 = document.querySelector('.fitthumb.is-on[data-fitpick="bottom"]'); if (e2) e2.click(); }, 400);
+/* hidden pieces are filtered at the data level in w-app40.js (HIDDEN_IDS) */
+  function sel() {
+    var m = {}, on = document.querySelectorAll('.fitthumb.is-on[data-fitpick]');
+    for (var i = 0; i < on.length; i++) m[on[i].getAttribute('data-fitpick')] = on[i].getAttribute('data-fitid') || '';
+    return m;
+  }
+  var DEF = { top: '218215', bottom: 'p08', outer: '', shoes: '218193' };
+  try { var st = JSON.parse(localStorage.getItem('wmask-last') || 'null'); if (st && st.top && st.bottom) DEF = st; } catch (e) {}
+  function paint() {
+    var box = document.getElementById('fitbox');
+    if (!box) return;
+    var s = sel(), picked = (s.top || s.outer || s.bottom || s.shoes);
+    if (!s.top && !s.outer) s.top = DEF.top;
+    if (!s.bottom) s.bottom = DEF.bottom;
+    if (!s.shoes) s.shoes = DEF.shoes;
+    if (picked) { try { localStorage.setItem('wmask-last', JSON.stringify({ top: s.top || '', bottom: s.bottom || '', outer: s.outer || '', shoes: s.shoes || '' })); } catch (e) {} }
+    var _tn = document.querySelector('.fitthumb.is-on[data-fitpick="top"]'); var _noAuto = !!(_tn && _tn.classList.contains('fitthumb--none')); var url = compose(s.top || '', s.bottom || '', s.outer || '', s.shoes || '', s.under || '', _noAuto);
+    var mine = box.querySelector('.maskcard');
+    if (!url) { if (mine) mine.remove(); box.removeAttribute('data-masksig'); return; }
+    if (box.getAttribute('data-masksig') === url && mine) return;
+    box.setAttribute('data-masksig', url);
+    if (!mine) {
+      mine = document.createElement('div');
+      mine.className = 'maskcard';
+      box.insertBefore(mine, box.firstChild);
+    }
+    mine.innerHTML = '<img alt="" style="display:block;width:100%;height:auto;border-radius:18px;background:#D4D4DC" src="' + url + '">';
+    var nat = box.querySelectorAll('.fitsingle, .fit, .compstack, .figph, .trycard');
+    for (var j = 0; j < nat.length; j++) nat[j].style.display = 'none';
+    var _so = document.querySelector('.fitthumb.is-on[data-fitpick="outer"]'); var _oid = _so ? (_so.getAttribute('data-fitid') || '') : ''; var _bar = box.querySelector('.jstate');
+    if (_oid) { if (!_bar) { _bar = document.createElement('div'); _bar.className = 'jstate'; _bar.style.cssText = 'display:flex;gap:6px;justify-content:center;padding:6px 0'; box.insertBefore(_bar, box.firstChild); } if (_bar.getAttribute('data-for') !== _oid + JSTATE) { _bar.setAttribute('data-for', _oid + JSTATE); _bar.innerHTML = ''; var _lbl = [['c', '\u0645\u0642\u0641\u0648\u0644'], ['o', '\u0645\u0641\u062a\u0648\u062d'], ['h', '\u0646\u0635']]; for (var q = 0; q < 3; q++) { (function (k, t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'padding:6px 14px;border-radius:999px;border:1px solid #bbb;background:' + (JSTATE === k ? '#0f5132' : '#fff') + ';color:' + (JSTATE === k ? '#fff' : '#222') + ';font:inherit;font-size:14px'; b.onclick = function () { JSTATE = k; box.removeAttribute('data-masksig'); if (window.__PAINT__) window.__PAINT__(); }; _bar.appendChild(b); })(_lbl[q][0], _lbl[q][1]); } } } else if (_bar) { _bar.remove(); }
+  }
+  window.__PAINT__ = paint;
+  var n = document.querySelectorAll('[data-fitid]');
+
+
+
+  setInterval(paint, 700);
+  document.addEventListener('click', function () { setTimeout(paint, 120); }, true);
+  window.__MASK_COMPOSITOR__ = 5;
+})();
+    var t2 = document.createElement('canvas'); t2.width = w; t2.height = h;
+    var g2 = t2.getContext('2d');
+    g2.drawImage(tileCanvas, 0, 0); if (extra) g2.drawImage(extra, 0, 0);
+    var id = g2.getImageData(0, 0, w, h), d = id.data;
+    var outside = new Uint8Array(w * h), stack = [];
+    for (var x = 0; x < w; x++) { stack.push(x); stack.push((h - 1) * w + x); }
+    for (var y = 0; y < h; y++) { stack.push(y * w); stack.push(y * w + w - 1); }
+    while (stack.length) {
+      var i = stack.pop();
+      if (outside[i] || d[i * 4 + 3] > 0) continue;
+      outside[i] = 1;
+      var cx = i % w, cy = (i - cx) / w;
+      if (cx > 0) stack.push(i - 1);
+      if (cx < w - 1) stack.push(i + 1);
+      if (cy > 0) stack.push(i - w);
+      if (cy < h - 1) stack.push(i + w);
+    }
+    for (var j = 0; j < w * h; j++) {
+      var a = d[j * 4 + 3];
+      d[j * 4] = 0; d[j * 4 + 1] = 0; d[j * 4 + 2] = 0;
+      d[j * 4 + 3] = (a > 0 || !outside[j]) ? 255 : 0;
+    }
+    g2.putImageData(id, 0, 0);
+    return t2;
+  }
   function compose(top, bottom, outer, shoes, under, noAuto) {
     if (!bottom || ready < 3) return '';
     if (outer && !top) top = 'p01'; var JCROW = { p09: 0, p12: 330, '218215': 660, '218195': 990 }; var jr = (outer && JCROW.hasOwnProperty(outer)) ? JCROW[outer] : -1; var useJC = (jr >= 0 && imgJC.complete && imgJC.naturalWidth > 0);
