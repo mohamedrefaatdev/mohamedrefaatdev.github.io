@@ -220,11 +220,11 @@ for (var _y2 = 0; _y2 < _H2; _y2++) for (var _x2 = 0; _x2 < CW; _x2++) { var _q2
           var _dx = _ucx - _pcx * _k;
           g.save(); g.beginPath(); g.rect(_x0, 0, _x1 - _x0, CH); g.clip();
           g.translate(_dx, 0); g.scale(_k, 1);
-          g.drawImage(_pc, 0, _ly);
+          void 0;
           g.restore();
           _rec.k = Math.round(_k * 100); _rec.dx = Math.round(_dx); _rec.e = [Math.round(_e[0]), Math.round(_e[1]), Math.round(_e[2])];
           window[_s === 0 ? '__WL__' : '__WR__'] = [Math.round(_ucx), _uw, Math.round(_pcx), _pw, Math.round(_k * 100), _rec.e[0], _rec.e[1], _rec.e[2]];
-        } else { g.drawImage(_pc, 0, _ly); window[_s === 0 ? '__WL__' : '__WR__'] = null; }
+        } else { void 0; window[_s === 0 ? '__WL__' : '__WR__'] = null; }
         window.__WD__.push(_rec);
       }
     })();
