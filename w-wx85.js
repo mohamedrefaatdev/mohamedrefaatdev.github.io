@@ -1,26 +1,40 @@
-/* the weather line must agree with the outfits it sits above: if it says a jacket is
-   required and none of the three outfits carries one, say it is optional instead */
+/* سطر الجو لازم يقول الحقيقة، مش يلطّفها عشان الكروت: لو اليوم محتاج جاكيت بنقوله محتاج،
+   ولو مفيش ولا اقتراح فيه جاكيت بنقول كده صريح بدل ما نقلبه لـ«اختياري» */
 (function () {
-  function fix() {
-    var line = document.querySelector(".wxline");
-    if (!line) return;
-    var txt = line.textContent || "";
-    var req = /الجاكيت مطلوب|jacket needed/i.test(txt);
-    if (!req) return;
-    var opts = document.querySelectorAll("article.opt");
-    if (!opts.length) return;
-    var withOuter = 0;
+  var NOTE = 'مفيش اقتراح بجاكيت النهاردة (الدولاب فيه ٣ صور كاملة بجاكيت بس)';
+  function visibleCards() {
+    var out = [], opts = document.querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
-      var f = opts[i].querySelector(".figure[data-figure]");
-      if (f && (f.getAttribute("data-outer") || "").trim()) withOuter++;
+      var o = opts[i];
+      if (o.style.display === 'none') continue;
+      try { if (getComputedStyle(o).display === 'none') continue; } catch (e) {}
+      out.push(o);
     }
-    if (withOuter >= opts.length) return;
-    var walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, null);
-    var n;
-    while ((n = walk.nextNode())) {
-      if (/الجاكيت مطلوب/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace("الجاكيت مطلوب", "الجاكيت اختياري");
-      else if (/jacket needed/i.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/jacket needed/i, "jacket optional");
+    return out;
+  }
+  function outerCount() {
+    var n = 0, cs = visibleCards();
+    for (var i = 0; i < cs.length; i++) {
+      var f = cs[i].querySelector('.figure[data-figure]') || cs[i].querySelector('.figure');
+      if (f && (f.getAttribute('data-outer') || '').trim()) n++;
     }
+    return n;
+  }
+  function fix() {
+    var line = document.querySelector('.wxline');
+    if (!line) return;
+    var txt = line.textContent || '';
+    var needsOuter = /الجاكيت مطلوب|جاكيت ودفء أعلى|أدفى حاجة عندك|jacket needed/i.test(txt);
+    var cards = visibleCards().length;
+    var has = outerCount();
+    var note = line.querySelector('.wx-note');
+    if (!needsOuter || !cards || has > 0) { if (note && note.parentNode) note.parentNode.removeChild(note); return; }
+    if (note) return;
+    var s = document.createElement('span');
+    s.className = 'wx-note';
+    s.style.cssText = 'display:block;font-size:12px;font-weight:600;color:#8a5a00;margin-top:4px;line-height:1.6';
+    s.textContent = NOTE;
+    line.appendChild(s);
   }
   function boot() {
     var raf = 0;
@@ -28,10 +42,11 @@
       if (raf) return;
       raf = requestAnimationFrame(function () { raf = 0; fix(); });
     });
-    o.observe(document.body, { childList: true, subtree: true });
+    o.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-outer'] });
     fix();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(fix, 1500);
+  setTimeout(fix, 3000);
 })();
