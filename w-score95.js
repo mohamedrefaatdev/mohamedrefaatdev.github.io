@@ -130,7 +130,8 @@
       ".wsc__r b{font-weight:700;color:#1f2a24}" +
       ".wsc__f{font:700 11.5px/1.7 inherit;color:#8a5a12;margin:5px 0 0}" +
       ".wsc__s{font:600 12.5px/1.8 inherit;color:#14563c;margin:5px 0 0}" +
-      ".wsc__free{font:400 10.5px/1.6 inherit;color:#8a8a82;margin:5px 0 0}";
+      ".wsc__free{font:400 10.5px/1.6 inherit;color:#8a8a82;margin:5px 0 0}" +
+      ".wsc__wx{font:700 11px/1.5 inherit;color:#3f5a4c;margin:0 0 4px}";
     document.head.appendChild(st);
   }
 
@@ -159,6 +160,38 @@
     var ids = { top: f.getAttribute("data-top") || "", bottom: f.getAttribute("data-bottom") || "", outer: f.getAttribute("data-outer") || "", shoes: f.getAttribute("data-shoes") || "" };
     return (ids.top && ids.bottom) ? ids : null;
   }
+  /* ---------- جو اليوم اللي الكارت بيتكلم عنه ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function cycleDateW(o) {
+    var SAT = { 6: 0, 0: -1, 1: -2, 2: -3, 3: 3, 4: 2, 5: 1 };
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var st = new Date(now.getTime()); st.setDate(st.getDate() + (SAT[now.getDay()] || 0));
+    var d = new Date(st.getTime()); d.setDate(st.getDate() + o);
+    return ymd(d);
+  }
+  function wxOf(date) {
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem("dw-state") || "{}") || {}; } catch (e) {}
+    var pd = (st.planDay || {})[date], feels = null, max = null, min = null, live = false;
+    if (pd && pd.feels != null) feels = pd.feels;
+    else {
+      var days = ((st.forecast || {}).days) || [];
+      for (var i = 0; i < days.length; i++) if (days[i].date === date) { feels = days[i].feels; max = days[i].max; min = days[i].min; live = true; break; }
+    }
+    if (feels == null) feels = 20;
+    return { feels: feels, max: max, min: min, live: live };
+  }
+  function activeWx() {
+    var on = document.querySelector("#view-today .fchip--day.is-on");
+    var d = on ? parseInt(on.getAttribute("data-day"), 10) : 0;
+    if (isNaN(d) || d < 0) d = 0;
+    return wxOf(cycleDateW(d));
+  }
+  function wxChip(wx) {
+    var t = (wx.max != null && wx.min != null) ? (wx.max + "° / " + wx.min + "°") : (Math.round(wx.feels) + "°");
+    return '<div class="wsc__wx">🌡️ ' + esc(t) + " · " + esc(L("جو اليوم ده", "this day's weather")) + "</div>";
+  }
   function paintCards() {
     var view = document.getElementById("view-today");
     if (!view) return;
@@ -181,7 +214,7 @@
         else card.appendChild(host);
       }
       host.setAttribute("data-k", key);
-      host.innerHTML = block(a, true);
+      host.innerHTML = wxChip(activeWx()) + block(a, true);
     }
   }
 
