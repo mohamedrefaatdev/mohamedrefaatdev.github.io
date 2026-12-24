@@ -96,7 +96,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
   }
   function compose(top, bottom, outer, shoes, under, noAuto) {
     if (!bottom || ready < 3) return '';
-    if (outer && !top) top = 'p01'; var jr = -1, jimg = null; if (outer) { if (JSTATE === 'o' || JSTATE === 'h') { var _a = jAtlas(outer, JSTATE); var _ti = TOPS.indexOf(top); if (_a && _a.complete && _a.naturalWidth && _ti >= 0) { jimg = _a; jr = _ti * 330; } } if (jr < 0 && JCROW.hasOwnProperty(outer)) { jimg = imgJC; jr = JCROW[outer]; } } var useJC = (jr >= 0 && jimg && jimg.complete && jimg.naturalWidth > 0);
+    if (outer && !top && !under) top = 'p01'; var jr = -1, jimg = null; if (outer) { if (JSTATE === 'o' || JSTATE === 'h') { var _a = jAtlas(outer, JSTATE); var _ti = TOPS.indexOf(top); if (_a && _a.complete && _a.naturalWidth && _ti >= 0) { jimg = _a; jr = _ti * 330; } } if (jr < 0 && JCROW.hasOwnProperty(outer)) { jimg = imgJC; jr = JCROW[outer]; } } var useJC = (jr >= 0 && jimg && jimg.complete && jimg.naturalWidth > 0);
     var ids = [], tiles = [], maxCuff = 0, k, t;
     if (under) ids.push(under);
     if (top) ids.push(top);
@@ -265,7 +265,7 @@ for (var _y2 = 0; _y2 < _H2; _y2++) for (var _x2 = 0; _x2 < CW; _x2++) { var _q2
     var box = document.getElementById('fitbox');
     if (!box) return;
     var s = sel(), picked = (s.top || s.outer || s.bottom || s.shoes);
-    if (!s.top && !s.outer && !s.under) s.top = DEF.top; /* القطعة اللي في «تحته» تبان من غير ما نحط توب فوقها */
+    if (!s.top && !s.outer && !s.under && !window.__TOPNONE__) s.top = DEF.top;
     if (!s.bottom) s.bottom = DEF.bottom;
     if (!s.shoes) s.shoes = DEF.shoes;
     if (picked) { try { localStorage.setItem('wmask-last', JSON.stringify({ top: s.top || '', bottom: s.bottom || '', outer: s.outer || '', shoes: s.shoes || '' })); } catch (e) {} }

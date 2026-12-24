@@ -4410,9 +4410,9 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
     }
     var slot = el.getAttribute("data-fitpick");
     var id = el.getAttribute("data-fitid") || "";
-    if (slot === "top") fitTouched = true;
-    /* تحته: القطعة اللي تدوس عليها هي اللي تبان — مفيش توب يتحدد لوحده فوقها */
-    if (slot === "under") { if (!fitTouched) fitSel.top = null; fitTouched = true; }
+    if (slot === "top") { fitTouched = true; window.__TOPNONE__ = id ? 0 : 1; }
+    /* تحته: القطعة اللي تدوس عليها هي اللي تبان — بنشيل التوب اللي فوقها */
+    if (slot === "under" && id) { fitSel.top = null; fitTouched = true; }
     /* القطعة المختارة نفسها: دوسة تانية بتشيلها */
     if (slot === "outer" && id && fitSel.outer === id) id = "";
     fitSel[slot] = id || null;
