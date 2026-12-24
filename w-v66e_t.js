@@ -121,26 +121,45 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
     }
     g.putImageData(reg, 0, JY);
   }
-  /* test: waist seam tone correction - the lower tile's first visible rows are ~24 levels lighter than the upper wall */
+  /* test: waist seam tone correction - only on backdrop pixels, flood from the tile edges */
   var SEAM_ROWS = 20, SEAM_R = 26, SEAM_G = 21, SEAM_B = 19;
   function seamTone(cv) {
     var g2 = cv.getContext('2d');
-    var id = g2.getImageData(0, 0, CW, Math.min(LH, 60)), d = id.data;
+    var H2 = Math.min(LH, 70);
+    var id = g2.getImageData(0, 0, CW, H2), d = id.data;
     var first = -1;
-    for (var y = 0; y < 60 && first < 0; y++) {
+    for (var y = 0; y < H2 && first < 0; y++) {
       for (var x = 0; x < CW; x++) { if (d[(y * CW + x) * 4 + 3] > 250) { first = y; break; } }
     }
     if (first < 0) return;
-    for (var yy = first; yy < first + SEAM_ROWS && yy < 60; yy++) {
-      var f = 1 - (yy - first) / SEAM_ROWS;
+    var yEnd = Math.min(H2, first + SEAM_ROWS);
+    var n = CW * (yEnd - first);
+    var back = new Uint8Array(n), stack = [];
+    function idx(x, y) { return (y - first) * CW + x; }
+    function push(x, y) {
+      if (x < 0 || y < first || y >= yEnd || x >= CW) return;
+      var i2 = idx(x, y);
+      if (back[i2]) return;
+      var p = (y * CW + x) * 4;
+      if (d[p + 3] < 250) return;
+      var r = d[p], gg = d[p + 1], b = d[p + 2];
+      var ref = d[(y * CW + 4) * 4], refg = d[(y * CW + 4) * 4 + 1], refb = d[(y * CW + 4) * 4 + 2];
+      if (Math.abs(r - ref) + Math.abs(gg - refg) + Math.abs(b - refb) > 40) return;
+      back[i2] = 1; stack.push([x, y]);
+    }
+    for (var yy = first; yy < yEnd; yy++) { push(0, yy); push(CW - 1, yy); }
+    while (stack.length) {
+      var q = stack.pop(), qx = q[0], qy = q[1];
+      push(qx - 1, qy); push(qx + 1, qy); push(qx, qy - 1); push(qx, qy + 1);
+    }
+    for (var yy2 = first; yy2 < yEnd; yy2++) {
+      var f = 1 - (yy2 - first) / SEAM_ROWS;
       for (var xx = 0; xx < CW; xx++) {
-        var p = (yy * CW + xx) * 4;
-        if (d[p + 3] < 250) continue;
-        var r = d[p], gg = d[p + 1], b = d[p + 2];
-        if (b < r + 8) continue;                 /* backdrop only: bluish wall, not trousers or skin */
-        d[p] = Math.max(0, r - SEAM_R * f);
-        d[p + 1] = Math.max(0, gg - SEAM_G * f);
-        d[p + 2] = Math.max(0, b - SEAM_B * f);
+        if (!back[idx(xx, yy2)]) continue;
+        var p2 = (yy2 * CW + xx) * 4;
+        d[p2] = Math.max(0, d[p2] - SEAM_R * f);
+        d[p2 + 1] = Math.max(0, d[p2 + 1] - SEAM_G * f);
+        d[p2 + 2] = Math.max(0, d[p2 + 2] - SEAM_B * f);
       }
     }
     g2.putImageData(id, 0, 0);
