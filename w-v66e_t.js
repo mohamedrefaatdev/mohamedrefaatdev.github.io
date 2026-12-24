@@ -7,15 +7,25 @@
   var PULLS = { p26: 1, p27: 1, '218214': 1, '218205': 1, '218200': 1 };
   function openArmBand(tc, hem) {
     var g2 = tc.getContext('2d');
-    var id = g2.getImageData(0, hem, CW, UH - hem), d = id.data;
+    var h = UH - hem;
+    var id = g2.getImageData(0, hem, CW, h), d = id.data;
+    var m = new Uint8Array(CW * h), m2 = new Uint8Array(CW * h);
     for (var i = 0; i < d.length; i += 4) {
       if (d[i + 3] === 0) continue;
       var r = d[i], gg = d[i + 1], b = d[i + 2];
-      if (r > 110 && r > gg && gg >= b && (r - b) > 20) d[i + 3] = 0;
+      if (r > 110 && r > gg && gg >= b && (r - b) > 20) m[i / 4] = 1;
     }
+    for (var y = 0; y < h; y++) for (var x = 0; x < CW; x++) {
+      if (!m[y * CW + x]) continue;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+        var yy = y + dy, xx = x + dx;
+        if (yy < 0 || yy >= h || xx < 0 || xx >= CW) continue;
+        m2[yy * CW + xx] = 1;
+      }
+    }
+    for (var j = 0; j < CW * h; j++) if (m2[j]) d[j * 4 + 3] = 0;
     g2.putImageData(id, 0, hem);
-  }
-  var imgB = new Image(), imgU = new Image(), imgU2 = new Image(), imgJC = new Image(), imgL = new Image(), ready = 0;
+  }  var imgB = new Image(), imgU = new Image(), imgU2 = new Image(), imgJC = new Image(), imgL = new Image(), ready = 0;
   imgB.onload = imgU.onload = imgU2.onload = imgJC.onload = imgL.onload = function () { ready++; };
   function pngBack(im, png) { im.onerror = function () { im.onerror = null; im.src = png; }; }
   imgB.src = './w-base488.png';
