@@ -123,17 +123,14 @@ var LOWFILE = { '218189': './w-n_l_p08_218189_wall.png' }; var lowFileImgs = {};
   }
   /* test: waist seam tone correction - only on backdrop pixels, flood from the tile edges */
   var SEAM_ROWS = 20, SEAM_R = 26, SEAM_G = 21, SEAM_B = 19;
-  function seamTone(cv) {
+  function seamTone(cv, lty) {
     window.__SEAMCALLS__ = (window.__SEAMCALLS__||0) + 1;
     var g2 = cv.getContext('2d');
-    var H2 = Math.min(LH, 70);
+    var H2 = Math.min(LH, 90);
     var id = g2.getImageData(0, 0, CW, H2), d = id.data;
-    var first = -1;
-    for (var y = 0; y < H2 && first < 0; y++) {
-      for (var x = 0; x < CW; x++) { if (d[(y * CW + x) * 4 + 3] > 250) { first = y; break; } }
-    }
+    var first = Math.max(0, Math.min(H2 - 1, Math.round(UH - (lty || 0))));
     window.__SEAMFIRST__ = first;
-    if (first < 0) return;
+    
     var yEnd = Math.min(H2, first + SEAM_ROWS);
     var n = CW * (yEnd - first);
     var back = new Uint8Array(n), stack = [];
@@ -240,7 +237,7 @@ var _ex = lowExact(bottom, shoes || '');
     else if (bottom === 'p08' && shoes === '218191' && p08Tile.complete && p08Tile.naturalWidth) { _lvg.drawImage(p08Tile, 0, 0, CW, LH); }
     else if (shoes === '218191') { _lvg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); keyBg(_lcv, 34); }
     else { _lvg.drawImage(imgL, 0, l.y, CW, LH, 0, 0, CW, LH); }
-    seamTone(_lcv);
+    seamTone(_lcv, _lty);
     g.drawImage(_lcv, 0, _lty);
     var _H2 = Math.min(110, LH), _wb = 0;
     var _lid = _lvg.getImageData(0, 0, CW, _H2), _ld = _lid.data;
