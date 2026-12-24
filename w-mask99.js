@@ -79,7 +79,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
     g.drawImage(imgB, 0, 0);
     for (k = 0; k < tiles.length; k++) {
       var tc = document.createElement('canvas'); tc.width = CW; tc.height = UH;
-      var tg = tc.getContext('2d'); tg.drawImage(useJC ? (k === ids.length - 1 ? imgJC : imgU2) : (outer ? imgU : imgU2), 0, (useJC && k === ids.length - 1) ? jr : tiles[k].y, CW, UH, 0, 0, CW, UH); if (!useJC && tiles[k].id === 'p01') growTile(tc, 3); if (!useJC && (tiles[k].id === 'p22' || tiles[k].id === 'p23' || tiles[k].id === '218211' || tiles[k].id === 'p27') sealHoles(tc);
+      var tg = tc.getContext('2d'); tg.drawImage(useJC ? (k === ids.length - 1 ? imgJC : imgU2) : (outer ? imgU : imgU2), 0, (useJC && k === ids.length - 1) ? jr : tiles[k].y, CW, UH, 0, 0, CW, UH); if (!useJC && tiles[k].id === 'p01') growTile(tc, 3); if (!useJC && (tiles[k].id === 'p22' || tiles[k].id === 'p23' || tiles[k].id === '218211' || tiles[k].id === 'p27')) sealHoles(tc);
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
