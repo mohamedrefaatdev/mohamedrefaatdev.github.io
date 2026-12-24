@@ -101,7 +101,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
     if (under) ids.push(under);
     if (top) ids.push(top);
     if (outer && !useJC) ids.push(outer);
-    if (!ids.length) return '';
+    /* مفيش طبقة فوق: بنرسم الجسم والبنطلون وخلاص */
     for (k = 0; k < ids.length; k++) { t = upFor(ids[k]); if (!t) return ''; tiles.push(t); if (t.cuff && t.cuff > maxCuff) maxCuff = t.cuff; }
 
 
@@ -133,7 +133,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
       g.globalCompositeOperation = 'destination-out'; g.drawImage(tc, 0, 0); g.globalCompositeOperation = 'source-over';
       tiles[k].c = tc;
     }
-    var outerTile = tiles[tiles.length - 1].c; if (!useJC && tiles.length > 1) {
+    var outerTile = tiles.length ? tiles[tiles.length - 1].c : null; if (!useJC && tiles.length > 1) {
       var lo = tiles[tiles.length - 1];
       var ex = document.createElement('canvas'); ex.width = CW; ex.height = UH;
       var eg = ex.getContext('2d');
@@ -155,7 +155,7 @@ var LOWFILE = { '218189': './w-n_l_p08_218189.jpg' }; var lowFileImgs = {}; func
         cg.globalCompositeOperation = 'source-over';
       }
     }
-    var _Jm = 0, _Jt = tiles[tiles.length - 1].c; for (k = 0; k < tiles.length; k++) if (tiles[k].J > _Jm) { _Jm = tiles[k].J; _Jt = tiles[k].c; }
+    var _Jm = tiles.length ? 0 : (CH - LH), _Jt = tiles.length ? tiles[tiles.length - 1].c : null; for (k = 0; k < tiles.length; k++) if (tiles[k].J > _Jm) { _Jm = tiles[k].J; _Jt = tiles[k].c; }
     var _lty = Math.min(_Jm, CH - LH);
 var _ex = lowExact(bottom, shoes || '');
     var _lcv = document.createElement('canvas'); _lcv.width = CW; _lcv.height = LH; var _lvg = _lcv.getContext('2d');
