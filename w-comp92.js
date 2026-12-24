@@ -389,7 +389,10 @@
     f.setAttribute('data-top', p[0]); f.setAttribute('data-bottom', p[1]);
     f.setAttribute('data-outer', p[2]); f.setAttribute('data-shoes', p[3]);
     /* the page's own paint() is the single writer of this image; it asks __PICKSRC__ first */
-    if (!card.classList.contains('opt')) f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+    var _composed = String(src).indexOf('data:image') === 0;
+    var _fit = _composed ? 'object-fit:contain;background:#DCDAE5' : 'object-fit:cover';
+    /* كارت متعمل من الطبقات: إحنا اللي بنحط صورته، لأن paint بتاعة الصفحة مبتعرفهاش */
+    if (_composed || !card.classList.contains('opt')) f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;' + _fit + ';border-radius:18px">';
     var pieces = card.querySelector('.pieces');
     if (pieces) {
       var html = '';
@@ -434,7 +437,59 @@
     var all = Object.keys(FULL).filter(function (k) { return !DROPKEY[k]; });
     var ok = all.filter(function (k) { return keyScore(k) >= GOOD_MIN; });
     ok.sort(function (a, b) { return keyScore(b) - keyScore(a) || (a < b ? -1 : 1); });
-    return ok.length ? ok : all.slice().sort();
+    /* نفس القطعة العلوية مع نفس البنطلون = نفس الطقم: بنسيب أعلى درجة بس */
+    var seen = {}, uniq = [];
+    ok.forEach(function (k) {
+      var q = k.split('|'), tb = q[0] + '|' + q[1];
+      if (seen[tb]) return;
+      seen[tb] = 1; uniq.push(k);
+    });
+    return uniq.length ? uniq : all.slice().sort();
+  }
+  /* ---------- الطقم الناقص بيتعمل من طبقات الصفحة نفسها، وبعد ما يتقيّم بنفس المحرك ---------- */
+  var COMPOSED = null;
+  function composedPool(used) {
+    if (COMPOSED) return COMPOSED;
+    var R = window.DW, items = (window.__WDATA__ && window.__WDATA__.items) || [];
+    if (!R || !R.comboScore || !window.__COMPOSE__) return [];
+    var tops = items.filter(function (i) { return ["tshirt", "shirt", "polo", "sweatshirt", "hoodie", "pullover"].indexOf(i.type) >= 0 && !i.innerOnly; });
+    var bots = items.filter(function (i) { return i.type === "trousers"; });
+    var shoes = items.filter(function (i) { return i.type === "shoes"; });
+    var FULL = window.__FULL__ || {};
+    var out = [], tried = 0;
+    for (var b = 0; b < bots.length; b++) for (var t = 0; t < tops.length; t++) for (var sh = 0; sh < shoes.length; sh++) {
+      if (++tried > 260) break;
+      var top = tops[t], bot = bots[b], sho = shoes[sh];
+      var k = top.id + "|" + bot.id + "||" + sho.id;
+      if (FULL[k]) continue;
+      var sc = keyScore(k);
+      if (sc < GOOD_MIN) continue;
+      out.push({ key: k, score: sc, ids: [top.id, bot.id, sho.id] });
+    }
+    out.sort(function (a, b2) { return b2.score - a.score || (a.key < b2.key ? -1 : 1); });
+    COMPOSED = out;
+    return out;
+  }
+  function composedFor(usedSigs, need, usedTB) {
+    var pool = composedPool(usedSigs);
+    var got = [];
+    for (var i = 0; i < pool.length && got.length < need; i++) {
+      var c = pool[i];
+      if (usedSigs[c.key]) continue;
+      /* نفس القطعة العلوية مع نفس البنطلون = نفس الطقم بالنسباله، حتى لو الجزمة مختلفة */
+      var tb = c.ids[0] + '|' + c.ids[1];
+      if (usedTB && usedTB[tb]) continue;
+      /* وكمان نفس البنطلون مع نفس الجزمة ميتكررش — عشان الكروت ماتبقاش نسخة من بعض */
+      var bs = c.ids[1] + '|' + c.ids[2];
+      if (usedTB && usedTB[bs]) continue;
+      var src = "";
+      try { src = window.__COMPOSE__(c.ids[0], c.ids[1], "", c.ids[2], ""); } catch (e) { src = ""; }
+      if (!src || String(src).indexOf("data:image") !== 0) continue;
+      usedSigs[c.key] = 1;
+      if (usedTB) { usedTB[tb] = 1; usedTB[c.ids[1] + '|' + c.ids[2]] = 1; }
+      got.push({ key: c.key, src: src, score: c.score });
+    }
+    return got;
   }
   function deal() {
     if (busy) return;
@@ -444,16 +499,24 @@
     var chip = document.querySelector('.fchip--day.is-on');
     var d = chip ? parseInt(chip.getAttribute('data-day'), 10) : 0;
     if (isNaN(d) || d < 0) d = 0;
-    var want = keys.slice(d * 3, d * 3 + 3);
+    var want = keys.slice(d * 3, d * 3 + 3).map(function (k) { return { k: k, src: null }; });
+    if (want.length < 3) {
+      /* مفيش صورة استوديو كفاية: الكارت الناقص بيتعمل من طبقات الصفحة، طقم مش مستخدم في الأسبوع */
+      var usedSigs = {}, usedTB = {};
+      keys.slice(0, 12).forEach(function (k) { usedSigs[k] = 1; var q = k.split('|'); usedTB[q[0] + '|' + q[1]] = 1; if (q[3]) usedTB[q[1] + '|' + q[3]] = 1; });
+      var extra = composedFor(usedSigs, 3 - want.length, usedTB);
+      extra.forEach(function (e) { want.push({ k: e.key, src: e.src }); });
+      want.sort(function (a, b) { return keyScore(b.k) - keyScore(a.k) || (a.k < b.k ? -1 : 1); });
+    }
     var cards = document.querySelectorAll('.opt');
     var BY = itemsById();
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       if (i >= want.length) { if (!card.classList.contains('opt--4')) card.style.display = 'none'; continue; }
       card.style.display = '';
-      var k = want[i];
+      var k = want[i].k;
       var pcv = (i === 0 && typeof window.__PICKCARD__ === 'function') ? window.__PICKCARD__() : '';
-      var wantSrc = (i === 0 && pcv) ? pcv : ((window.__PC__ && window.__PC__[k]) || FULL[k]);
+      var wantSrc = want[i].src || ((i === 0 && pcv) ? pcv : ((window.__PC__ && window.__PC__[k]) || FULL[k]));
       var curImg = card.querySelector('img.fullfig');
       if (curImg && curImg.getAttribute('src') === wantSrc) continue;
       if (busy) return;
