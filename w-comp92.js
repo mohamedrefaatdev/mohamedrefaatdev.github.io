@@ -456,15 +456,23 @@
     var bots = items.filter(function (i) { return i.type === "trousers"; });
     var shoes = items.filter(function (i) { return i.type === "shoes"; });
     var FULL = window.__FULL__ || {};
+    var outers = items.filter(function (i) { return i.type === "jacket"; });
     var out = [], tried = 0;
     for (var b = 0; b < bots.length; b++) for (var t = 0; t < tops.length; t++) for (var sh = 0; sh < shoes.length; sh++) {
       if (++tried > 260) break;
       var top = tops[t], bot = bots[b], sho = shoes[sh];
       var k = top.id + "|" + bot.id + "||" + sho.id;
-      if (FULL[k]) continue;
-      var sc = keyScore(k);
-      if (sc < GOOD_MIN) continue;
-      out.push({ key: k, score: sc, ids: [top.id, bot.id, sho.id] });
+      if (!FULL[k]) {
+        var sc = keyScore(k);
+        if (sc >= GOOD_MIN) out.push({ key: k, score: sc, ids: [top.id, bot.id, sho.id] });
+      }
+      /* ومع جاكيت: الجو الساقع محتاج طبقة فوق */
+      for (var oi = 0; oi < outers.length; oi++) {
+        var k2 = top.id + "|" + bot.id + "|" + outers[oi].id + "|" + sho.id;
+        if (FULL[k2]) continue;
+        var sc2 = keyScore(k2);
+        if (sc2 >= GOOD_MIN) out.push({ key: k2, score: sc2, ids: [top.id, bot.id, outers[oi].id, sho.id] });
+      }
     }
     out.sort(function (a, b2) { return b2.score - a.score || (a.key < b2.key ? -1 : 1); });
     COMPOSED = out;
@@ -491,22 +499,103 @@
     }
     return got;
   }
+  /* ---------- الجو: كل يوم بجوه، والاقتراح لازم يجاوبه ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function cycleDateW(o) {
+    var SAT = { 6: 0, 0: -1, 1: -2, 2: -3, 3: 3, 4: 2, 5: 1 };
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var st = new Date(now.getTime()); st.setDate(st.getDate() + (SAT[now.getDay()] || 0));
+    var d = new Date(st.getTime()); d.setDate(st.getDate() + o);
+    return ymd(d);
+  }
+  function wxOf(date) {
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem("dw-state") || "{}") || {}; } catch (e) {}
+    var pd = (st.planDay || {})[date], feels = null, rain = false, max = null, min = null, live = false;
+    if (pd && pd.feels != null) { feels = pd.feels; rain = !!pd.rain; }
+    else {
+      var days = ((st.forecast || {}).days) || [];
+      for (var i = 0; i < days.length; i++) {
+        if (days[i].date !== date) continue;
+        var f = days[i];
+        feels = f.feels; max = f.max; min = f.min;
+        rain = (f.rainP >= 60) || !!(window.DW && DW.isRain && DW.isRain(f.code));
+        live = true; break;
+      }
+    }
+    if (feels == null) feels = 20;
+    var plan = (window.DW && DW.plan) ? DW.plan(feels, rain, !!(pd && pd.feels != null))
+      : { band: "mild", outer: "optional", warmth: 2, feels: feels, rain: rain };
+    return { date: date, feels: feels, max: max, min: min, rain: rain, live: live, plan: plan };
+  }
+  function weatherFit(ids, wx) {
+    var BY = itemsById();
+    var t = BY[ids.top], b = BY[ids.bottom], o = ids.outer ? BY[ids.outer] : null, s = ids.shoes ? BY[ids.shoes] : null;
+    if (!t || !b) return -99;
+    var band = String(wx.plan.band || "mild").split("+")[0];
+    var hot = band === "hot" || band === "warm";
+    var cold = band === "cool" || band === "cold" || band === "verycold";
+    if (hot && o) return -99;
+    if (band === "hot" && /hoodie|sweatshirt|pullover|sweater/.test(t.type)) return -99;
+    if (band === "warm" && /hoodie|sweatshirt/.test(t.type)) return -99;
+    var fit = 0;
+    if (o) fit += cold ? 3 : (band === "mild" ? 0.5 : -3);
+    else fit += cold ? -8 : (hot ? 2 : 0);
+    if (wx.rain && o) fit += 1;
+    var warm = [t, b, o, s].filter(Boolean).map(function (x) { return x.warmth || 2; });
+    var avg = warm.reduce(function (a, c) { return a + c; }, 0) / warm.length;
+    fit -= Math.abs(avg - (wx.plan.warmth || 2)) * 1.2;
+    return fit;
+  }
+  var WEEKPLAN = null, WEEKKEY = "";
+  function planWeek() {
+    var keys = validKeys();
+    var comp = composedPool();
+    var key0 = keys.join(",") + "|" + [0, 1, 2, 3].map(function (d) { var w = wxOf(cycleDateW(d)); return w.date + ":" + w.feels + ":" + w.rain; }).join("|");
+    if (WEEKPLAN && WEEKKEY === key0) return WEEKPLAN;
+    var all = [];
+    keys.forEach(function (k) { all.push({ k: k, q: keyScore(k), ids: k.split("|"), studio: true }); });
+    comp.forEach(function (c) { all.push({ k: c.key, q: c.score, ids: c.ids, studio: false }); });
+    var usedSigs = {}, usedTB = {}, days = [];
+    for (var d = 0; d < 4; d++) {
+      var wx = wxOf(cycleDateW(d));
+      var ranked = all.map(function (x) {
+        var ids = { top: x.ids[0], bottom: x.ids[1], outer: x.ids[2] || "", shoes: x.ids[3] || "" };
+        return { x: x, fit: weatherFit(ids, wx) };
+      }).filter(function (r) { return r.fit > -90 && !usedSigs[r.x.k]; })
+        .sort(function (a, b) { return (b.x.q + b.fit * 2) - (a.x.q + a.fit * 2) || (a.x.k < b.x.k ? -1 : 1); });
+      var pick = [], usedBS = {};
+      for (var pz = 0; pz < 2 && pick.length < 3; pz++) {
+        for (var i = 0; i < ranked.length && pick.length < 3; i++) {
+          var r = ranked[i], x = r.x;
+          if (usedSigs[x.k]) continue;
+          var tb = x.ids[0] + "|" + x.ids[1], bs = x.ids[1] + "|" + (x.ids[3] || "");
+          if (usedTB[tb]) continue;
+          if (pz === 0 && usedBS[bs]) continue;
+          usedTB[tb] = 1; usedBS[bs] = 1; usedSigs[x.k] = 1;
+          pick.push({ k: x.k, q: x.q, fit: r.fit, composed: !x.studio });
+        }
+      }
+      days.push({ wx: wx, cards: pick });
+    }
+    WEEKPLAN = days; WEEKKEY = key0;
+    return days;
+  }
   function deal() {
     if (busy) return;
     var FULL = window.__FULL__ || {};
-    var keys = validKeys();
-    if (!keys.length) return;
     var chip = document.querySelector('.fchip--day.is-on');
     var d = chip ? parseInt(chip.getAttribute('data-day'), 10) : 0;
     if (isNaN(d) || d < 0) d = 0;
-    var want = keys.slice(d * 3, d * 3 + 3).map(function (k) { return { k: k, src: null }; });
-    if (want.length < 3) {
-      /* مفيش صورة استوديو كفاية: الكارت الناقص بيتعمل من طبقات الصفحة، طقم مش مستخدم في الأسبوع */
-      var usedSigs = {}, usedTB = {};
-      keys.slice(0, 12).forEach(function (k) { usedSigs[k] = 1; var q = k.split('|'); usedTB[q[0] + '|' + q[1]] = 1; if (q[3]) usedTB[q[1] + '|' + q[3]] = 1; });
-      var extra = composedFor(usedSigs, 3 - want.length, usedTB);
-      extra.forEach(function (e) { want.push({ k: e.key, src: e.src }); });
-      want.sort(function (a, b) { return keyScore(b.k) - keyScore(a.k) || (a.k < b.k ? -1 : 1); });
+    var wk = planWeek();
+    var want = ((wk[d] && wk[d].cards) || []).map(function (c) { return { k: c.k, src: null }; });
+    for (var wi = 0; wi < want.length; wi++) {
+      if (FULL[want[wi].k] || (window.__PC__ && window.__PC__[want[wi].k])) continue;
+      var q2 = want[wi].k.split('|');
+      var src2 = '';
+      try { src2 = window.__COMPOSE__(q2[0], q2[1], q2[2] || '', q2[3] || '', ''); } catch (e) { src2 = ''; }
+      if (src2) want[wi].src = src2;
     }
     var cards = document.querySelectorAll('.opt');
     var BY = itemsById();
