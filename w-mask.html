@@ -39,13 +39,13 @@
 <script defer src="./w-outer86b.js?v=3"></script>
 
 
-    <script defer src="./w-comp92.js?v=36"></script>
+    <script defer src="./w-comp92.js?v=37"></script>
     <script defer src="./w-v66e.js?v=6"></script>
 
     <script defer src="./w-buy96.js?v=1"></script>
 <script defer src="./w-fix8b.js?v=1"></script>
 <script defer src="./w-scarf95.js?v=1"></script>
-<script defer src="./w-week97.js?v=1"></script>
+<script defer src="./w-week97.js?v=2"></script>
 <script defer src="./w-score95.js?v=2"></script>
 </head>
 <body>
@@ -126,7 +126,7 @@ if(s==="en"){
     var cur = f.querySelector("img.fullfig");
     if (cur) { if (cur.getAttribute("src") !== src) cur.setAttribute("src", src); return; }
     f.removeAttribute("data-neutral");
-    f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px">';
+    f.innerHTML = '<img class="fullfig" alt="" src="' + src + '" style="display:block;width:100%;height:auto;object-fit:contain;border-radius:18px">';
   }
   function tick() {
     var figs = document.querySelectorAll(".figure[data-figure]");
