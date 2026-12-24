@@ -1985,10 +1985,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
     if (fitSel.top && !tops.some(function (i) { return i.id === fitSel.top; })) fitSel.top = null;
     if (!fitTouched && !fitSel.top && tops[0]) fitSel.top = tops[0].id;
     var _tsel = fitSel.top ? BY_ID[fitSel.top] : null;
-    var unders = [];
-    if (!_tsel) unders = ITEMS.filter(function (i) { return isPull(i); });
-    else if (isHalfSleeve(_tsel) || _tsel.type === "sweatshirt" || _tsel.type === "hoodie")
-      unders = ITEMS.filter(function (i) { return isPull(i); });
+    var unders = ITEMS.filter(function (i) { return isPull(i); }); /* test: a pullover is valid under any top */
     if (fitSel.under && !unders.some(function (i) { return i.id === fitSel.under; })) fitSel.under = null;
     if (!fitSel.bottom && bots[0]) fitSel.bottom = bots[0].id; var _okS = (window.__SHOES_OK__ && fitSel.bottom) ? window.__SHOES_OK__(fitSel.bottom) : null; if (_okS && _okS.length && _okS.length <= 6) { sho = sho.filter(function (i) { return _okS.indexOf(i.id) >= 0; }); if (fitSel.shoes && _okS.indexOf(fitSel.shoes) < 0) fitSel.shoes = null; }
     return { under: unders, top: tops, bottom: bots, outer: outs, shoes: sho };
@@ -4412,7 +4409,7 @@ function paintRand() { var card = document.querySelector("#view-today .opt--4");
     var id = el.getAttribute("data-fitid") || "";
     if (slot === "top") { fitTouched = true; window.__TOPNONE__ = id ? 0 : 1; }
     /* تحته: القطعة اللي تدوس عليها هي اللي تبان — بنشيل التوب اللي فوقها */
-    if (slot === "under" && id) { fitSel.top = null; fitTouched = true; }
+    if (slot === "under" && id) { fitTouched = true; /* test: keep the top the user picked */ }
     /* القطعة المختارة نفسها: دوسة تانية بتشيلها */
     if (slot === "outer" && id && fitSel.outer === id) id = "";
     fitSel[slot] = id || null;
