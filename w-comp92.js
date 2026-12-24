@@ -355,7 +355,7 @@
 
 /* توزيع التوليفات اللي ليها صورة على أيام الأسبوع: ١٢ تنسيقة مختلفة، من غير تكرار */
 (function () {
-  var DROPKEY = { 'p01|p10|n05|218193': 1, 'n07|218197|218195|218193': 1 };
+  var DROPKEY = {};
   function itemsById() {
     var m = {}, it = (window.__WDATA__ && window.__WDATA__.items) || [];
     for (var i = 0; i < it.length; i++) m[it[i].id] = it[i];
@@ -437,10 +437,10 @@
     var all = Object.keys(FULL).filter(function (k) { return !DROPKEY[k]; });
     var ok = all.filter(function (k) { return keyScore(k) >= GOOD_MIN; });
     ok.sort(function (a, b) { return keyScore(b) - keyScore(a) || (a < b ? -1 : 1); });
-    /* نفس القطعة العلوية مع نفس البنطلون = نفس الطقم: بنسيب أعلى درجة بس */
+    /* نفس القطعة العلوية مع نفس البنطلون ومع نفس الطبقة الفوقية = نفس الطقم: بنسيب أعلى درجة بس */
     var seen = {}, uniq = [];
     ok.forEach(function (k) {
-      var q = k.split('|'), tb = q[0] + '|' + q[1];
+      var q = k.split('|'), tb = q[0] + '|' + q[1] + '|' + (q[2] || '');
       if (seen[tb]) return;
       seen[tb] = 1; uniq.push(k);
     });
@@ -549,32 +549,46 @@
     return fit;
   }
   var WEEKPLAN = null, WEEKKEY = "";
+  /* الصور الكاملة بس: مفيش تركيب خالص في كارت الاقتراح — التركيب كان بيبان فيه قطع عند الوسط وإيدين ناقصة */
   function planWeek() {
     var keys = validKeys();
-    var comp = composedPool();
     var key0 = keys.join(",") + "|" + [0, 1, 2, 3].map(function (d) { var w = wxOf(cycleDateW(d)); return w.date + ":" + w.feels + ":" + w.rain; }).join("|");
     if (WEEKPLAN && WEEKKEY === key0) return WEEKPLAN;
     var all = [];
     keys.forEach(function (k) { all.push({ k: k, q: keyScore(k), ids: k.split("|"), studio: true }); });
-    comp.forEach(function (c) { all.push({ k: c.key, q: c.score, ids: c.ids, studio: false }); });
-    var usedSigs = {}, usedTB = {}, days = [];
+    var usedSigs = {}, days = [];
+    /* الطبقة الفوقية عندنا في ٣ صور كاملة بس: بنوزعها على أبرد الأيام، يوم واحد لكل يوم،
+       واليوم اللي ملهاش نصيب مابيتعرضش عليه طقم بجاكيت عشان مفيش تكرار في نفس الأسبوع */
+    var outerKeys = all.filter(function (x) { return x.ids[2]; }).length;
+    var wxAll = [0, 1, 2, 3].map(function (d) { return wxOf(cycleDateW(d)); });
+    var coldOrder = [0, 1, 2, 3].filter(function (d) { var b = String(wxAll[d].plan.band || "mild").split("+")[0]; return b === "cool" || b === "cold" || b === "verycold"; })
+      .sort(function (a, b2) { return (wxAll[a].feels - wxAll[b2].feels) || (a - b2); });
+    var outerBudget = {};
+    for (var ob = 0; ob < coldOrder.length && ob < outerKeys; ob++) outerBudget[coldOrder[ob]] = 1;
     for (var d = 0; d < 4; d++) {
-      var wx = wxOf(cycleDateW(d));
+      var wx = wxAll[d];
+      var band = String(wx.plan.band || "mild").split("+")[0];
+      var cold = band === "cool" || band === "cold" || band === "verycold";
+      var budget = outerBudget[d] || 0;
+      /* الجو بيفلتر وبيرتب، بس مش بيمنع: الطبقة الفوقية الأول في اليوم الساقع، وبعدين الأحسن درجة */
       var ranked = all.map(function (x) {
         var ids = { top: x.ids[0], bottom: x.ids[1], outer: x.ids[2] || "", shoes: x.ids[3] || "" };
-        return { x: x, fit: weatherFit(ids, wx) };
-      }).filter(function (r) { return r.fit > -90 && !usedSigs[r.x.k]; })
-        .sort(function (a, b) { return (b.x.q + b.fit * 2) - (a.x.q + a.fit * 2) || (a.x.k < b.x.k ? -1 : 1); });
-      var pick = [], usedBS = {};
+        var fit = weatherFit(ids, wx);
+        return { x: x, fit: fit, tier: (cold && ids.outer) ? 0 : 1 };
+      }).filter(function (r) { return r.fit > -90; })
+        .sort(function (a, b) { return (a.tier - b.tier) || ((b.x.q + b.fit * 2) - (a.x.q + a.fit * 2)) || (a.x.k < b.x.k ? -1 : 1); });
+      var pick = [], dayTB = {}, dayTop = {}, usedOuter = 0;
       for (var pz = 0; pz < 2 && pick.length < 3; pz++) {
         for (var i = 0; i < ranked.length && pick.length < 3; i++) {
           var r = ranked[i], x = r.x;
-          if (usedSigs[x.k]) continue;
-          var tb = x.ids[0] + "|" + x.ids[1], bs = x.ids[1] + "|" + (x.ids[3] || "");
-          if (usedTB[tb]) continue;
-          if (pz === 0 && usedBS[bs]) continue;
-          usedTB[tb] = 1; usedBS[bs] = 1; usedSigs[x.k] = 1;
-          pick.push({ k: x.k, q: x.q, fit: r.fit, composed: !x.studio });
+          var sig = x.ids[0] + '|' + x.ids[1] + '|' + (x.ids[2] || '');
+          if (pz === 0 && usedSigs[sig]) continue;
+          if (pz === 0 && dayTop[x.ids[0]]) continue;
+          if (x.ids[2] && usedOuter >= budget) continue;
+          var tb = x.ids[0] + '|' + x.ids[1];
+          if (dayTB[tb]) continue;
+          dayTB[tb] = 1; dayTop[x.ids[0]] = 1; usedSigs[sig] = 1; if (x.ids[2]) usedOuter++;
+          pick.push({ k: x.k, q: x.q, fit: r.fit, composed: false });
         }
       }
       days.push({ wx: wx, cards: pick });
