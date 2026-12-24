@@ -127,7 +127,7 @@
       } else { drawEmpty(); }
     }
     box.insertBefore(wrap, box.firstChild);
-    if (jacket) { box.insertAdjacentHTML('beforeend', stateBlock(jacket)); var _rs = box.querySelectorAll('.dw-states'); for (var _rq = 0; _rq < _rs.length - 1; _rq++) _rs[_rq].remove(); }
+    /* state row is mounted by w-fix59 (#dw-states); this file no longer adds a second one */
     hideNative(box);
   }
 
