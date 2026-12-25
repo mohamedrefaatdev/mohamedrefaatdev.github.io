@@ -27,11 +27,31 @@
     var R = window.__RULES__ || window.DW, BY = byId();
     if (!R || !R.comboScore) return null;
     var top = BY[ids.top], bottom = BY[ids.bottom], outer = ids.outer ? BY[ids.outer] : null, shoe = ids.shoes ? BY[ids.shoes] : null;
+    var under = ids.under ? BY[ids.under] : null;
+    /* بلوفر لوحده في «تحته» من غير توب = هو اللي فوق، يتقيّم زيه زي أي طقم */
+    if (!top && under) { top = under; under = null; }
     if (!top || !bottom) return null;
     var set = [top, bottom, outer, shoe].filter(Boolean);
     var why = [], fix = [], good = [];
     var score = R.comboScore(top, bottom, outer, shoe);
     if (score < 0) score = 0;
+    /* الطبقة اللي تحته بتتحسب: لونها بيدخل في الحساب، وبنسجلها في السبب */
+    var underNote = null;
+    if (under) {
+      var uc = under.color;
+      var clash = (grey(uc) && (brown(top.color) || brown(bottom.color))) || (brown(uc) && (grey(top.color) || grey(bottom.color)));
+      var twoStrong = !!under.strong && !!(top.strong || bottom.strong || (shoe && shoe.strong));
+      if (clash || twoStrong) {
+        score = Math.max(0, score - 2);
+        why.push(L("اللي تحته (" + nm(under) + " " + colAr(uc) + ") بيدخل في اللون ومش ماشي مع اللي فوقه", "the layer underneath (" + colAr(uc) + ") fights the colours above it"));
+        fix.push(L("بدّل اللي تحته بحاجة محايدة: أبيض أو كحلي أو أسود", "swap the layer underneath for white, navy or black"));
+        underNote = "clash";
+      } else {
+        score = Math.min(MAX, score + 1);
+        good.push(L("واللي تحته " + nm(under) + " (" + colAr(uc) + ") ماشي مع اللي فوقه", "the layer underneath (" + colAr(uc) + ") sits well with it"));
+        underNote = "ok";
+      }
+    }
     var sc = set.map(function (x) { return R.scoreOf(x); });
     var max = Math.max.apply(null, sc), min = Math.min.apply(null, sc);
 
@@ -222,8 +242,19 @@
   function pickedIds() {
     var m = {}, on = document.querySelectorAll(".fitthumb.is-on[data-fitpick]");
     for (var i = 0; i < on.length; i++) m[on[i].getAttribute("data-fitpick")] = on[i].getAttribute("data-fitid") || "";
-    return { top: m.top || "", bottom: m.bottom || "", outer: m.outer || "", shoes: m.shoes || "" };
+    return { top: m.top || "", bottom: m.bottom || "", outer: m.outer || "", shoes: m.shoes || "", under: m.under || "" };
   }
+  /* مفيش حكم قبل ما هو نفسه يختار حاجة: التحديد اللي الصفحة بتبدأ بيه مش اختياره */
+  var acted = false;
+  ["pointerdown", "mousedown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var t = e.target;
+      while (t && t !== document) {
+        if (t.classList && t.classList.contains("fitthumb")) { acted = true; return; }
+        t = t.parentNode;
+      }
+    }, true);
+  });
   function paintTryOn() {
     var card = document.querySelector(".fitcard");
     if (!card) return;
@@ -231,7 +262,8 @@
     if (!box) return;
     var ids = pickedIds();
     var host = document.getElementById("wsctry");
-    if (!ids.top || !ids.bottom) { if (host) host.remove(); return; }
+    if (!acted) { if (host) host.remove(); return; }
+    if ((!ids.top && !ids.under) || !ids.bottom) { if (host) host.remove(); return; }
     var a = analyze(ids);
     if (!a) return;
     var key = [ids.top, ids.bottom, ids.outer, ids.shoes, a.score, a.ok ? 1 : 0].join("|");
@@ -254,9 +286,32 @@
     try { style(); paintCards(); paintTryOn(); } catch (e) { try { (window.__ERRS__ = window.__ERRS__ || []).push("wsc " + e); } catch (_) {} }
     busy = false;
   }
+  /* الصفحة بتفتح على بنطلون درجته 0 مع سنيكرز درجة 2، فالحكم بيطلع أحمر من غير ما هو يختار.
+     أول تحميل بس: ننقل التحديد الافتراضي لبنطلون درجته قريبة من الجزمة. */
+  function alignDefaults() {
+    try {
+      if (sessionStorage.getItem("wsc-aligned")) return;
+      sessionStorage.setItem("wsc-aligned", "1");
+      var R = window.__RULES__ || window.DW, BY = byId();
+      if (!R || !R.scoreOf) return;
+      var on = pickedIds();
+      if (!on.top || !on.bottom || !on.shoes || !BY[on.bottom] || !BY[on.shoes]) return;
+      if (Math.abs(R.scoreOf(BY[on.shoes]) - R.scoreOf(BY[on.bottom])) <= 1) return;
+      var best = null, bestD = 99;
+      var thumbs = document.querySelectorAll('.fitthumb[data-fitpick="bottom"][data-fitid]');
+      for (var i = 0; i < thumbs.length; i++) {
+        var it = BY[thumbs[i].getAttribute("data-fitid")];
+        if (!it) continue;
+        var dd = Math.abs(R.scoreOf(it) - R.scoreOf(BY[on.shoes]));
+        if (dd < bestD) { bestD = dd; best = thumbs[i]; }
+      }
+      if (best && bestD <= 1) best.click();
+    } catch (e) {}
+  }
   function boot() {
     style();
     refresh();
+    setTimeout(alignDefaults, 900);
     try {
       new MutationObserver(function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; refresh(); }); })
         .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-top", "data-bottom", "data-outer", "data-shoes", "style"] });
