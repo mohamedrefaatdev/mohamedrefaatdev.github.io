@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eef1f5">
+<title>مصاريفي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;background:#eef1f5;color:#16202b;font-size:16px;line-height:1.45;padding-bottom:92px;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:0 12px}
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(#eef1f5 78%,rgba(238,241,245,0));padding:10px 0 12px;display:flex;align-items:center;gap:8px}
+.top h1{font-size:17px;margin:0;font-weight:700;flex:1}
+.top .sub{font-size:12px;color:#63707f;font-weight:400;display:block}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:0;background:#fff;color:#16202b;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(16,32,48,.08);cursor:pointer}
+.card{background:#fff;border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(16,32,48,.07)}
+.card.tight{padding:12px}
+.lbl{font-size:13px;color:#63707f;margin:0 0 2px}
+.big{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.05;font-variant-numeric:tabular-nums}
+.big small{font-size:17px;font-weight:600;color:#63707f;letter-spacing:0}
+.hero{background:#0e2b2a;color:#fff;border-radius:18px;padding:16px;margin:0 0 10px;box-shadow:0 4px 14px rgba(14,43,42,.22)}
+.hero .lbl{color:#9fc3bd}
+.hero .big small{color:#9fc3bd}
+.hero .row{display:flex;gap:10px;margin-top:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.hero .row>div{flex:1}
+.hero .row .k{font-size:12px;color:#9fc3bd}
+.hero .row .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.neg{color:#ff9b8a}
+.verdict{margin-top:10px;font-size:13.5px;background:rgba(255,255,255,.09);border-radius:10px;padding:8px 10px;color:#e8f4f1}
+.verdict.warn{background:rgba(255,138,110,.16);color:#ffc9bd}
+.grid3{display:flex;gap:8px}
+.grid3>div{flex:1;background:#f5f7f9;border-radius:12px;padding:9px 8px;text-align:center}
+.grid3 .k{font-size:11.5px;color:#63707f;margin-bottom:3px}
+.grid3 .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.grid3 .v small{font-size:11px;font-weight:600;color:#63707f}
+.sec-title{font-size:14px;font-weight:700;color:#3c4a58;margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
+.sec-title span.mut{font-weight:400;color:#7b8794;font-size:12.5px}
+.muted{color:#63707f;font-size:13px}
+.tiny{font-size:12px;color:#7b8794}
+.banner{display:flex;align-items:center;gap:10px;background:#fff6e5;border:1px solid #f2d9a6;border-radius:14px;padding:11px 12px;margin:0 0 10px}
+.banner .t{flex:1;font-size:13.5px;color:#7a5b12;font-weight:600}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;background:#0f7b6c;color:#fff}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:#eaf1f0;color:#0f7b6c}
+.btn.sec{background:#f0f3f6;color:#3c4a58}
+.btn.sm{padding:9px 12px;font-size:13.5px;border-radius:10px}
+.btn.danger{background:#fdecea;color:#b3261e}
+.btn.block{display:block;width:100%}
+.rowbtn{display:flex;gap:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid #e3e8ee;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;font-family:inherit;font-size:11.5px;color:#7b8794;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-weight:600}
+nav.tabs button .ic{font-size:19px;line-height:1}
+nav.tabs button.on{color:#0f7b6c}
+.view{display:none}
+.view.on{display:block}
+input,select,textarea{font-family:inherit;font-size:16px;color:#16202b;width:100%;border:1px solid #dde3ea;background:#fff;border-radius:12px;padding:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#0f7b6c;box-shadow:0 0 0 3px rgba(15,123,108,.12)}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;font-weight:600;color:#3c4a58;margin-bottom:5px}
+.amt-input{font-size:28px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #dde3ea;background:#fff;border-radius:11px;padding:9px 11px;font-size:13.5px;font-family:inherit;color:#28343f;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px}
+.chip.on{background:#0f7b6c;border-color:#0f7b6c;color:#fff}
+.toggle{display:flex;align-items:center;gap:9px;background:#f5f7f9;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;color:#28343f}
+.toggle input{width:20px;height:20px;accent-color:#0f7b6c;margin:0}
+.sheet-bg{position:fixed;inset:0;background:rgba(12,22,32,.45);z-index:60;display:none}
+.sheet-bg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .22s ease;max-height:92vh;overflow:auto}
+.sheet.on{transform:translateY(0)}
+.sheet .grab{width:40px;height:4px;border-radius:3px;background:#d7dde4;margin:0 auto 10px}
+.sheet h2{font-size:16px;margin:0 0 10px}
+.list{margin:0;padding:0;list-style:none}
+.entry{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5}
+.entry:last-child{border-bottom:0}
+.entry .ic{width:34px;height:34px;border-radius:10px;background:#f2f5f8;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.entry .mid{flex:1;min-width:0}
+.entry .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .mt{font-size:11.5px;color:#7b8794}
+.entry .am{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;color:#8a5a00;background:#fff2d9;border-radius:6px;padding:1px 5px;margin-inline-start:5px;vertical-align:middle}
+.tag.b{color:#0f5b52;background:#e3f2ef}
+.bar{height:8px;border-radius:5px;background:#eef1f5;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:5px;background:#0f7b6c}
+.catrow{padding:8px 0;border-bottom:1px solid #f2f5f8}
+.catrow:last-child{border-bottom:0}
+.catrow .h{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.catrow .h .n{flex:1;font-weight:600}
+.catrow .h .a{font-weight:800;font-variant-numeric:tabular-nums}
+.catrow .h .p{font-size:11.5px;color:#7b8794;min-width:34px;text-align:left}
+.answer{border-radius:16px;padding:16px;margin-bottom:10px;text-align:center}
+.answer.yes{background:#e7f6f1;border:1px solid #b9e3d7}
+.answer.no{background:#fdecea;border:1px solid #f5c2bd}
+.answer .t{font-size:30px;font-weight:800;margin-bottom:4px}
+.answer.yes .t{color:#0f7b6c}
+.answer.no .t{color:#b3261e}
+.answer .r{font-size:14px;color:#28343f}
+.answer.warn{background:#fff6e5;border:1px solid #f2d9a6}
+.answer.warn .t{color:#8a5a00}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f2f5f8;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv .v{font-weight:700;font-variant-numeric:tabular-nums}
+.hr{height:1px;background:#eef1f5;margin:10px 0}
+.warnbox{background:#fff6e5;border:1px solid #f2d9a6;border-radius:12px;padding:9px 11px;font-size:12.5px;color:#7a5b12;margin-top:8px}
+.okbox{background:#e7f6f1;border:1px solid #b9e3d7;border-radius:12px;padding:9px 11px;font-size:12.5px;color:#0f5b4f;margin-top:8px}
+pre.csv{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#f5f7f9;border-radius:10px;padding:10px;max-height:180px;overflow:auto;direction:ltr;text-align:left}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;background:#eef1f5;color:#3c4a58}
+.pill.g{background:#e7f6f1;color:#0f7b6c}
+.pill.r{background:#fdecea;color:#b3261e}
+.mono{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<style>
+.calbig{background:#fff;border-radius:18px;padding:12px;box-shadow:0 1px 3px rgba(16,32,48,.07);margin-bottom:10px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calg .wd{font-size:10.5px;color:#7b8794;text-align:center;font-weight:700;padding-bottom:2px}
+.cd2{aspect-ratio:1/1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;background:#f5f7f9;border:1.5px solid transparent;overflow:hidden}
+.cd2 .dn{font-size:11px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;opacity:.85}
+.cd2 .da{font-size:10.5px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.cd2.blank{background:transparent;cursor:default}
+.cd2.lv0{background:#f5f7f9;color:#aab4be}
+.cd2.lv1{background:#ddf3ea;color:#0b5d4f}
+.cd2.lv2{background:#ffefd2;color:#7a5300}
+.cd2.lv3{background:#fde1dc;color:#a3241a}
+.cd2.fut{background:#fafbfc;color:#c9d2da;border:1px dashed #e3e8ee}
+.cd2.today{border-color:#0f7b6c;border-width:2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:#63707f;align-items:center}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.qbox{background:#fff;border-radius:16px;padding:13px;box-shadow:0 1px 3px rgba(16,32,48,.07);margin-bottom:10px}
+.qbox .amtwrap{display:flex;gap:8px;align-items:center}
+.qbox input.amt{font-size:26px;font-weight:800;text-align:center;padding:10px;font-variant-numeric:tabular-nums}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chips.scroll .chip{flex:none}
+.dayrow{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef1f5}
+.dayrow:last-child{border-bottom:0}
+.dayrow .ic{width:34px;height:34px;border-radius:10px;background:#f2f5f8;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.dayrow .mid{flex:1;min-width:0}
+.dayrow .nm{font-size:14px;font-weight:600}
+.dayrow .mt{font-size:11.5px;color:#7b8794}
+.dayrow .am{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:left}
+.cov{display:inline-block;font-size:10.5px;font-weight:700;color:#0f5b52;background:#e3f2ef;border-radius:6px;padding:1px 5px;margin-inline-start:4px}
+.stat2{display:flex;gap:10px;margin-bottom:10px}
+.stat2 .card{flex:1;margin:0;text-align:center;padding:13px 10px;border:1px solid #e6ebf0}
+.stat2 .card.spent{background:#fff0e8;border-color:#f7d2bd}
+.stat2 .card.spent .v{color:#c2410c}
+.stat2 .card.left{background:#e6f6f0;border-color:#b7e2d3}
+.stat2 .card.left .v{color:#0b6b5a}
+.stat2 .card.save{background:#eaf0fe;border-color:#c5d2fa}
+.stat2 .card.save .v{color:#1d4ed8}
+.card.save{background:#eaf0fe;border-color:#c5d2fa}
+.card.save .big{color:#1d4ed8!important}
+.card.spent{background:#fff0e8;border-color:#f7d2bd}
+.stat2 .k{font-size:12px;color:#63707f;font-weight:600}
+.stat2 .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.8px;line-height:1.15}
+.stat2 .v small{font-size:12px;font-weight:600;color:#63707f;letter-spacing:0}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div style="flex:1">
+      <h1 id="hTitle">مصاريفي</h1>
+      <div class="tiny" id="hSub"></div>
+    </div>
+    <button class="iconbtn" id="btnSettings" title="الإعدادات">⚙</button>
+  </header>
+
+  <div class="view on" id="view-home"><div id="home"></div></div>
+  <div class="view" id="view-cal"><div id="cal"></div></div>
+
+  <div class="view" id="view-check">
+    <div class="card">
+      <div class="sec-title" style="margin-top:0">أقدر أصرف؟</div>
+      <div class="field">
+        <label>المبلغ</label>
+        <input class="amt-input" id="ckAmt" inputmode="decimal" placeholder="0" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>بيكفي كام يوم؟</label>
+        <div class="chips" id="ckDays"></div>
+      </div>
+      <div class="field">
+        <label>على إيه</label>
+        <input id="ckNote" placeholder="نوتيلا، خروجة مع زمايلي، لحوم الشهر…" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>التصنيف</label>
+        <div class="chips" id="ckCats"></div>
+      </div>
+      <button class="btn block" id="ckGo">قولي معقول ولا لأ</button>
+    </div>
+    <div id="ckOut"></div>
+  </div>
+
+  <div class="view" id="view-month"><div id="month"></div></div>
+  <div class="view" id="view-settings"><div id="settings"></div></div>
+</div>
+
+<nav class="tabs">
+  <button data-v="home" class="on"><span class="ic">🏠</span>الرئيسية</button>
+  <button data-v="cal"><span class="ic">📅</span>التقويم</button>
+  <button data-v="check"><span class="ic">🤔</span>أقدر أصرف؟</button>
+  <button data-v="month"><span class="ic">📊</span>الشهر</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+
+<div class="sheet" id="addSheet">
+  <div class="grab"></div>
+  <h2 id="addTitle">سجّل مصروف</h2>
+  <div class="field">
+    <label>على إيه</label>
+    <div class="chips" id="fCats"></div>
+  </div>
+  <div class="field">
+    <label>بتجيب إيه؟</label>
+    <div class="chips" id="fItems"></div>
+    <div class="tiny" style="margin-top:6px" id="fPickSum"></div>
+  </div>
+  <div class="field" id="fKgWrap" style="display:none">
+    <div style="display:flex;gap:8px">
+      <div style="flex:1"><label>كيلو</label><input id="fQty" inputmode="decimal" placeholder="0"></div>
+      <div style="flex:1"><label>سعر الكيلو</label><input id="fPrice" inputmode="decimal" placeholder="0"></div>
+    </div>
+  </div>
+  <div class="field"><input class="amt-input" id="fAmt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+  <div class="field">
+    <label>بيكفي كام يوم؟</label>
+    <div class="chips" id="fDays"></div>
+    <div class="tiny" style="margin-top:5px" id="fDaysHint"></div>
+  </div>
+  <div class="field"><label>أو اكتب اللي اشتريته</label><input id="fNote" placeholder="أي حاجة مش في القايمة…" autocomplete="off"></div>
+  <div class="field"><label>التاريخ</label><input id="fDate" type="date"></div>
+  <div class="rowbtn">
+    <button class="btn" style="flex:1" id="fSave">حفظ</button>
+    <button class="btn sec" id="fCancel">إلغاء</button>
+  </div>
+  <button class="btn danger block" id="fDelete" style="margin-top:8px;display:none">امسح المصروف</button>
+</div>
+
+<div class="sheet" id="incSheet">
+  <div class="grab"></div>
+  <h2>استلمت فلوس</h2>
+  <div class="field"><input class="amt-input" id="iAmt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+  <div class="field"><label>التاريخ</label><input id="iDate" type="date"></div>
+  <div class="field"><label>منين (اختياري)</label><input id="iNote" placeholder="الشغل، البيت، حاجة بعتها…" autocomplete="off"></div>
+  <div class="rowbtn"><button class="btn" style="flex:1" id="iSave">تم</button><button class="btn sec" id="iCancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="daySheet">
+  <div class="grab"></div>
+  <h2 id="dayTitle">اليوم</h2>
+  <div id="dayBody"></div>
+  <div class="rowbtn" style="margin-top:10px">
+    <button class="btn" style="flex:1" id="dayAdd">+ سجّل في اليوم ده</button>
+    <button class="btn sec" id="dayClose">إغلاق</button>
+  </div>
+</div>
+<script>
+'use strict';
+var KEY='masrofy_v3';
+var AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var AR_D=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+var DEF_CATS=[
+ {id:'meat',name:'لحوم',emoji:'🥩',leisure:false,defDays:30,items:[
+   {n:'لحمة عادية',kg:1},{n:'لحمة مفرومة',kg:1},{n:'فراخ',kg:1},{n:'بانيه',kg:1},
+   {n:'سجق',kg:1},{n:'كفتة',kg:1},{n:'كبدة',kg:1}]},
+ {id:'food',name:'بقالة وأكل',emoji:'🧺',leisure:false,defDays:1,items:[
+   {n:'جبنة'},{n:'حلاوة'},{n:'زبادي'},{n:'لانشون'},{n:'بيض'},{n:'لبن'},{n:'تونة'},
+   {n:'اندومي'},{n:'عيش فينو'},{n:'شيبسي'},{n:'شيكولاتة'},{n:'نوتيلا'},{n:'أحلى تيلا'},{n:'كاتشب'},{n:'صوص سندوتشات'},
+   {n:'أرز'},{n:'مكرونة'},{n:'زيت'},{n:'سكر'},{n:'شاي'},{n:'نسكافيه'},{n:'مياه'}]},
+ {id:'baking',name:'دقيق وبهارات',emoji:'🥄',leisure:false,defDays:1,items:[
+   {n:'دقيق'},{n:'فانيليا'},{n:'بيكنج بودر'},{n:'عدس'},{n:'ذرة'},
+   {n:'ملح'},{n:'فلفل'},{n:'كمون'},{n:'خميرة'},{n:'شوفان'}]},
+ {id:'daily',name:'مصروف يومي',emoji:'🚶',leisure:false,defDays:1,items:[
+   {n:'حلاقة'},{n:'مواصلات الجامعة'},{n:'شيبسي من الجامعة'},{n:'سندوتش من المستشفى'},
+   {n:'توك توك'},{n:'قهوة'},{n:'فطار برة'}]},
+ {id:'bills',name:'فواتير',emoji:'🧾',leisure:false,defDays:30,items:[
+   {n:'الكهرباء'},{n:'المياة'},{n:'باقة الموبايل'},{n:'باقة الأرضي (النت)'},{n:'الغاز'}]},
+ {id:'study',name:'دراسة',emoji:'📚',leisure:false,defDays:1,items:[
+   {n:'كتاب'},{n:'مذكرات'},{n:'طباعة'},{n:'أدوات'}]},
+ {id:'health',name:'صحة',emoji:'💊',leisure:false,defDays:1,items:[
+   {n:'دوا'},{n:'دكتور'},{n:'تحاليل'}]},
+ {id:'home',name:'حاجات البيت',emoji:'🏠',leisure:false,defDays:1,items:[
+   {n:'صابون'},{n:'منظفات'},{n:'شنطة'}]},
+ {id:'fun',name:'خروجات وترفيه',emoji:'🎉',leisure:true,defDays:1,items:[
+   {n:'خروجة مع زمايلي'},{n:'سينما'},{n:'قهوة برة'},{n:'أوردر أكل'}]},
+ {id:'other',name:'حاجة تانية',emoji:'🏷️',leisure:false,defDays:1,items:[]}
+];
+var S=null,storageOK=true,memStore=null;
+
+function uid(){return 'x'+Math.random().toString(36).slice(2,9)}
+function r0(n){return Math.round(+n||0)}
+function fmt(n){return r0(n).toLocaleString('en-US')}
+function fmt1(n){var v=Math.round((+n||0)*10)/10;return v.toLocaleString('en-US',{maximumFractionDigits:1})}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ymd(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd}
+function parseYMD(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function todayISO(){return ymd(new Date())}
+function dim(y,m){return new Date(y,m+1,0).getDate()}
+function diffDays(a,b){return Math.round((parseYMD(a)-parseYMD(b))/86400000)}
+function addDaysISO(iso,n){var d=parseYMD(iso);d.setDate(d.getDate()+n);return ymd(d)}
+function monthLabel(mk){return AR_M[+mk.slice(5,7)-1]+' '+mk.slice(0,4)}
+function dLabel(iso){var d=parseYMD(iso);return d.getDate()+' '+AR_M[d.getMonth()]}
+function dFull(iso){var d=parseYMD(iso);return AR_D[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()]}
+
+function firstIncomeDate(){
+  var all=[];
+  Object.keys(S.cycles||{}).forEach(function(k){((S.cycles[k]||{}).income||[]).forEach(function(x){if(x.date)all.push(x.date)})});
+  all.sort();return all[0]||null;
+}
+function anchor(){
+  var a=parseInt(S.settings.anchorDay,10);
+  if(a>=1&&a<=31)return a;
+  var f=firstIncomeDate();
+  return f?parseInt(f.slice(8,10),10):1;
+}
+function hasIncome(){return !!firstIncomeDate()}
+function cycleStartFor(iso){
+  var d=parseYMD(iso),a=anchor(),y=d.getFullYear(),m=d.getMonth();
+  var cand=new Date(y,m,Math.min(a,dim(y,m)));
+  if(d.getTime()>=cand.getTime())return ymd(cand);
+  return ymd(new Date(y,m-1,Math.min(a,dim(y,m-1))));
+}
+function mkCycle(st){
+  var d=parseYMD(st),a=anchor();
+  var ny=d.getFullYear(),nm=d.getMonth()+1;
+  var nx=new Date(ny,nm,Math.min(a,dim(ny,nm)));
+  var len=Math.round((nx-d)/86400000);if(len<1)len=1;
+  return {start:ymd(d),next:ymd(nx),end:ymd(new Date(nx.getTime()-86400000)),len:len};
+}
+function prevCycleStart(st){return cycleStartFor(addDaysISO(st,-1))}
+function nextCycleStart(st){return mkCycle(st).next}
+function cycleLabel(st){var c=mkCycle(st);return dLabel(c.start)+' ← '+dLabel(c.end)}
+
+function blankState(){
+  return {v:3,settings:{anchorDay:1,floor:1000,leisureCap:500,expectedMonthly:5000,
+    cats:DEF_CATS.map(function(c){return {id:c.id,name:c.name,emoji:c.emoji,leisure:!!c.leisure,defDays:c.defDays,items:(c.items||[]).map(function(x){return {n:x.n,kg:!!x.kg}})}})},
+    entries:[],cycles:{}};
+}
+function ensureCycle(st){
+  if(!S.cycles[st]){S.cycles[st]={income:[]};save()}
+  if(!S.cycles[st].income)S.cycles[st].income=[];
+  return S.cycles[st];
+}
+function catOf(id){var cs=S.settings.cats||[];for(var i=0;i<cs.length;i++)if(cs[i].id===id)return cs[i];return null}
+function entryDays(e){var d=parseInt(e.days,10);return (d>=1&&d<=365)?d:1}
+function entriesOf(cyc){return (S.entries||[]).filter(function(e){return e.date>=cyc.start&&e.date<cyc.next})}
+function load(){
+  try{var raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):blankState()}
+  catch(e){storageOK=false;S=memStore||blankState()}
+  if(!S||!S.entries||!S.cycles)S=blankState();
+  if(!S.settings)S.settings=blankState().settings;
+  if(!S.settings.cats||!S.settings.cats.length)S.settings.cats=blankState().settings.cats;
+  if(S.settings.floor==null)S.settings.floor=1000;
+  if(S.settings.leisureCap==null)S.settings.leisureCap=500;
+  if(S.settings.anchorDay==null)S.settings.anchorDay=1;
+  if(S.settings.expectedMonthly==null)S.settings.expectedMonthly=5000;
+  if(S.settings.anchorAuto==null)S.settings.anchorAuto=true;
+  if(S.settings.anchorAuto){var fi=firstIncomeDate();if(fi)S.settings.anchorDay=parseInt(fi.slice(8,10),10)}
+  if(S.settings.cats)S.settings.cats.forEach(function(c){if(!c.items||!c.items.length){var d=DEF_CATS.filter(function(x){return x.id===c.id})[0];c.items=d?(d.items||[]).map(function(i){return {n:i.n,kg:!!i.kg}}):[]}});
+  S.entries.forEach(function(e){if(!e.days)e.days=1});
+  ensureCycle(cycleStartFor(todayISO()));save();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}
+  memStore=S;
+}
+
+function calc(start,today){
+  var cyc=mkCycle(start),inc=((S.cycles[start]||{}).income)||[],all=entriesOf(cyc);
+  var inC=(today>=cyc.start&&today<cyc.next);
+  var day=inC?(diffDays(today,cyc.start)+1):(today<cyc.start?1:cyc.len);
+  if(day<1)day=1;if(day>cyc.len)day=cyc.len;
+  var daysLeft=Math.max(1,cyc.len-day+1);
+  var floor=Math.max(0,+S.settings.floor||0),leisureCap=Math.max(0,+S.settings.leisureCap||0);
+  var incomeReceived=0;
+  inc.forEach(function(x){incomeReceived+=+x.amount||0});
+  var incomePlanned=Math.max(incomeReceived,+S.settings.expectedMonthly||0);
+  var spentTotal=0,todaySpent=0,varCount=0;
+  all.forEach(function(e){var a=+e.amount||0;spentTotal+=a;varCount++;if(e.date===today)todaySpent+=a});
+  var cash=incomeReceived-spentTotal,cashLeft=Math.max(0,cash);
+  var monthBudget=Math.max(0,incomeReceived-floor),planLeft=Math.max(0,monthBudget-spentTotal);
+  var planPace=planLeft/daysLeft;
+  var cashPace=cashLeft/daysLeft;
+  var monthLeft=Math.max(0,Math.min(planLeft,cashLeft));
+  var daily=Math.max(0,Math.min(planPace,cashPace,monthLeft));
+  var weekly=Math.min(Math.min(7,daysLeft)*daily,monthLeft);
+  var todayLeft=daily-todaySpent;
+  var ref=(monthBudget/cyc.len)||daily||1;
+
+  /* تكلفة اليوم الحقيقية: كل مصروف متوزع على عدد الأيام اللي بيغطيها */
+  var dayCash={},dayEff={},dayEnts={},days=[];
+  for(var i=0;i<cyc.len;i++){
+    var ds=addDaysISO(cyc.start,i);days.push(ds);
+    dayCash[ds]=0;dayEff[ds]=0;dayEnts[ds]=[];
+  }
+  all.forEach(function(e){dayCash[e.date]=(dayCash[e.date]||0)+(+e.amount||0);dayEnts[e.date].push(e)});
+  (S.entries||[]).forEach(function(e){
+    var amt=+e.amount||0,d=entryDays(e);
+    for(var k=0;k<d;k++){
+      var ds=addDaysISO(e.date,k);
+      if(dayEff[ds]!=null)dayEff[ds]+=amt/d;
+    }
+  });
+  var effToDate=0;
+  for(var j=0;j<day;j++)effToDate+=(dayEff[days[j]]||0);
+  var effRate=day>0?effToDate/day:0;
+  var useActual=(day>=5&&varCount>=4);
+  var projSpend=effRate*cyc.len;
+  var projLeft=incomePlanned-projSpend;
+  var projSave=projLeft;
+
+  var leisureSpent=0;
+  all.forEach(function(e){var c=catOf(e.cat);if(c&&c.leisure)leisureSpent+=+e.amount||0});
+  var leisureLeft=Math.max(0,leisureCap-leisureSpent);
+  var lwStart=cyc.len-6;
+  var lwProj=cash-daily*Math.max(0,daysLeft-7);
+  return {start:start,cyc:cyc,len:cyc.len,day:day,daysLeft:daysLeft,days:days,floor:floor,leisureCap:leisureCap,
+    incomePlanned:incomePlanned,incomeReceived:incomeReceived,income:inc,next:null,overdue:[],pending:[],
+    spentTotal:spentTotal,todaySpent:todaySpent,entries:all,dayCash:dayCash,dayEff:dayEff,dayEnts:dayEnts,
+    cash:cash,cashLeft:cashLeft,monthBudget:monthBudget,planLeft:planLeft,planPace:planPace,cashPace:cashPace,
+    daily:daily,weekly:weekly,monthLeft:monthLeft,todayLeft:todayLeft,ref:ref,
+    effRate:effRate,effToDate:effToDate,projSave:projSave,projSpend:projSpend,projLeft:projLeft,projReady:useActual,projBasis:useActual?'actual':'plan',
+    leisureSpent:leisureSpent,leisureLeft:leisureLeft,lwStart:lwStart,lwProj:lwProj,lastWeek:daysLeft<=7};
+}
+function levelOf(eff,ref){
+  if(!(eff>0))return 0;
+  var r=ref>0?eff/ref:0;
+  if(r<=0.6)return 1;
+  if(r<=1.15)return 2;
+  return 3;
+}
+function checkSpend(start,today,amount,days,catId){
+  var c=calc(start,today),cat=catOf(catId),isLeisure=!!(cat&&cat.leisure);
+  var a=+amount||0,d=Math.max(1,parseInt(days,10)||1);
+  if(!(a>0))return {state:'none',title:'اكتب المبلغ الأول',why:['المبلغ لازم يكون أكبر من صفر.']};
+  if(c.incomePlanned<=0)return {state:'no',title:'مش عارف',why:['مفيش دخل متسجل للشهر ده. حدّده من ⚙.']};
+  var per=a/d,ratio=c.daily>0?per/c.daily:99;
+  var ok=true,why=[];
+  var overCash=a>c.cashLeft,overMonth=a>c.monthLeft,overFun=isLeisure&&a>c.leisureLeft;
+  if(overFun){ok=false;why.push('فاضل من بند الترفيه '+fmt(c.leisureLeft)+' ج.م بس من أصل '+fmt(c.leisureCap)+'.')}
+  if(overCash){ok=false;why.push('اللي في إيدك دلوقتي '+fmt(c.cashLeft)+' ج.م بس.')}
+  else if(overMonth){ok=false;why.push('أكبر من اللي فاضلك للشهر كله ('+fmt(c.monthLeft)+' ج.م).')}
+  var heavy=ratio>1.15;
+  if(ok){
+    why.unshift(fmt(a)+' ج.م على '+d+' يوم = '+fmt1(per)+' ج.م في اليوم. سقفك اليومي '+fmt1(c.daily)+' ج.م'
+      +(heavy?' — يعني أغلى من سقف اليوم بـ '+fmt1(ratio)+' مرة.':' — فده معقول.'));
+    if(isLeisure)why.push('هيفضل في الترفيه '+fmt(Math.max(0,c.leisureLeft-a))+' ج.م لحد آخر الشهر.');
+    if(heavy)why.push('لو عايزها، خدها من بكرة: السقف اليومي لباقي الشهر ينزل من '+fmt1(c.daily)+' لـ '+fmt1(Math.max(0,c.daily-a/Math.max(1,c.daysLeft)))+'.');
+    if(c.daysLeft>7&&c.lwProj-a<c.floor)why.push('خد بالك: المحمي لآخر أسبوع ('+fmt(c.floor)+' ج.م) هيقرب يخلص.');
+  }
+  var state=ok?(heavy?'warn':'yes'):'no';
+  return {state:state,title:state==='yes'?'أيوه، معقولة':(state==='warn'?'أيوه، بس غالية على يومها':'لأ'),
+    why:why,per:per,ratio:ratio,daily:c.daily,c:c};
+}
+window.EX={calc:calc,checkSpend:checkSpend,levelOf:levelOf,blankState:blankState,getState:function(){return S},
+  setState:function(x){S=x},load:load,save:save,ensureCycle:ensureCycle,fmt:fmt,fmt1:fmt1,
+  todayISO:todayISO,ymd:ymd,cycleStartFor:cycleStartFor,mkCycle:mkCycle,prevCycleStart:prevCycleStart,
+  nextCycleStart:nextCycleStart,anchor:anchor,dim:dim,diffDays:diffDays,addDaysISO:addDaysISO,entryDays:entryDays};
+</script>
+<script>
+'use strict';
+var curCycle=null,qCat='food',selCat='food',selItems=[],qItems=[],selDays=1,editId=null,ckCat='fun',ckDays=1,dayDate=null,lastMsg='';
+function setCycle(st){curCycle=st;ensureCycle(st);renderAll();window.scrollTo(0,0)}
+function renderAll(){
+  var c=calc(curCycle,todayISO());
+  document.getElementById('hSub').textContent=hasIncome()?(cycleLabel(curCycle)+' · '+c.daysLeft+' يوم فاضلين'):'لسه مفيش دخل متسجل — سجّل أول مبلغ والشهر يبدأ من يومها';
+  renderHome();renderCal();renderMonth();renderSettings();
+  if(document.getElementById('view-check').classList.contains('on'))renderCheck();
+}
+function chips(box,sel,fn,list){
+  document.getElementById(box).innerHTML=list.map(function(c){
+    return '<button type="button" class="chip'+(c.id===sel?' on':'')+'" onclick="'+fn+'(\''+c.id+'\')">'+(c.emoji?c.emoji+' ':'')+esc(c.name)+'</button>';
+  }).join('');
+}
+function catChips(box,sel,fn){chips(box,sel,fn,(S.settings.cats||[]).map(function(c){return {id:c.id,name:c.name,emoji:c.emoji}}))}
+function daysChips(box,sel,fn){
+  var o=[{id:1,name:'يوم'},{id:7,name:'أسبوع'},{id:30,name:'شهر'},{id:0,name:'تاني'}];
+  document.getElementById(box).innerHTML=o.map(function(x){
+    var on=(x.id===0)?(![1,7,30].includes(sel)):(x.id===sel);
+    return '<button type="button" class="chip'+(on?' on':'')+'" onclick="'+fn+'('+x.id+')">'+x.name+'</button>';
+  }).join('');
+}
+
+/* ---------- الرئيسية ---------- */
+function renderHome(){
+  var c=calc(curCycle,todayISO()),h='';
+  if(!storageOK)h+='<div class="banner"><div class="t">المتصفح مش بيحفظ البيانات على الجهاز — اعمل نسخة احتياطية من ⚙.</div></div>';
+  if(c.todaySpent===0&&todayISO()>=c.cyc.start&&todayISO()<c.cyc.next)
+    h+='<div class="banner"><div class="t">لسه مسجلتش مصروف النهاردة</div></div>';
+  h+='<div class="stat2">'
+    +'<div class="card spent"><div class="k">صرفت الشهر ده</div><div class="v">'+fmt(c.spentTotal)+' <small>ج.م</small></div></div>'
+    +'<div class="card left"><div class="k">الباقي</div><div class="v">'+(c.cash<0?'-':'')+fmt(Math.abs(c.cash))+' <small>ج.م</small></div></div>'
+    +'</div>';
+  h+='<button class="btn ghost block sm" style="margin-bottom:6px" onclick="openIncome()">+ استلمت فلوس</button>';
+  h+='<div class="tiny" style="text-align:center;margin-bottom:10px">استلمت فعلاً '+fmt(c.incomeReceived)+' ج.م · دخلك المتوقع للشهر '+fmt(c.incomePlanned)+' ج.م</div>';
+  h+='<div class="qbox"><div class="lbl">سجّل مصروف</div>'
+    +'<div class="chips" id="qCats"></div>'
+    +'<div class="chips" id="qItems" style="margin-top:9px"></div>'
+    +'<input id="qNote" placeholder="أو اكتب اللي اشتريته" autocomplete="off" style="margin-top:9px;padding:10px;font-size:14px">'
+    +'<div class="amtwrap" style="margin-top:9px"><input id="qAmt" class="amt" inputmode="decimal" placeholder="0" autocomplete="off" style="flex:1">'
+    +'<button class="btn" style="padding:12px 20px" onclick="quickSave()">سجّل</button></div>'
+    +'<div class="tiny" id="qHint" style="margin-top:8px">'+(lastMsg?'<span style="color:#0f7b6c;font-weight:700">'+esc(lastMsg)+'</span>':'اختار التصنيف والحاجة، وبعدين المبلغ.')+'</div>'
+    +'</div>';
+  h+='<div class="tiny" style="text-align:center;color:#7b8794;margin:2px 0 8px">النهاردة: '+fmt(c.todaySpent)+' ج.م · باقي الشهر '+fmt(c.monthLeft)+' ج.م</div>';
+  document.getElementById('home').innerHTML=h;
+  catChips('qCats',qCat,'pickQ');renderQItems();
+}
+var qItem='';
+var qItemsSel=[],qShowAll=false;
+function renderQItems(){
+  var c=catOf(qCat),box=document.getElementById('qItems'),items=(c&&c.items)||[];
+  if(!box)return;
+  var shown=qShowAll?items:items.slice(0,8);
+  var html=shown.map(function(it){
+    return '<button type="button" class="chip'+(qItemsSel.indexOf(it.n)>=0?' on':'')+'" onclick="pickQItem(\''+it.n.replace(/'/g,"\\'")+'\')">'+esc(it.n)+'</button>';
+  }).join('');
+  if(items.length>shown.length)html+='<button type="button" class="chip" onclick="qShowAll=true;renderQItems()">+'+(items.length-shown.length)+' كمان</button>';
+  box.innerHTML=items.length?html:'<span class="tiny">اكتب اللي اشتريته تحت.</span>';
+}
+function pickQItem(n){
+  var i=qItemsSel.indexOf(n);if(i>=0)qItemsSel.splice(i,1);else qItemsSel.push(n);
+  qItem=qItemsSel.join(' + ');renderQItems();
+  var nt=document.getElementById('qNote');if(qItemsSel.length&&nt&&!nt.value)nt.value=qItemsSel.join(' + ');
+  var c=catOf(qCat);document.getElementById('qHint').textContent='بيتحسب على '+((c&&c.defDays)||1)+' يوم.'}
+function pickQ(id){qCat=id;qItem='';qItemsSel=[];qShowAll=false;catChips('qCats',qCat,'pickQ');renderQItems();
+  var c=catOf(id);document.getElementById('qHint').textContent='بيتحسب على '+((c&&c.defDays)||1)+' يوم.'}
+function quickSave(){
+  var el=document.getElementById('qAmt'),a=parseFloat(el.value);
+  if(!(a>0)){el.focus();return}
+  var c=catOf(qCat),d=(c&&c.defDays)||1;
+  var nt=document.getElementById('qNote'),note=nt?nt.value.trim():'';
+  S.entries.push({id:uid(),amount:a,cat:qCat,item:(qItemsSel.join(' + ')||note),items:qItemsSel.slice(),note:note,date:todayISO(),days:d,ts:Date.now()});
+  ensureCycle(curCycle);save();
+  lastMsg='تم: '+fmt(a)+' ج.م — '+((qItemsSel.join(' + ')||note||(c&&c.name))||'تاني')+(d>1?' ('+d+' يوم)':'');qItem='';qItemsSel=[];
+  renderAll();window.scrollTo(0,0);
+}
+
+/* ---------- إضافة / تعديل ---------- */
+function pickCat(id){selCat=id;catChips('fCats',selCat,'pickCat');selItems=[];
+  var c=catOf(id);if(c&&c.defDays){selDays=c.defDays;daysChips('fDays',selDays,'pickDays')}
+  var kg=document.getElementById('fKgWrap');if(kg)kg.style.display='none';
+  if(document.getElementById('fItems'))renderItems();
+  updDaysHint()}
+function pickDays(v){
+  if(v===0){var vv=prompt('بيكفي كام يوم؟','7');selDays=Math.max(1,parseInt(vv,10)||1)}
+  else selDays=v;
+  daysChips('fDays',selDays,'pickDays');updDaysHint();
+}
+function updDaysHint(){
+  var a=parseFloat(document.getElementById('fAmt').value)||0;
+  document.getElementById('fDaysHint').textContent=a>0&&selDays>0
+    ? fmt(a)+' ج.م على '+selDays+' يوم = '+fmt1(a/selDays)+' ج.م في اليوم.'
+    : 'المصروف بيتقسم على الأيام دي، والمقارنة بتتم على تكلفة اليوم.';
+}
+function renderItems(){
+  var c=catOf(selCat),box=document.getElementById('fItems'),items=(c&&c.items)||[];
+  box.innerHTML=items.length?items.map(function(it){
+    return '<button type="button" class="chip'+(selItems.indexOf(it.n)>=0?' on':'')+'" onclick="pickItem(\''+it.n.replace(/'/g,"\\'")+'\')">'+esc(it.n)+'</button>';
+  }).join(''):'<span class="tiny">مفيش قايمة للتصنيف ده — اكتب اللي اشتريته تحت.</span>';
+  var sum=document.getElementById('fPickSum');
+  if(sum)sum.textContent=selItems.length?('اخترت: '+selItems.join(' + ')+' — اكتب المبلغ كله مرة واحدة.'):'دوس على اللي جبته، وتقدر تختار أكتر من حاجة.';
+}
+function pickItem(n){
+  var i=selItems.indexOf(n);
+  if(i>=0)selItems.splice(i,1);else selItems.push(n);
+  renderItems();
+  var c=catOf(selCat),it=((c&&c.items)||[]).filter(function(x){return x.n===selItems[0]})[0];
+  document.getElementById('fKgWrap').style.display=(it&&it.kg&&selItems.length===1)?'block':'none';
+  var nt=document.getElementById('fNote');if(selItems.length&&nt&&!nt.value)nt.value=selItems.join(' + ');
+  updAmount();
+}
+function updAmount(){
+  var q=parseFloat(document.getElementById('fQty').value),pr=parseFloat(document.getElementById('fPrice').value);
+  if(q>0&&pr>0)document.getElementById('fAmt').value=Math.round(q*pr*100)/100;
+  updDaysHint();
+}
+function openAdd(id,dateStr){
+  editId=id||null;var e=null;
+  if(id)S.entries.forEach(function(x){if(x.id===id)e=x});
+  document.getElementById('addTitle').textContent=e?'تعديل مصروف':'سجّل مصروف';
+  document.getElementById('fAmt').value=e?e.amount:'';
+  document.getElementById('fNote').value=e?(e.note||''):'';
+  document.getElementById('fDate').value=e?e.date:(dateStr||todayISO());
+  selCat=e?e.cat:(qCat||(S.settings.cats[0]||{}).id);
+  selDays=e?entryDays(e):((catOf(selCat)||{}).defDays||1);
+  selItems=e?((e.items&&e.items.length)?e.items.slice():(e.item?[e.item]:[])):[];
+  document.getElementById('fDelete').style.display=e?'block':'none';
+  document.getElementById('fQty').value=e&&e.qty?e.qty:'';
+  document.getElementById('fPrice').value=e&&e.unitPrice?e.unitPrice:'';
+  catChips('fCats',selCat,'pickCat');renderItems();daysChips('fDays',selDays,'pickDays');
+  var itc=((catOf(selCat)||{}).items||[]).filter(function(x){return x.n===selItems[0]})[0];
+  document.getElementById('fKgWrap').style.display=(itc&&itc.kg)?'block':'none';
+  updDaysHint();
+  document.getElementById('sheetBg').classList.add('on');
+  document.getElementById('addSheet').classList.add('on');
+  setTimeout(function(){document.getElementById('fAmt').focus()},250);
+}
+function closeSheets(){
+  document.getElementById('sheetBg').classList.remove('on');
+  document.getElementById('addSheet').classList.remove('on');
+  document.getElementById('daySheet').classList.remove('on');
+  document.getElementById('incSheet').classList.remove('on');
+  editId=null;dayDate=null;
+}
+function saveEntry(){
+  var a=parseFloat(document.getElementById('fAmt').value);
+  if(!(a>0)){document.getElementById('fAmt').focus();return}
+  var date=document.getElementById('fDate').value||todayISO();
+  var note=document.getElementById('fNote').value.trim();
+  var qty=parseFloat(document.getElementById('fQty').value)||0,prc=parseFloat(document.getElementById('fPrice').value)||0;
+  var itemStr=selItems.length?selItems.join(' + '):(note||'');
+  if(editId){
+    S.entries.forEach(function(e){if(e.id===editId){e.amount=a;e.note=note;e.cat=selCat;e.item=itemStr;e.items=selItems.slice();e.days=selDays;e.date=date;e.qty=qty;e.unitPrice=prc}});
+  }else{
+    S.entries.push({id:uid(),amount:a,cat:selCat,item:itemStr,items:selItems.slice(),note:note,date:date,days:selDays,qty:qty,unitPrice:prc,ts:Date.now()});
+  }
+  curCycle=cycleStartFor(date);ensureCycle(curCycle);save();
+  lastMsg='تم: '+fmt(a)+' ج.م على '+((catOf(selCat)||{}).name||'تاني')+(selDays>1?' ('+selDays+' يوم)':'');
+  closeSheets();renderAll();window.scrollTo(0,0);
+}
+function deleteEntry(){
+  if(!editId)return;
+  S.entries=S.entries.filter(function(e){return e.id!==editId});
+  save();closeSheets();renderAll();
+}
+</script>
+<script>
+'use strict';
+/* ---------- التقويم ---------- */
+function renderCal(){
+  var c=calc(curCycle,todayISO()),t=todayISO(),h='';
+  h+='<div class="card"><div class="rowbtn" style="align-items:center">'
+    +'<button class="iconbtn" onclick="setCycle(prevCycleStart(curCycle))">›</button>'
+    +'<div style="flex:1;text-align:center"><div style="font-weight:800;font-size:14px">'+cycleLabel(curCycle)+'</div><div class="tiny">'+c.len+' يوم · فاضل '+c.daysLeft+'</div></div>'
+    +'<button class="iconbtn" onclick="setCycle(nextCycleStart(curCycle))">‹</button></div></div>';
+  var lead=(parseYMD(c.cyc.start).getDay()+1)%7;
+  h+='<div class="calbig"><div class="calg">';
+  ['س','ح','ن','ث','ر','خ','ج'].forEach(function(w){h+='<div class="wd">'+w+'</div>'});
+  for(var i=0;i<lead;i++)h+='<div class="cd2 blank"></div>';
+  var zero=0,spentDays=0,sumEff=0;
+  c.days.forEach(function(ds){
+    var fut=ds>t,isT=ds===t,cash=c.dayCash[ds]||0,eff=c.dayEff[ds]||0,lvl=levelOf(eff,c.ref);
+    if(!fut){sumEff+=eff;if(cash>0)spentDays++;else zero++}
+    h+='<div class="cd2 '+(fut?'fut':'lv'+lvl)+(isT?' today':'')+'" onclick="openDay(\''+ds+'\')">'
+      +'<div class="dn">'+parseYMD(ds).getDate()+'</div>'
+      +((fut&&!cash)?'':'<div class="da">'+fmt(cash)+'</div>')+'</div>';
+  });
+  h+='</div><div class="legend">'
+    +'<span><i style="background:#ddf3ea"></i>قليل</span>'
+    +'<span><i style="background:#ffefd2"></i>عادي</span>'
+    +'<span><i style="background:#fde1dc"></i>كتير</span>'
+    +'<span><i style="background:#f5f7f9"></i>مفيش صرف</span></div>'
+    +'<div class="tiny" style="margin-top:8px">جوه كل مربع: المبلغ اللي دفعته اليوم ده. اللون على <b>تكلفة اليوم</b> بعد ما بنقسم كل مصروف على الأيام اللي بيغطيها — مش على المبلغ. دوس على أي يوم تشوف تفاصيله.</div>'
+    +'</div>';
+  var wks=[],k=0;
+  for(var wi=0;wi<c.len;wi+=7){
+    var a1=addDaysISO(c.cyc.start,wi),b1=addDaysISO(c.cyc.start,Math.min(c.len-1,wi+6));
+    wks.push('أسبوع '+(++k)+': '+dLabel(a1)+' → '+dLabel(b1));
+  }
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 4px">أسابيع الشهر</div>'
+    +'<div class="tiny" style="margin-bottom:6px">من يوم '+dLabel(c.cyc.start)+' — أول يوم دخل.</div>'
+    +wks.map(function(w){return '<div class="kv"><span>'+w+'</span></div>'}).join('')+'</div>';
+  h+='<div class="card"><div class="kv"><span>صرفت في الشهر</span><span class="v">'+fmt(c.spentTotal)+' ج.م</span></div>'
+    +'<div class="kv"><span>أيام فيها صرف</span><span class="v">'+spentDays+'</span></div>'
+    +'<div class="kv"><span>أيام عدّت من غير صرف</span><span class="v">'+zero+'</span></div>'
+    +'<div class="kv"><span>متوسط تكلفة اليوم</span><span class="v">'+fmt1(c.effRate)+' ج.م</span></div></div>';
+  document.getElementById('cal').innerHTML=h;
+}
+function openDay(ds){
+  dayDate=ds;
+  var c=calc(curCycle,todayISO()),ents=c.dayEnts[ds]||[],eff=c.dayEff[ds]||0,h='';
+  document.getElementById('dayTitle').textContent=dFull(ds);
+  if(!ents.length){h+='<div class="muted" style="padding:6px 0">مفيش مصروف مسجل في اليوم ده.</div>';}
+  else{
+    var tot=0;
+    h+='<div>';
+    ents.forEach(function(e){
+      var cc=catOf(e.cat)||{emoji:'🧾',name:'تاني'},d=entryDays(e);
+      tot+=+e.amount||0;
+      h+='<div class="dayrow" onclick="openAdd(\''+e.id+'\')"><div class="ic">'+cc.emoji+'</div>'
+        +'<div class="mid"><div class="nm">'+esc(e.note||cc.name)+(d>1?'<span class="cov">'+d+' يوم</span>':'')+'</div>'
+        +'<div class="mt">'+cc.name+' · '+fmt(e.amount)+' ج.م'+(d>1?' · '+fmt1(e.amount/d)+' ج.م في اليوم':'')+'</div></div>'
+        +'<div class="am">'+fmt(e.amount)+'</div></div>';
+    });
+    h+='</div>';
+    h+='<div class="kv" style="margin-top:6px"><span>إجمالي المدفوع</span><span class="v">'+fmt(tot)+' ج.م</span></div>';
+  }
+  h+='<div class="kv"><span>تكلفة اليوم الحقيقية</span><span class="v">'+fmt1(eff)+' ج.م</span></div>';
+  if(eff>0&&!ents.length)h+='<div class="tiny">اليوم ده مغطى بمشتريات اتعملت قبل كده.</div>';
+  document.getElementById('dayBody').innerHTML=h;
+  document.getElementById('sheetBg').classList.add('on');
+  document.getElementById('daySheet').classList.add('on');
+}
+
+/* ---------- أقدر أصرف؟ ---------- */
+function pickCkCat(id){ckCat=id;catChips('ckCats',ckCat,'pickCkCat');renderCheck()}
+function pickCkDays(v){
+  if(v===0){var vv=prompt('بيكفي كام يوم؟','7');ckDays=Math.max(1,parseInt(vv,10)||1)}
+  else ckDays=v;
+  daysChips('ckDays',ckDays,'pickCkDays');renderCheck();
+}
+function renderCheck(){
+  catChips('ckCats',ckCat,'pickCkCat');daysChips('ckDays',ckDays,'pickCkDays');
+  var a=parseFloat(document.getElementById('ckAmt').value);
+  if(!(a>0)){document.getElementById('ckOut').innerHTML='';return}
+  var r=checkSpend(curCycle,todayISO(),a,ckDays,ckCat);
+  var h='<div class="answer '+(r.state==='no'?'no':(r.state==='warn'?'warn':'yes'))+'"><div class="t">'+esc(r.title)+'</div>'
+    +'<div class="r">'+r.why.map(function(w){return '<div>'+esc(w)+'</div>'}).join('')+'</div></div>';
+  if(r.state!=='no'){
+    h+='<button class="btn block" onclick="checkToAdd('+a+')">سجّلها مصروف</button>';
+  }
+  document.getElementById('ckOut').innerHTML=h;
+}
+function checkToAdd(a){
+  var n=document.getElementById('ckNote').value;
+  openAdd();document.getElementById('fAmt').value=a;
+  if(n)document.getElementById('fNote').value=n;
+  pickCat(ckCat);selDays=ckDays;daysChips('fDays',selDays,'pickDays');updDaysHint();
+}
+</script>
+<script>
+'use strict';
+/* ---------- الشهر (الأرقام الكبيرة) ---------- */
+function renderMonth(){
+  var c=calc(curCycle,todayISO()),h='';
+  h+='<div class="card"><div class="rowbtn" style="align-items:center">'
+    +'<button class="iconbtn" onclick="setCycle(prevCycleStart(curCycle))">›</button>'
+    +'<div style="flex:1;text-align:center;font-weight:800;font-size:14px">'+cycleLabel(curCycle)+'</div>'
+    +'<button class="iconbtn" onclick="setCycle(nextCycleStart(curCycle))">‹</button></div></div>';
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 8px">سقوف الصرف</div><div class="grid3">'
+    +'<div><div class="k">اليوم</div><div class="v">'+fmt1(c.daily)+'</div></div>'
+    +'<div><div class="k">الأسبوع (٧ أيام)</div><div class="v">'+fmt1(c.weekly)+'</div></div>'
+    +'<div><div class="k">باقي الشهر</div><div class="v">'+fmt(c.monthLeft)+'</div></div></div>'
+    +'<div class="tiny" style="margin-top:9px">سقف الشهر كله '+fmt(c.monthBudget)+' ج.م — بعد ما شيلنا '+fmt(c.floor)+' محميين لآخر أسبوع. فاضل '+c.daysLeft+' يوم من '+c.len+'.</div>'
+    +((c.daily+0.5<c.planPace)?'<div class="warnbox">السقف محدود بالفلوس اللي في إيدك ('+fmt(c.cashLeft)+' ج.م) مش بالخطة ('+fmt1(c.planPace)+' ج.م في اليوم) — عشان الدفعة الجاية لسه مجتش.</div>':'')+'</div>';
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 6px">آخر أسبوع الشهر</div>';
+  if(c.lastWeek){
+    h+='<div class="kv"><span>معاك للـ '+c.daysLeft+' يوم الجايين</span><span class="v">'+fmt(c.cashLeft)+' ج.م</span></div>'
+      +'<div class="kv"><span>المحمي</span><span class="v">'+fmt(c.floor)+' ج.م</span></div>'
+      +'<div class="'+(c.cashLeft>=c.floor?'okbox':'warnbox')+'">'+(c.cashLeft>=c.floor?'المحمي كله موجود.':'أقل من المحمي بـ '+fmt(c.floor-c.cashLeft)+' ج.م. خفف الصرف.')+'</div>';
+  }else{
+    h+='<div class="kv"><span>لو مشيت على السقف، هتوصل لأول آخر أسبوع ومعاك</span><span class="v">'+fmt(Math.max(0,c.lwProj))+' ج.م</span></div>'
+      +'<div class="kv"><span>المطلوب وقتها</span><span class="v">'+fmt(c.floor)+' ج.م</span></div>'
+      +'<div class="'+(c.lwProj>=c.floor?'okbox':'warnbox')+'">'+(c.lwProj>=c.floor?'تمام — المحمي متغطي على السقف الحالي.':'ناقص '+fmt(c.floor-c.lwProj)+' ج.م. قلل السقف اليومي عشان توصل.')+'</div>';
+  }
+  h+='</div>';
+  h+='<div class="card save"><div class="lbl">متوقع يتبقى معاك آخر الشهر (على صرفك)</div>';
+  if(!c.projReady){
+    h+='<div class="muted" style="padding:4px 0">لسه مفيش صرف كفاية. أول ما يمشي حوالي أسبوع على الشهر، هقولك على صرفك إنت هتوفر كام — مش رقم من عندي.</div>';
+  }else{
+    h+='<div class="big" style="font-size:32px;color:'+(c.projLeft<0?'#b3261e':'#1d4ed8')+'">'+fmt(c.projLeft)+' <small>ج.م</small></div>'
+      +'<div class="tiny" style="margin-top:6px">صرفك الحقيقي '+fmt1(c.effRate)+' ج.م في اليوم × '+c.len+' يوم = '+fmt(c.projSpend)+' ج.م.</div>'
+      +'<div class="tiny">اللي استلمته فعلاً: '+fmt(c.incomeReceived)+' ج.م · الدخل المتوقع للشهر: '+fmt(c.incomePlanned)+' ج.م (بتغيّره من ⚙).</div>'
+      +'<div class="hr"></div>'
+      +'<div class="kv"><span>منهم المحمي لآخر أسبوع (مش بيتشال من الحساب)</span><span class="v">'+fmt(c.floor)+' ج.م</span></div>'
+      +'<div class="kv"><span>يعني هتوفر بعد المحمي</span><span class="v">'+fmt(c.projLeft-c.floor)+' ج.م</span></div>';
+  }
+  h+='</div>';
+  var inc=(S.cycles[curCycle]||{}).income||[];
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 6px">الفلوس اللي دخلت <span class="mut">'+fmt(c.incomeReceived)+' ج.م</span></div>';
+  if(!inc.length)h+='<div class="muted" style="padding:4px 0">مفيش دخل متسجل الشهر ده.</div>';
+  inc.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(x){
+    h+='<div class="kv"><span>'+esc(x.note||'دخل')+' <span class="tiny">'+dLabel(x.date)+'</span></span><span class="v" style="color:#0b6b5a">+'+fmt(x.amount)+'</span></div>';
+  });
+  h+='<button class="btn ghost sm" style="margin-top:8px" onclick="openIncome()">+ استلمت فلوس</button>'
+    +'<div class="tiny" style="margin-top:8px">كل السقوف والباقي محسوبين من اللي استلمته فعلاً. المتوقع للشهر ('+fmt(c.incomePlanned)+') للتقدير بس.</div></div>';
+  var byCat={};
+  c.entries.forEach(function(e){byCat[e.cat]=(byCat[e.cat]||0)+(+e.amount||0)});
+  var arr=Object.keys(byCat).map(function(k){return {id:k,v:byCat[k]}}).sort(function(a,b){return b.v-a.v});
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 4px">صرفت فين</div>';
+  if(!arr.length)h+='<div class="muted" style="padding:6px 0">مفيش مصاريف في الشهر ده.</div>';
+  arr.forEach(function(o){
+    var cc=catOf(o.id)||{emoji:'🧾',name:'تاني'};
+    h+='<div class="catrow"><div class="h"><span>'+cc.emoji+'</span><span class="n">'+esc(cc.name)+'</span><span class="a">'+fmt(o.v)+'</span><span class="p">'+pct(o.v,c.spentTotal)+'%</span></div><div class="bar"><i style="width:'+pct(o.v,c.spentTotal)+'%"></i></div></div>';
+  });
+  h+='</div>';
+  var keys=Object.keys(S.cycles).filter(function(k){
+    var cy=mkCycle(k);
+    return (S.entries||[]).some(function(e){return e.date>=cy.start&&e.date<cy.next})||((S.cycles[k].income||[]).length>0);
+  }).sort();
+  if(keys.length>1){
+    h+='<div class="card"><div class="sec-title" style="margin:0 0 4px">مقارنة بالشهور اللي فاتت</div>';
+    keys.slice(-6).reverse().forEach(function(k){
+      var cy=mkCycle(k),cc=calc(k,k===curCycle?todayISO():cy.end);
+      h+='<div class="kv"><span>'+dLabel(cy.start)+' ← '+dLabel(cy.end)+'</span><span class="v">صرفت '+fmt(cc.spentTotal)+' · فاضل '+fmt(cc.incomeReceived-cc.spentTotal)+'</span></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 6px">تصدير</div>'
+    +'<div class="rowbtn"><button class="btn sec sm" style="flex:1" onclick="exportCSV(\'cyc\')">CSV للشهر ده</button>'
+    +'<button class="btn sec sm" style="flex:1" onclick="exportCSV(\'all\')">CSV لكل الشهور</button></div><div id="csvBox"></div></div>';
+  document.getElementById('month').innerHTML=h;
+}
+function openIncome(){
+  document.getElementById('iAmt').value='';document.getElementById('iNote').value='';
+  document.getElementById('iDate').value=todayISO();
+  document.getElementById('sheetBg').classList.add('on');document.getElementById('incSheet').classList.add('on');
+  setTimeout(function(){document.getElementById('iAmt').focus()},250);
+}
+function saveIncome(){
+  var a=parseFloat(document.getElementById('iAmt').value);
+  if(!(a>0)){document.getElementById('iAmt').focus();return}
+  var date=document.getElementById('iDate').value||todayISO();
+  var first=!firstIncomeDate();
+  if(S.settings.anchorAuto&&(first||!(parseInt(S.settings.anchorDay,10)>=1)))S.settings.anchorDay=parseInt(date.slice(8,10),10);
+  ensureCycle(cycleStartFor(date)).income.push({id:uid(),amount:a,date:date,note:document.getElementById('iNote').value.trim(),ts:Date.now()});
+  curCycle=cycleStartFor(date);save();closeSheets();renderAll();window.scrollTo(0,0);
+}
+function csvOf(which){
+  var rows=[['التاريخ','المبلغ','التصنيف','الملاحظة','أيام التغطية','تكلفة اليوم']];
+  var cy=mkCycle(curCycle);
+  (S.entries||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(e){
+    if(which==='cyc'&&!(e.date>=cy.start&&e.date<cy.next))return;
+    var cc=catOf(e.cat)||{name:'تاني'},d=entryDays(e);
+    rows.push([e.date,e.amount,cc.name,(e.note||'').replace(/[\r\n]+/g,' '),d,Math.round(e.amount/d*10)/10]);
+  });
+  return '\ufeff'+rows.map(function(r){return r.map(function(x){var s=String(x==null?'':x);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')}).join('\r\n');
+}
+function download(name,text,mime){
+  var ok=false;
+  try{
+    var b=new Blob([text],{type:mime||'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(u);if(a.parentNode)a.parentNode.removeChild(a)},1500);ok=true;
+  }catch(e){ok=false}
+  return ok;
+}
+function exportCSV(which){
+  var txt=csvOf(which),ok=download('masrofy-'+(which==='all'?'all':curCycle)+'.csv',txt);
+  document.getElementById('csvBox').innerHTML='<div class="'+(ok?'okbox':'warnbox')+'">'
+    +(ok?'الملف اتنزل في التنزيلات.':'المتصفح مش نزّل الملف — انسخ الكلام اللي تحت وحطه في ملف.')
+    +'</div><pre class="csv">'+esc(txt)+'</pre>';
+}
+</script>
+<script>
+'use strict';
+function renderSettings(){
+  var cy=ensureCycle(curCycle),h='',a=anchor();
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 8px">بداية الشهر</div>'
+    +'<div class="field"><label>الشهر يبدأ يوم كام؟</label><input id="setAnchor" type="number" inputmode="numeric" min="1" max="31" value="'+a+'" onchange="setAnchor(this.value)"></div>'
+    +'<div class="tiny">يوم '+a+' هو أول يوم في شهرك، وآخر يوم هو اللي قبله الشهر اللي بعده. الشهر ده: <b>'+cycleLabel(curCycle)+'</b> ('+mkCycle(curCycle).len+' يوم). كل الحسابات — الأيام الفاضلة، الأسبوع، آخر أسبوع، التقويم — ماشية على التواريخ دي مش على أول الشهر الميلادي.</div></div>';
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 8px">الدخل</div>'
+    +'<div class="field"><label>الدخل المتوقع في الشهر (للتقدير)</label><input type="number" inputmode="numeric" value="'+(S.settings.expectedMonthly||0)+'" onchange="setNum(\'expectedMonthly\',this.value)"></div>'
+    +'<div class="tiny" style="margin-bottom:8px">الرقم ده بيستخدم في «متوقع توفره» بس. كل السقوف والباقي محسوبين من الفلوس اللي استلمتها فعلاً.</div>';
+  var inc=cy.income||[];
+  if(!inc.length)h+='<div class="muted" style="padding:4px 0">مفيش دخل متسجل الشهر ده.</div>';
+  inc.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(x){
+    h+='<div class="kv"><span>'+esc(x.note||'دخل')+' <span class="tiny">'+dLabel(x.date)+'</span></span>'
+      +'<span class="v">+'+fmt(x.amount)+' <button class="chip" style="padding:3px 7px;font-size:11px" onclick="delIncome(\''+x.id+'\')">🗑</button></span></div>';
+  });
+  h+='<button class="btn ghost sm" style="margin-top:8px" onclick="openIncome()">+ استلمت فلوس</button></div>';
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 8px">الحماية</div>'
+    +'<div class="field"><label>المحمي لآخر أسبوع (ج.م)</label><input type="number" inputmode="numeric" value="'+S.settings.floor+'" onchange="setNum(\'floor\',this.value)"></div>'
+    +'<div class="field"><label>سقف الترفيه في الشهر (ج.م)</label><input type="number" inputmode="numeric" value="'+S.settings.leisureCap+'" onchange="setNum(\'leisureCap\',this.value)"></div>'
+    +'<div class="tiny">المحمي بيتشال من سقف الشهر كله، فمش بيدخل في السقف اليومي ولا الأسبوعي.</div></div>';
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 4px">التصنيفات</div>'
+    +'<div class="tiny" style="margin-bottom:8px">الرقم = أيام التغطية الافتراضية (اللحوم ٣٠، الأكل ١).</div>';
+  S.settings.cats.forEach(function(c){
+    h+='<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><span style="font-size:16px">'+c.emoji+'</span>'
+      +'<span style="flex:1;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.name)+'</span>'
+      +'<input type="number" inputmode="numeric" value="'+(c.defDays||1)+'" style="width:50px;padding:7px;font-size:13px" onchange="setCatDays(\''+c.id+'\',this.value)">'
+      +'<button class="chip'+(c.leisure?' on':'')+'" style="padding:6px 8px;font-size:11.5px" onclick="toggleCat(\''+c.id+'\',\'leisure\')">ترفيه</button>'
+      +'<button class="chip" style="padding:6px 8px" onclick="delCat(\''+c.id+'\')">🗑</button></div>';
+  });
+  h+='<div style="display:flex;gap:6px;margin-top:8px"><input id="newCat" placeholder="تصنيف جديد" style="flex:1;padding:9px;font-size:14px"><button class="btn ghost sm" onclick="addCat()">زوّد</button></div></div>';
+  h+='<div class="card"><div class="sec-title" style="margin:0 0 6px">البيانات</div>'
+    +'<div class="rowbtn" style="margin-bottom:8px"><button class="btn sec sm" style="flex:1" onclick="backup()">نسخة احتياطية</button>'
+    +'<button class="btn sec sm" style="flex:1" onclick="document.getElementById(\'restoreFile\').click()">استرجاع</button></div>'
+    +'<input type="file" id="restoreFile" accept="application/json,.json" style="display:none" onchange="restore(this)"><div id="dataBox"></div>'
+    +'<button class="btn danger block sm" style="margin-top:8px" onclick="wipeCycle()">امسح بيانات الشهر ده</button>'
+    +'<div class="tiny" style="margin-top:8px">كل حاجة متخزنة في المتصفح على الجهاز بس — مفيش سيرفر ومفيش رفع. لو مسحت بيانات المتصفح، البيانات تروح، فخد نسخة احتياطية كل فترة.</div></div>';
+  h+='<div class="card"><div class="tiny">مصاريفي — ملف واحد شغال من غير نت.<br>الباقي = الدخل اللي استلمته − اللي دفعته.<br>سقف الشهر = الدخل المتوقع − المحمي.<br>سقف اليوم = الأقل بين (باقي خطة الشهر ÷ الأيام الفاضلة) و(اللي في إيدك ÷ الأيام لحد الدفعة الجاية).<br>تكلفة اليوم = المبلغ ÷ أيام التغطية. المقارنة واللون على تكلفة اليوم، مش على المبلغ.</div></div>';
+  document.getElementById('settings').innerHTML=h;
+}
+function setNum(k,v){S.settings[k]=Math.max(0,+v||0);save();renderAll()}
+function setAnchor(v){var a=parseInt(v,10);if(!(a>=1&&a<=31))a=1;S.settings.anchorDay=a;S.settings.anchorAuto=false;curCycle=cycleStartFor(todayISO());ensureCycle(curCycle);save();renderAll()}
+function setCatDays(id,v){S.settings.cats.forEach(function(c){if(c.id===id)c.defDays=Math.min(365,Math.max(1,parseInt(v,10)||1))});save();renderAll()}
+function delIncome(id){var cy=S.cycles[curCycle];cy.income=(cy.income||[]).filter(function(x){return x.id!==id});save();renderAll()}
+function toggleCat(id,k){S.settings.cats.forEach(function(c){if(c.id===id)c[k]=!c[k]});save();renderAll()}
+function addCat(){var v=document.getElementById('newCat').value.trim();if(!v)return;S.settings.cats.push({id:uid(),name:v,emoji:'🏷️',leisure:false,defDays:1});save();renderAll()}
+function delCat(id){
+  if((S.entries||[]).some(function(e){return e.cat===id})){alert('التصنيف ده فيه مصاريف مسجلة — مش هينفع يتمسح.');return}
+  if(S.settings.cats.length<=1)return;
+  S.settings.cats=S.settings.cats.filter(function(c){return c.id!==id});save();renderAll();
+}
+function backup(){
+  var txt=JSON.stringify(S),ok=download('masrofy-backup-'+todayISO()+'.json',txt,'application/json');
+  document.getElementById('dataBox').innerHTML='<div class="'+(ok?'okbox':'warnbox')+'">'
+    +(ok?'النسخة اتنزلت.':'المتصفح مش نزّل الملف — انسخ الكلام ده واحفظه في ملف.')
+    +'</div><pre class="csv" style="max-height:110px">'+esc(txt.slice(0,700))+(txt.length>700?'…':'')+'</pre>';
+}
+function restore(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var o=JSON.parse(rd.result);
+      if(!o||!o.entries||!o.cycles)throw new Error('bad');
+      S=o;
+      if(!S.settings)S.settings=blankState().settings;
+      if(!S.settings.cats||!S.settings.cats.length)S.settings.cats=blankState().settings.cats;
+      if(S.settings.floor==null)S.settings.floor=1000;
+      if(S.settings.leisureCap==null)S.settings.leisureCap=500;
+      if(S.settings.anchorDay==null)S.settings.anchorDay=1;
+      S.entries.forEach(function(e){if(!e.days)e.days=1});
+      curCycle=cycleStartFor(todayISO());ensureCycle(curCycle);save();renderAll();
+      document.getElementById('dataBox').innerHTML='<div class="okbox">تم الاسترجاع.</div>';
+    }catch(e){document.getElementById('dataBox').innerHTML='<div class="warnbox">الملف مش نسخة احتياطية صالحة.</div>'}
+  };
+  rd.readAsText(f);
+}
+function wipeCycle(){
+  if(!confirm('تمسح كل حركات '+cycleLabel(curCycle)+'؟'))return;
+  var cy=mkCycle(curCycle);
+  S.entries=S.entries.filter(function(e){return !(e.date>=cy.start&&e.date<cy.next)});
+  S.cycles[curCycle]={income:[]};
+  save();renderAll();
+}
+
+/* ---------- التنقل ---------- */
+function go(v){
+  ['home','cal','check','month','settings'].forEach(function(k){document.getElementById('view-'+k).classList.toggle('on',k===v)});
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});
+  if(v==='month')renderMonth();
+  if(v==='settings')renderSettings();
+  if(v==='check')renderCheck();
+  if(v==='cal')renderCal();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){go(b.getAttribute('data-v'))});
+});
+document.getElementById('btnSettings').addEventListener('click',function(){go('settings')});
+document.getElementById('sheetBg').addEventListener('click',closeSheets);
+document.getElementById('fSave').addEventListener('click',saveEntry);
+document.getElementById('fCancel').addEventListener('click',closeSheets);
+document.getElementById('fDelete').addEventListener('click',function(){if(editId&&confirm('تمسح المصروف ده؟'))deleteEntry()});
+document.getElementById('iSave').addEventListener('click',saveIncome);
+document.getElementById('iCancel').addEventListener('click',closeSheets);
+document.getElementById('fQty').addEventListener('input',updAmount);
+document.getElementById('fPrice').addEventListener('input',updAmount);
+document.getElementById('dayClose').addEventListener('click',closeSheets);
+document.getElementById('dayAdd').addEventListener('click',function(){var d=dayDate;closeSheets();openAdd(null,d)});
+document.getElementById('fAmt').addEventListener('input',updDaysHint);
+document.getElementById('ckGo').addEventListener('click',renderCheck);
+document.getElementById('ckAmt').addEventListener('keydown',function(e){if(e.key==='Enter')renderCheck()});
+document.getElementById('home').addEventListener('keydown',function(e){if(e.target&&e.target.id==='qAmt'&&e.key==='Enter')quickSave()});
+load();
+curCycle=cycleStartFor(todayISO());ensureCycle(curCycle);
+renderAll();go('home');
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
