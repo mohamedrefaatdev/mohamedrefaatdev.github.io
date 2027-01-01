@@ -47,9 +47,12 @@
     var has = outerCount(cs);
     setNote(line, 'wx-note', (needsOuter && n && has === 0) ? NOTE : '');
     if (n > 0 && n < 3) {
+      var chip = document.querySelector('.fchip--day.is-on');
+      var d = chip ? (parseInt(chip.getAttribute('data-day'), 10) || 0) : 0;
+      var own = (window.__DAYNOTE__ && window.__DAYNOTE__[d]) || '';
       var pool = (typeof window.__WEEKPOOL__ === 'number' && window.__WEEKPOOL__ > 0) ? window.__WEEKPOOL__ : 11;
       var what = n === 2 ? 'اقتراحين' : 'اقتراح واحد';
-      setNote(line, 'wx-short', 'مفيش غير ' + what + ' النهاردة: الدولاب فيه ' + ar(pool) + ' صورة كاملة بتعدي قواعدك');
+      setNote(line, 'wx-short', own || ('مفيش غير ' + what + ' النهاردة: الدولاب فيه ' + ar(pool) + ' صورة كاملة بتعدي قواعدك'));
     } else {
       setNote(line, 'wx-short', '');
     }
