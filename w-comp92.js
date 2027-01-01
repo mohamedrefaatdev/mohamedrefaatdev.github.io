@@ -543,11 +543,40 @@
     fit -= Math.abs(avg - (wx.plan.warmth || 2)) * 1.2;
     return fit;
   }
+  /* جو اليوم بيحدد اللي ينفع: مفيش تيشيرت نص كم لوحده في يوم ساقع، ومفيش طبقة زيادة في يوم حر */
+  function bandOf(wx) { return String((wx.plan && wx.plan.band) || "mild").split("+")[0]; }
+  function warmOK(ids, band, BY) {
+    var t = BY[ids[0]];
+    if (!t) return false;
+    var outer = !!ids[2];
+    var warmTop = /hoodie|sweatshirt|pullover/.test(t.type);
+    var longTop = t.type === "shirt";
+    if (band === "verycold" || band === "cold") return outer || warmTop;
+    if (band === "cool") return outer || warmTop || longTop;
+    if (band === "warm") return !outer && !/hoodie|sweatshirt|pullover/.test(t.type);
+    if (band === "hot") return !outer && !/hoodie|sweatshirt|pullover|shirt/.test(t.type);
+    return true;
+  }
+  /* المناسبة: عرض أو مستشفى = قطع أنضف، مفيش هودي ولا سويت شيرت */
+  function formalOcc(occ) { return /^(pres|presBig|presSmall|hospital)$/.test(occ); }
+  function occOK(ids, occ, BY, R) {
+    if (!formalOcc(occ)) return true;
+    var t = BY[ids[0]], b = BY[ids[1]];
+    if (!t || !b) return false;
+    if (/hoodie|sweatshirt/.test(t.type)) return false;
+    var o2 = ids[2] ? BY[ids[2]] : null;
+    if (o2 && /hoodie|sweatshirt/.test(o2.type)) return false;
+    var gt = (R && R.scoreOf) ? R.scoreOf(t) : 3, gb = (R && R.scoreOf) ? R.scoreOf(b) : 3;
+    return gt >= 3 && gb >= 3;
+  }
+  try { window.__WDBG__ = { warmOK: warmOK, occOK: occOK, bandOf: bandOf }; } catch (e) {}
   var WEEKPLAN = null, WEEKKEY = "";
   /* الصور الكاملة بس: مفيش تركيب خالص في كارت الاقتراح — التركيب كان بيبان فيه قطع عند الوسط وإيدين ناقصة */
   function planWeek() {
     var keys = validKeys();
-    var key0 = keys.join(",") + "|" + [0, 1, 2, 3].map(function (d) { var w = wxOf(cycleDateW(d)); return w.date + ":" + w.feels + ":" + w.rain; }).join("|");
+    var occEl = document.querySelector('#view-today .fchip.is-on[data-occ]');
+    var occ = occEl ? (occEl.getAttribute('data-occ') || 'day') : 'day';
+    var key0 = keys.join(",") + "|occ:" + occ + "|" + [0, 1, 2, 3].map(function (d) { var w = wxOf(cycleDateW(d)); return w.date + ":" + w.feels + ":" + w.rain; }).join("|");
     if (WEEKPLAN && WEEKKEY === key0) return WEEKPLAN;
     var all = [];
     keys.forEach(function (k) { all.push({ k: k, q: keyScore(k), ids: k.split("|"), studio: true }); });
@@ -567,29 +596,64 @@
       var cold = band === "cool" || band === "cold" || band === "verycold";
       var budget = outerBudget[d] || 0;
       /* الجو بيفلتر وبيرتب، بس مش بيمنع: الطبقة الفوقية الأول في اليوم الساقع، وبعدين الأحسن درجة */
-      var ranked = all.map(function (x) {
-        var ids = { top: x.ids[0], bottom: x.ids[1], outer: x.ids[2] || "", shoes: x.ids[3] || "" };
-        var fit = weatherFit(ids, wx);
-        return { x: x, fit: fit, tier: (cold && ids.outer) ? 0 : 1 };
-      }).filter(function (r) { return r.fit > -90; })
-        .sort(function (a, b) { return (a.tier - b.tier) || ((b.x.q + b.fit * 2) - (a.x.q + a.fit * 2)) || (a.x.k < b.x.k ? -1 : 1); });
-      var pick = [], dayTB = {}, dayTop = {}, usedOuter = 0;
-      for (var pz = 0; pz < 2 && pick.length < 3; pz++) {
-        for (var i = 0; i < ranked.length && pick.length < 3; i++) {
-          var r = ranked[i], x = r.x;
-          /* الطقم = العلوي + البنطلون + الطبقة الفوقية + الجزمة: الصورة الكاملة بجزمة تانية طقم تاني */
-          var sig = x.ids[0] + '|' + x.ids[1] + '|' + (x.ids[2] || '') + '|' + (x.ids[3] || '');
-          if (usedSigs[sig]) continue;                /* مفيش طقم بيتكرر في نفس الأسبوع، نهائي */
-          if (pz === 0 && dayTop[x.ids[0]]) continue; /* الأول: قطع علوية مختلفة في نفس اليوم */
-          if (x.ids[2] && usedOuter >= budget) continue;
-          var tb = x.ids[0] + '|' + x.ids[1];
-          if (dayTB[tb]) continue;
-          dayTB[tb] = 1; dayTop[x.ids[0]] = 1; usedSigs[sig] = 1; if (x.ids[2]) usedOuter++;
-          pick.push({ k: x.k, q: x.q, fit: r.fit, composed: false });
+      var BYd = itemsById(), Rd = window.DW || window.__RULES__;
+      var rankWith = function (mode) {
+        return all.map(function (x) {
+          var ids = { top: x.ids[0], bottom: x.ids[1], outer: x.ids[2] || "", shoes: x.ids[3] || "" };
+          var warm = warmOK(x.ids, band, BYd), occOk = occOK(x.ids, occ, BYd, Rd);
+          if (mode === 0 && (!warm || !occOk)) return { x: x, fit: -99, tier: 9 };
+          if (mode === 1 && !occOk) return { x: x, fit: -99, tier: 9 };
+          if (mode === 2 && !warm) return { x: x, fit: -99, tier: 9 };
+          var fit = weatherFit(ids, wx);
+          if (formalOcc(occ) && Rd && Rd.scoreOf && Rd.scoreOf(BYd[x.ids[0]]) >= 3) fit += 2;
+          return { x: x, fit: fit, tier: (cold && ids.outer) ? 0 : 1 };
+        }).filter(function (r) { return r.fit > -90; })
+          .sort(function (a, b) {
+            if (occ === "look") return ((b.x.q + b.fit * 1.5) - (a.x.q + a.fit * 1.5)) || (a.x.k < b.x.k ? -1 : 1);
+            return (a.tier - b.tier) || ((b.x.q + b.fit * 2) - (a.x.q + a.fit * 2)) || (a.x.k < b.x.k ? -1 : 1);
+          });
+      };
+      /* ثلاث محاولات بالترتيب: الجو + المناسبة، وبعدين الجو لوحده، وبعدين أي حاجة —
+         عشان اليوم مايفضلش فاضي، وأول ما نلاقي حاجة بنقف عندها */
+      var pick = [], usedOuter = 0, modeUsed = 0;
+      for (var mode = 0; mode < 4; mode++) {
+        var ranked = rankWith(mode);
+        var p2 = [], dayTB2 = {}, dayTop2 = {}, uo2 = 0, sigs2 = {};
+        for (var pz = 0; pz < (mode >= 2 ? 4 : 2) && p2.length < 3; pz++) {
+          for (var i = 0; i < ranked.length && p2.length < 3; i++) {
+            var r = ranked[i], x = r.x;
+            var sig = x.ids[0] + '|' + x.ids[1] + '|' + (x.ids[2] || '') + '|' + (x.ids[3] || '');
+            if (usedSigs[sig] || sigs2[sig]) continue;
+            if (mode < 2 && pz === 0 && dayTop2[x.ids[0]]) continue;
+            if (x.ids[2] && uo2 >= budget) continue;
+            var tb = x.ids[0] + '|' + x.ids[1];
+            if (mode < 2 && dayTB2[tb]) continue;
+            dayTB2[tb] = 1; dayTop2[x.ids[0]] = 1; sigs2[sig] = 1; if (x.ids[2]) uo2++;
+            p2.push({ k: x.k, q: x.q, fit: r.fit, composed: false });
+          }
         }
+        if (p2.length) { pick = p2; usedOuter = uo2; modeUsed = mode; for (var kk in sigs2) usedSigs[kk] = 1; break; }
       }
-      days.push({ wx: wx, cards: pick });
+      var warmN = all.filter(function (x) { return warmOK(x.ids, band, BYd); }).length;
+      var occN = all.filter(function (x) { return warmOK(x.ids, band, BYd) && occOK(x.ids, occ, BYd, Rd); }).length;
+      days.push({ wx: wx, cards: pick, warmN: warmN, occN: occN, mode: modeUsed });
     }
+    /* سطر صريح لأي يوم طلعله أقل من تلاتة، بيقول السبب الحقيقي */
+    try {
+      var ar2 = function (n) { var dd = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"], q = String(n), o = ""; for (var i = 0; i < q.length; i++) o += dd[+q[i]] || q[i]; return o; };
+      window.__DAYNOTE__ = days.map(function (dd2) {
+        var n = dd2.cards.length;
+        if (n >= 3) return "";
+        var what = n === 2 ? "اقتراحين" : n === 1 ? "اقتراح واحد" : "اقتراحات";
+        var why;
+        if (dd2.mode === 3) why = "مفيش صورة كاملة تانية تدفّي في الجو ده، والباقي واخدينه أيام تانية";
+        else if (dd2.mode === 2) why = "مفيش صورة كاملة دافية ومناسبة لليوم ده، فدي أقرب حاجة للجو";
+        else if (dd2.mode === 1) why = "مفيش صورة كاملة دافية تنفع للمناسبة، فدي أنضف حاجة عندك";
+        else if (dd2.occN < 3) why = "الدولاب فيه " + ar2(dd2.warmN) + " صورة كاملة بتدفّي، ومنهم " + ar2(dd2.occN) + " بس تنفع للمناسبة";
+        else why = "الدولاب فيه " + ar2(keys.length) + " صورة كاملة بتعدي قواعدك";
+        return "مفيش غير " + what + " النهاردة: " + why;
+      });
+    } catch (e) {}
     WEEKPLAN = days; WEEKKEY = key0;
     return days;
   }
